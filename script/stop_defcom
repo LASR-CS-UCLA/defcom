@@ -1,0 +1,14 @@
+ssh -C root@131.179.187.107 "pkill -9 stampex &>/dev/null &"
+sleep 1
+ssh -C root@131.179.187.107 "rmmod stamp &>/dev/null &"
+ssh -C root@131.179.186.106 "pkill -9 stampex &>/dev/null &"
+sleep 1
+ssh -C root@131.179.186.106 "rmmod stamp &>/dev/null &"
+ssh -C root@131.179.185.103 "pkill -9 stampex &>/dev/null &"
+ssh -C root@131.179.185.103 "~/dward-linux/scripts/stop_dward &>/dev/null &"
+sleep 1
+ssh -C root@131.179.185.103 "rmmod stamp &>/dev/null &"
+pkill -9 stampex > /dev/null &
+~/dward-linux/scripts/stop_dward &>/dev/null &
+sleep 1
+rmmod stamp &>/dev/null &

@@ -1,0 +1,12 @@
+#!/bin/sh
+
+if [ $# -ne 2 ]; then
+  echo "Usage: run_cmd <machine file> <command>"
+  exit -1
+fi
+
+for D in `cat $1`
+do
+  echo "Running ${2} ${D}."
+  ssh -C root@${D} ${2}
+done

@@ -1,5 +1,5 @@
 #!/bin/sh -
-ssh -C root@131.179.187.107 "~root/defcom/script/run_7 >/dev/null &"
-ssh -C root@131.179.186.106 "~root/defcom/script/run_6 >/dev/null &"
-ssh -C root@131.179.185.103 "~root/defcom/script/run_3 >/dev/null &"
-~root/defcom/script/run_9 >/dev/null &
+ssh -C root@131.179.187.107 "~root/defcom/script/run_7 &>/root/dump &" 
+ssh -C root@131.179.186.106 "~root/defcom/script/run_6 &>/root/dump &" 
+ssh -C root@131.179.185.103 "~root/defcom/script/run_3 &>/root/dump &"
+~root/defcom/script/run_9 &>/dev/null &

@@ -1,0 +1,6 @@
+#!/bin/sh -
+~/dward-linux/scripts/start_dward &
+insmod  ~/defcom/kernel/stamp.o dward=1 my_legit=2
+sleep 1
+cd ~/defcom
+./stampex 131.179.187.109 0 0

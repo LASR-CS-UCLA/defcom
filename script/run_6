@@ -1,4 +1,5 @@
 #!/bin/sh -
-./script/install_mod
+~/defcom/script/install_mod
 sleep 1
+cd ~/defcom
 ./stampex 131.179.186.106 0 0
