@@ -31,7 +31,9 @@ enum relation_t
   PARENT
 };
 
-/* Current estimated size: 8 bytes */
+/**
+ * Current estimated size: 8 bytes 
+ */
 struct per_victim
 {
   unsigned int vaddr;       /* IP addr of victim */
@@ -41,11 +43,14 @@ struct per_victim
   unsigned int unstamp_pkt; /* Count of unstamped packets */
 };
 
-/* Container for variables that are only relevant to a particular
+/** 
+ * Container for variables that are only relevant to a particular
  * victim (= relevant to a particular DDoS attack) and a particular
  * peer.  We will eventually have an array of these to handle multiple
- * concurrent attacks.  */
-/* Current estimated size: 12 bytes */
+ * concurrent attacks.
+ *
+ * Current estimated size: 12 bytes 
+ */
 struct per_peer_per_victim
 {
   /* We will add another entry which will determine bandwidth as well.
@@ -59,9 +64,12 @@ struct per_peer_per_victim
   unsigned int mon_pkt;     /* Count of monitored packets */
 };
 
-/* Poorly named, this structure contains all variables that are
- * relevant to a particular peer. */
-/* Estimated size: 32+12=44 bytes */
+/**
+ * Poorly named, this structure contains all variables that are
+ * relevant to a particular peer.
+ *
+ * Estimated size: 32+12=44 bytes 
+ */
 struct stampdev
 {
   unsigned int peer;    /* IP address of peer */
@@ -72,10 +80,12 @@ struct stampdev
   /* Will eventually be an array of these */
   struct per_peer_per_victim pppv; /* est. 12 bytes */
 
-  /* victim notifier, only used for application to tell defcom kernel
+  /**
+   * victim notifier, only used for application to tell defcom kernel
    * module the address of a (new) DDoS attack victim.  Doesn't really
    * belong in this data structure and should be somehow placed /
-   * handled elsewhere */
+   * handled elsewhere 
+   */
   unsigned int victim;
 };
 
@@ -99,8 +109,10 @@ struct childs
   struct stampdev peers[MAX_NEIGHBORS]; /* Est. size: */
   struct score_t score;
 
-  /* True if this defense node is a classifier DN, a.k.a. colocated
-   * with D-WARD */
+  /**
+   * True if this defense node is a classifier DN, a.k.a. colocated
+   * with D-WARD
+   */
   int classifier; 
 };
 

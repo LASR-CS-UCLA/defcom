@@ -63,7 +63,9 @@ extern struct file_operations stampdev_fops;
 extern struct file_operations defcomcdev_fops;
 
 
-/* Filtering function, called whenever a packet is intercepted */
+/**
+ * Filtering function, called whenever a packet is sent out
+ **/
 static unsigned int nf_packet_out(unsigned int hook, struct sk_buff **pskb,
 				  const struct net_device *indev, 
 				  const struct net_device *outdev, 
@@ -84,7 +86,9 @@ static unsigned int nf_packet_out(unsigned int hook, struct sk_buff **pskb,
   return NF_ACCEPT;
 }
 
-/* Filtering function, called whenever a packet is intercepted */
+/**
+ *  Filtering function, called whenever a packet is intercepted 
+ **/
 static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 				 const struct net_device *indev, 
 				 const struct net_device *outdev, 
@@ -211,10 +215,15 @@ int setvictim(unsigned int victim)
   return 0;
 }
 
+/**
+ * Change current stamp in list of peers for particular peer
+ * 
+ * @param peer IP address of the peer for whom to change current stamps
+ * @param legit New legitimate stamp for that peer
+ * @param monitor New monitored stamp for that peer
+ **/
 int setpeerstamp(__u32 peer, int legit, int monitor)
 {
-  /* Change entry in list of peers for peer to mark */
-
   int found=0;
   int i;
   printk("setpeerstamp(peer=%d legit=%d monitor=%d)\n", 
