@@ -3,7 +3,8 @@ Peer-to-peer messages
 ----------------------------------------------------------------------
 Will be replaced completely with FLAPPS.
 
-Attack
+Attack (destport := 7777) 
+  "1(1 byte) ipaddr(size?) 6000(4 bytes)" 
 Rate-limit
 Stamp
 
