@@ -52,6 +52,9 @@ int my_legit=255;
 int my_monitor=128;
 int g_victim=0;
 
+/* "131.179.186.106" */
+unsigned int g_legit_src=1790620547;
+
 /* Global table of peers and known stamps, known children */
 struct childs g_peers;
 
@@ -130,7 +133,12 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
       /* Only rate-limit/stamp traffic part of victim-rooted traffic tree */
       /* Until alert generation propagates */
       /*      if (g_victim != 0 && iph->daddr == g_victim) */
-      iph->tos=my_monitor;
+      /* To simulate the integration with DWARD, assume traffic with
+         source addr == to machine 8 is a legitimate source */
+      if (iph->saddr == g_legit_src)
+	iph->tos=my_legit;
+      else
+	iph->tos=my_monitor;
     }
 
   return NF_ACCEPT;
