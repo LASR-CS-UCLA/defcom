@@ -1,0 +1,5 @@
+Large hopeless task needs to be broken down into a more doable task.
+
+Goal: write class to handle sending messages to DefCOM Java GUI.
+Subtask: write class to take a line of input, and then send it to the GUI.
+Subtask: write a class that reads a line and echos it.
