@@ -8,9 +8,9 @@ A pre-established, peer-to-peer overlay network provides us with a
 distributed solution. It also increases the possibility of adoption as
 it supports incremental, partial, and non-contiguous deployment.
 
-Defcom avoids harming legitimate activities.  The basic approach of
-DEFCOM is good and bad flow differentiation that offers preferred
-service to good flows. DEFCOM defines three logical defense nodes that
+DefCOM avoids harming legitimate activities.  The basic approach of
+DefCOM is good and bad flow differentiation that offers preferred
+service to good flows. DefCOM defines three logical defense nodes that
 support this approach: classifiers, core, and alert
 generators. Classifier defense nodes identify the good from the bad
 flows and are typically deployed in conjunction with gateway routers
@@ -19,17 +19,17 @@ potential attack victim and attack source subnetworks.  Core defense
 nodes impose and enforce traffic rate limits with typical deployment
 in conjunction with Internet core routers.  Alert generator nodes
 determine when attacks are underway and issue alerts to the other
-nodes in the DEFCOM system, typically deployed at the victim site, or
+nodes in the DefCOM system, typically deployed at the victim site, or
 as a set of sensors scattered through the Internet. These three
 defense node types need not be distinct.  For example, many classifier
 nodes also serve as alert generator nodes and similarly may have
 knowledge with respect to the kinds of rate-limiting functions present
-in core defense nodes.  DEFCOM allows any combination of these three
+in core defense nodes.  DefCOM allows any combination of these three
 types of logical nodes to coexist on a single physical node.
 
 When a DDoS attack occurs, the victim's alert generator node detects
 it and sends an attack alert to the other nodes participating in the
-DEFCOM overlay peer network.  Classifier defense nodes determine which
+DefCOM overlay peer network.  Classifier defense nodes determine which
 traffic originating from their networks is not part of the attack and
 securely mark those packets with a stamp. Classifier nodes communicate
 the current stamp for their legitimate flows to core defense nodes via
@@ -48,7 +48,7 @@ victim can comfortably handle.
 
 Figure \ref{fig-overview} illustrates this example. Alert generator
 node 4 detects a DDoS attack on victim V and informs all other defense
-nodes through the DEFCOM peer network. Core defense nodes 2, 4, and 5
+nodes through the DefCOM peer network. Core defense nodes 2, 4, and 5
 deploy rate limits to stop or reduce traffic to V. Core defense node 3
 does not observe traffic to V, and does not participate in the
 response. Classifier defense node 1 recognizes and blocks traffic from
@@ -67,7 +67,8 @@ harming legitimate activities.
 
 \SubSection{Legitimate traffic classification}
 
-\SubSection{Generation and propogation of attack alerts}
+\SubSection{Generation and propagation of attack alerts}
 
 
                                            
+% LocalWords:  DefCOM
