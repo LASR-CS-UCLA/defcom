@@ -1,7 +1,7 @@
 
 % --------------------------------------------------------------- 
 %
-% $Id: latex8.sty,v 1.1 2003/01/21 17:22:40 max Exp $
+% $Id: latex8.sty,v 1.2 2003/02/06 03:40:10 sunshine Exp $
 % 
 % by Paolo.Ienne@di.epfl.ch 
 %
@@ -65,7 +65,7 @@
 \setlength{\headsep}{0in}
 \setlength{\parindent}{1pc}
 \setlength{\oddsidemargin}{-.304in}
-\setlength{\evensidemargin}{-.304in}
+\setlength{\evensidemargin}{-.504in}
 
 % memento from size10.clo
 % \normalsize{\@setfontsize\normalsize\@xpt\@xiipt} 
@@ -82,12 +82,9 @@
 \def\@maketitle
    {
    \newpage
-   \null
-   \vskip .375in 
    \begin{center}
       {\Large \bf \@title \par} 
       % additional two empty lines at the end of the title 
-      \vspace*{24pt} 
       {
       \large 
       \lineskip .5em
@@ -113,15 +110,15 @@
       \fi
       }
       % additional empty line at the end of the title block 
-      \vspace*{12pt} 
    \end{center}
    } 
 
 \def\abstract
    {%
+   \vspace*{12pt} 
    \centerline{\large\bf Abstract}%
-   \vspace*{12pt}%
    \it%
+   \vspace*{10pt} 
    }
 
 \def\endabstract
@@ -140,7 +137,6 @@
 \setlength{\@figindent}{1pc}
 
 \long\def\@makecaption#1#2{
-   \vskip 10pt
    \setbox\@tempboxa\hbox{\tenhv\noindent #1.~#2} 
    \setlength{\@ctmp}{\hsize}
    \addtolength{\@ctmp}{-\@figindent}\addtolength{\@ctmp}{-\@figindent} 
@@ -157,9 +153,9 @@
 
 % correct heading spacing and type
 \def\section{\@startsection {section}{1}{\z@}
-   {14pt plus 2pt minus 2pt}{14pt plus 2pt minus 2pt} {\large\bf}} 
+   {10pt plus 2pt minus 2pt}{10pt plus 2pt minus 2pt} {\large\bf}} 
 \def\subsection{\@startsection {subsection}{2}{\z@}
-   {13pt plus 2pt minus 2pt}{13pt plus 2pt minus 2pt} {\elvbf}}
+   {10pt plus 2pt minus 2pt}{10pt plus 2pt minus 2pt} {\elvbf}}
 
 % add the period after section numbers 
 \newcommand{\Section}[1]{\section{\hskip -1em.~#1}} 
