@@ -106,8 +106,9 @@ are not effective unless widely deployed. Infrastructural
 approaches are promising, but will face tremendous challenges in
 popular acceptance and deployment.
 
-We then present an example DDoS defense system---the Defensive
-Cooperative Overlay Mesh (DefCOM).
+We then discuss our proposed model, the Defensive
+Cooperative Overlay Mesh (DefCOM), and out implementation of some of its
+core features.
 
 \end{abstract}
 \Section{Introduction} DDoS attacks are an immense threat to
@@ -130,27 +131,12 @@ classification of malicious flows. Many defense systems thus take
 indiscriminate actions, blocking or limiting all traffic,
 legitimate and attack alike, to the victim. While this stops the
 attack and relieves the victim, it inflicts collateral damage and
-denies service to some legitimate clients. The Internet was
-initially designed with the goal of providing continued service
-%in face of external attack leading to
-after nuclear attack and multiple physical node failures
-\cite{baran}. At the time, there were a few participants; it was
-assumed that they were all well-behaved and would not misuse the
-network. The last thirty years changed things dramatically: the
-Internet has grown to hundreds of millions of machines, many of
-which can be subverted and in concert attack network operation.
+denies service to some legitimate clients. 
 While designing DDoS defenses to prevent these disturbances, we
 must still keep in mind the original goal: to guarantee continued
 communication between well-behaved participants in the
 %face of threats
 presence of attacks.
-
-In Section \ref{principles} we discuss five fundamental principles
-that need to be followed in the design of an effective and
-practical DDoS defense system. In Section \ref{survey} we survey
-the existing DDoS defense approaches, and in Section \ref{defcom}
-we describe how DefCOM was designed with the five principles in
-mind. We conclude the paper in Section \ref{conclusion}.
 
 \Section{Principles} \label{principles}
 
