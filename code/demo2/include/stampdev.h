@@ -5,6 +5,7 @@
 #define STAMPDEV_MAJOR 147
 #define DEFCOMC_MAJOR  146
 
+/* Defines message types from application to kernel */
 #define	DIO_SETPEERMARK	     0
 #define	DIO_SETMYMARK	     1
 #define DIO_CHILD_DISCOVERED 2
@@ -18,6 +19,41 @@
 #define MAX_NEIGHBORS 4
 #define GUI_ADDR "131.179.192.158"
 
+enum relation_t
+{
+  UNDEFINED,
+  CHILD,
+  PARENT
+};
+
+struct per_victim
+{
+  unsigned int vaddr;       /* IP addr of victim */
+
+  /* This can't be per peer, but it is per victim.  So this should
+     eventually become an array with one element per victim.  */
+  unsigned int unstamp_pkt; /* Count of unstamped packets */
+};
+
+/* Container for variables that are only relevant to a particular
+ * victim (= relevant to a particular DDoS attack) and a particular
+ * peer.  We will eventually have an array of these to handle multiple
+ * concurrent attacks.  */
+struct per_peer_per_victim
+{
+  /* We will add another entry which will determine bandwidth as well.
+   * For peers who are our parents, this becomes what bandwith we are
+   * allowed to forward to them.  For children, it is what allotment
+   * we have assigned to them. */
+
+  int relation;             /* one of the enumerated relationships above */
+
+  unsigned int leg_pkt;     /* Count of legitimate packets dest. for victim */
+  unsigned int mon_pkt;     /* Count of monitored packets */
+};
+
+/* Poorly named, this structure contains all variables that are
+ * relevant to a particular peer. */
 struct stampdev
 {
   unsigned int peer;    /* IP address of peer */
@@ -25,21 +61,21 @@ struct stampdev
   int legit;            /* Stamp used by peer to mark packets as legitimate */
   int monitor;          /* Stamp for monitored packets */
 
-  int child;            /* boolean, is this peer neighbor a child of mine? */
-  int parent;           /* boolean, is this peer neighbor my parent? */
-
-  unsigned int leg_pkt; /* Count of legitimate packets */
-  unsigned int mon_pkt; /* Count of monitored packets */
+  /* Will eventually be an array of these */
+  struct per_peer_per_victim pppv;
 
   /* victim notifier, only used for application to tell defcom kernel
-     module the address of a DDoS attack victim */
+   * module the address of a (new) DDoS attack victim.  Doesn't really
+   * belong in this data structure and should be somehow placed /
+   * handled elsewhere */
   unsigned int victim;
 };
 
 struct childs
 {
+  struct per_victim victims; /* Eventually becomes an array */
+
   int count;                /* Number of defined peers, <= MAX_NEIGHBORS */
-  unsigned int unstamp_pkt; /* Count of unstamped packets */
   struct stampdev peers[MAX_NEIGHBORS];
 };
 

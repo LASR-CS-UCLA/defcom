@@ -51,7 +51,7 @@ MODULE_PARM(LOCAL_MASK, "s");
 int my_legit=255;
 int my_monitor=128;
 int dward=0; /* By default, do not assume DWARD is co-located */
-int g_victim=0;
+/* int g_victim=0; Phaseout, use variable in g_peers */
 int g_rate_limit=0;
 
 unsigned int g_legit_src=1790620547; /* "131.179.186.106" */
@@ -76,7 +76,8 @@ static unsigned int nf_packet_out(unsigned int hook, struct sk_buff **pskb,
   iph->check = 0;
 
   /* if a packet originates from this host, stamp it legit */
-  if (g_victim != 0 && iph->daddr == g_victim && iph->tos == 0)
+  if (g_peers.victims.vaddr != 0 && iph->daddr == g_peers.victims.vaddr 
+      && iph->tos == 0)
     iph->tos = my_legit;
 
   iph->check = ip_fast_csum((unsigned char *)iph, iph->ihl);
@@ -117,28 +118,28 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	  if (g_peers.peers[i].legit == incoming_stamp)
 	    {
 	      /* printk("Legit stamp detected: %d\n", incoming_stamp); */
-	      g_peers.peers[i].leg_pkt++;
+	      g_peers.peers[i].pppv.leg_pkt++;
 	      /* restamp with our own stamp */
 	      iph->tos=my_legit;
 	      /* if the dest of this packet is a DDoS victim */
-	      if (iph->daddr == g_victim)
+	      if (iph->daddr == g_peers.victims.vaddr)
 		/* This peer is a child of mine in this victim-rooted
 		   traffic tree */
-		g_peers.peers[i].child = 1;
+		g_peers.peers[i].pppv.relation = CHILD;
 	      known = 1;
 	      break;
 	    }
 	  if (g_peers.peers[i].monitor == incoming_stamp)
 	    {
 	      /* printk("Monitored stamp detected: %d\n", incoming_stamp); */
-	      g_peers.peers[i].mon_pkt++;
+	      g_peers.peers[i].pppv.mon_pkt++;
 	      /* restamp with our own stamp */
 	      iph->tos=my_monitor;
 	      /* if the dest of this packet is a DDoS victim */
-	      if (iph->daddr == g_victim)
+	      if (iph->daddr == g_peers.victims.vaddr)
 		/* This peer is a child of mine in this victim-rooted
 		   traffic tree */
-		g_peers.peers[i].child = 1;
+		g_peers.peers[i].pppv.relation = CHILD;
 	      known = 1;
 	      break;
 	    }
@@ -148,10 +149,10 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
   if (!known)
     {
       /* printk("Unstamped traffic detected: %d\n", incoming_stamp); */
-      g_peers.unstamp_pkt++;
+      g_peers.victims.unstamp_pkt++;
       /* Only rate-limit/stamp traffic part of victim-rooted traffic tree */
       /* Until alert generation propagates */
-      if (g_victim != 0 && iph->daddr == g_victim)
+      if (g_peers.victims.vaddr != 0 && iph->daddr == g_peers.victims.vaddr)
 	{
 	  /* To simulate the integration with DWARD, assume traffic with
 	     source addr == to machine 8 is a legitimate source */
@@ -189,7 +190,7 @@ int setvictim(unsigned int victim)
 {
   /*  printk("Setting victim IP to: %s\n", inet_ntoa (victim)); */
   printk("Setting victim IP to: %d\n", victim);
-  g_victim = victim;
+  g_peers.victims.vaddr = victim;
   return 0;
 }
 
@@ -211,7 +212,7 @@ int setpeerstamp(__u32 peer, int legit, int monitor)
 	  break;
 	}
     }
-  if (!found && peer != 0)
+  if (!found && peer != 0 && g_peers.count < MAX_NEIGHBORS)
     {
       g_peers.peers[g_peers.count].peer = peer;
       g_peers.peers[g_peers.count].monitor = monitor;
@@ -237,13 +238,15 @@ int get_info(struct childs *app_g_peers)
   int i;
 
   printk("Handling app call to get_info()\n");
-  copy_to_user((void *)app_g_peers,(const void*) &g_peers, sizeof(struct childs));
+  copy_to_user((void *)app_g_peers, (const void*) &g_peers, 
+	       sizeof(struct childs));
+
   /* Reset packet statistics */
-  g_peers.unstamp_pkt = 0;
+  g_peers.victims.unstamp_pkt = 0;
   for (i=0; i<g_peers.count; i++)
     {
-      g_peers.peers[i].mon_pkt = 0;
-      g_peers.peers[i].leg_pkt = 0;
+      g_peers.peers[i].pppv.mon_pkt = 0;
+      g_peers.peers[i].pppv.leg_pkt = 0;
     }
   return 0;
 }
@@ -262,18 +265,19 @@ int init_module()
 {
   int i;
   /* Initialize data structures */
+  g_peers.victims.vaddr = 0;
+  g_peers.victims.unstamp_pkt = 0;
   g_peers.count = 0;
-  g_peers.unstamp_pkt = 0;
   for (i=0; i<MAX_NEIGHBORS; i++)
     {
       g_peers.peers[i].peer = 0;
       g_peers.peers[i].legit = 0;
       g_peers.peers[i].monitor = 0;
-      g_peers.peers[i].child = 0;
-      g_peers.peers[i].parent = 0;
-      g_peers.peers[i].leg_pkt = 0;
-      g_peers.peers[i].mon_pkt = 0;
-      g_peers.peers[i].victim = 0;
+      g_peers.peers[i].victim = 0; /* Just the app to kern notifier, not used*/
+
+      g_peers.peers[i].pppv.relation = UNDEFINED;
+      g_peers.peers[i].pppv.leg_pkt = 0;
+      g_peers.peers[i].pppv.mon_pkt = 0;
     }
 
   /*

@@ -59,7 +59,8 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
   /* send all peers, except the peer who sent you the message, an attack
      signal with victim IP address (currently can be propagated forever 
      if loop exists) */
-
+  /* The next simple step to add is to check if we already know about
+     this attack.  If we do, don't forward.  */
   for(i=0; i<peer_size; i++)
     if(peer_net[i].s_addr != peer)
       defcom_sendpkt(buffer,(sizeof(char)+sizeof(unsigned int)),peer_net[i]);
@@ -94,13 +95,16 @@ void handle_signal(int signal)
 }
 
 /* Gets current stamp number sent by neighbor over UDP */
-void handle_stamp(const unsigned char* buffer, int buflen, struct sockaddr_in *neigh_addr)
+void handle_stamp(const unsigned char* buffer, int buflen, 
+		  struct sockaddr_in *neigh_addr)
 {
   printf("%s : %s\n", inet_ntoa(neigh_addr->sin_addr), buffer);
   if(buffer[0] == STMPPKT)
-    set_peer_stamp((unsigned int) neigh_addr->sin_addr.s_addr,(unsigned char *) (buffer+1));
+    set_peer_stamp((unsigned int) neigh_addr->sin_addr.s_addr,
+		   (unsigned char *) (buffer+1));
   else if(buffer[0] == ATCKPKT)
-    signal_attack((unsigned int) neigh_addr->sin_addr.s_addr,(unsigned char *) buffer);
+    signal_attack((unsigned int) neigh_addr->sin_addr.s_addr,
+		  (unsigned char *) buffer);
 }
 
 void stamp_client()
@@ -118,10 +122,12 @@ void stamp_client()
 void log_peer_table()
 {
   int i;
-  struct in_addr p;
+  struct in_addr p, v;
 
   fprintf(log_fs, "Number of peers  : %d\n", g_peers.count);
-  fprintf(log_fs, "Unstamped packets: %d\n", g_peers.unstamp_pkt);
+  fprintf(log_fs, "Unstamped packets: %d\n", g_peers.victims.unstamp_pkt);
+  v.s_addr = g_peers.victims.vaddr;
+  fprintf(log_fs, "Victim address   : %s\n", inet_ntoa(v));
   if (g_peers.count > 0)
     fprintf(log_fs, 
 	    "            Peer    LPKT    MPKT   Legit Monitor Child Parent\n");
@@ -129,14 +135,14 @@ void log_peer_table()
     {
       /* 131.131.132.132 */
       p.s_addr = g_peers.peers[i].peer;
-      fprintf(log_fs, "%16s %7d %7d %7x %7x %5d %6d\n", 
+      fprintf(log_fs, "%16s %7d %7d %7x %7x %5d\n", 
 	      inet_ntoa(p),
-	      g_peers.peers[i].leg_pkt,
-	      g_peers.peers[i].mon_pkt,
 	      g_peers.peers[i].legit,
 	      g_peers.peers[i].monitor,
-	      g_peers.peers[i].child,
-	      g_peers.peers[i].parent);
+
+	      g_peers.peers[i].pppv.relation,
+	      g_peers.peers[i].pppv.leg_pkt,
+	      g_peers.peers[i].pppv.mon_pkt);
     }
   fflush(log_fs);
 }
@@ -144,7 +150,7 @@ void log_peer_table()
 void send_to_gui()
 {
   /* Assuming 4 bytes per int, and MAX_PEERS=4, I estimate that the
-     childs struct is 136 bytes long right now*/
+     childs struct is 136 bytes long right now.  Note this is obsolete. */
   char buffer[200];
   struct in_addr gui_addr;
   strncpy(buffer, (char *) &g_peers, sizeof(struct childs));
