@@ -19,9 +19,10 @@ legitimate and attack flows and cooperate with core nodes to
 ensure preferential service for legitimate traffic. Alert
 generator nodes may be any victim-end DDoS defense systems, e.g.,
 a firewall. Classifier nodes may be any source-end DDoS defense
-systems, e.g. Reverse Firewall \cite{mananet}. Core nodes need to
-deploy a simple selective rate-limiting functionality as will be
-explained in the rest of this section.
+systems, e.g. Reverse Firewall \cite{mananet} or D-WARD
+\cite{dwardIcnp}. Core nodes need to deploy a simple selective
+rate-limiting functionality as will be explained in the rest of
+this section.
 
 \SubSection{Design Overview}
 
@@ -147,31 +148,33 @@ legitimate traffic, at this snapshot in time.
 %%Distributed rate limit deployment algorithm}
 %Convergence, different service levels, local information,
 %parent-child relationships
-We are researching distributed rate-limit algorithms to control how
-the defensive overlay mesh responds to attacks.  The goals of an
-appropriate algorithm are to (1) observe a maximum bandwidth limit set
-at the root of the victim-rooted traffic tree (Figure
-\ref{fig-attack-tree}) (2) place rate-limits close to attackers (3)
-grant bandwidth resources first to legitimate traffic, then any
-leftover to monitored traffic, and then further leftover to unstamped
-traffic, (4) use local information and (5) converge on a stable
-globally optimal solution.
+We are researching distributed rate-limit algorithms to control
+how the defensive overlay mesh responds to attacks.  The goals of
+an appropriate algorithm are to (1) observe a maximum bandwidth
+limit set at the root of the victim-rooted traffic tree (Figure
+\ref{fig-attack-tree}) (2) place rate-limits close to attackers
+(3) grant bandwidth resources first to legitimate traffic, then
+any leftover to monitored traffic, and then further leftover to
+unstamped traffic, (4) use local information and (5) converge on a
+stable globally optimal solution. Such algorithms will have
+parents dividing up their local bandwidth limit among their
+children.  Feedback will travel up and down the tree.
 
-Such algorithms will have parents dividing up their local bandwidth
-limit among their children.  Feedback will travel up and down the
-tree.
+In the remainder of this section we discuss how DefCOM system
+meets the outlined principles of successful DDoS defense (Section
+\ref{principles}).
 
 \SubSection{Distributed Cooperative Solution}
 
-A pre-established, peer-to-peer overlay network provides a distributed
-solution. The cooperation between the three specialized types of
-defense nodes leverages the different strengths of different network
-deployment locations, as discussed in our principles.  Secure packet
-stamping provides the means to discover the victim-rooted traffic tree
-and deploy an optimal response topology as close to sources as
-possible.
+A pre-established, peer-to-peer overlay network provides a
+distributed solution. The cooperation between the three
+specialized types of defense nodes leverages the different
+strengths of different network deployment locations, as discussed
+in Section \ref{principles-dist}.  Secure packet stamping provides
+the means to discover the victim-rooted traffic tree and deploy an
+optimal response topology as close to sources as possible.
 
-\SubSection{No Harm}
+\SubSection{No Damage to Legitimate Activities}
 
 Secure packet stamping supports the principle of avoiding harm to
 legitimate activities by dividing the traffic into three priority

@@ -181,14 +181,14 @@ and (5) starting from small building blocks but designing with a
 vision of the complete solution incorporating these blocks.
 
 \SubSection{Distributed Cooperative Solution}
-
-It has often been said that distributed problems require
-distributed solutions. Rather than taking this wisdom for granted,
-we revisit the rationale behind it for the case of distributed
-denial-of-service attacks. DDoS attacks misuse the network
-resources of numerous subverted machines to generate packet
-streams targeting a single host or set of hosts. A successful DDoS
-defense system needs to meet the following goals:
+\label{principles-dist}
+It has often been said that distributed
+problems require distributed solutions. Rather than taking this
+wisdom for granted, we revisit the rationale behind it for the
+case of distributed denial-of-service attacks. DDoS attacks misuse
+the network resources of numerous subverted machines to generate
+packet streams targeting a single host or set of hosts. A
+successful DDoS defense system needs to meet the following goals:
 \begin{enumerate}
 \item{\textbf{Accurate detection.} It detects all attacks that
 deny service to victim's legitimate clients.}
@@ -204,7 +204,7 @@ of good service to legitimate traffic during an attack.}
 \end{enumerate}
 
 DDoS attack streams originate from distributed attack machines,
-are forwarded by core routers, and converge at the victim network
+are forwarded by core routers and converge at the victim network
 or some nearby core router. We observe this process as interaction
 of three types of network: \emph{source networks} that unwittingly
 host attack machines, several \emph{intermediate networks} that
@@ -403,7 +403,7 @@ to launch DDoS attacks while the defense system lies helpless.
 
 \SubSection{Practical Strategy for Adoption}
 
-The Internet has an immense number of participants and is managed in a
+Internet has an immense number of participants and is managed in a
 distributed manner. This means that no particular deployment
 pattern of any new mechanism or protocol can be enforced. A DDoS
 defense system must be designed to work under \textit{partial
@@ -423,7 +423,7 @@ Internet-wide deployment as an ultimate goal --- it has to be
 provide means for participants to \textit{dynamically join and
 leave} the system without endangering system's operation.
 
-Finally, a very important requirement for wide and fast acceptance,
+Finally, very important requirement for wide and fast acceptance,
 is for a defense system to provide a \textit{strong economic
 deployment incentive} to all participants. This means that each
 participant must either directly benefit from the system's
@@ -438,8 +438,8 @@ Internet, cooperating in various ways to achieve the best
 response. While this is an ultimate goal, it is pretentious to
 assume that a single defense system can reach it. It is more
 likely that multiple systems will be deployed by various networks,
-according to their policies, preferences, and budget. Those systems
-will have to work together to achieve a common goal. Thus each DDoS
+according to their policies, preferences and budget. Those systems
+will have to work together to achieve a joint goal. Thus each DDoS
 defense system must be able to interface with other systems in a
 constructive manner, to grow and to negotiate different policies.
 It must be designed not as a complete solution but as a building
@@ -579,7 +579,7 @@ We believe that having a defense system based upon these principles
 would be beneficial to the ``good citizens'' that make up the Internet
 community.  ``Good citizens'' are those who make best-practice efforts
 to secure and police their presence on the Internet.  Those who deploy
-and participate in a distributed, cooperative, large-scale DDoS
+and participate in such a distributed, cooperative, large-scale DDoS
 defense system experience a direct benefit from doing so.  In our DDoS
 defense principles, we argued that legitimate traffic must be
 identified, protected, and given preferential treatment in order to
