@@ -28,9 +28,9 @@ int GUI=0;
 
 int main(int argc, char** argv)
 {
-  int sock, numbytes,i, gui_address,my_id;
+  int sock, numbytes,i, gui_address=0,my_id=0;
   struct sockaddr_in gui;
-  int good = 0, bad = 0, rec = 0, tgood = 0, tbad = 0;
+  int good = 0, bad = 0, rec = 0, tgood = 0, tbad = 0, trec = 0;
   long t = time(0), b = time(0);
 
   for(i=0;i<argc;i++)
@@ -74,22 +74,26 @@ int main(int argc, char** argv)
 	  ioctl(sniff_fd, 0, &s);
 	  tgood += good;
 	  tbad += bad;
-	  if (GUI)
-	    {
-	      char message[100];
-	      sprintf(message,"5 %d %d %d %d,",my_id,good,bad,rec);
-	      if ((numbytes=sendto(sock, message, strlen(message), 
-				   0, (struct sockaddr *)&gui, sizeof(struct sockaddr))) == -1) {
-		perror("sendto");
-	      }
-	    }
+	  trec += rec;
 	  if (time(0) > t)
 	    {
 	      t = time(0);
 	      if (t-b > 1)
-		printf("%d %d %d\n",t-b,tgood, tbad);
+		printf("%d %d %d %d\n",t-b,tgood, tbad, trec);
+	      if (GUI)
+		{
+		  char message[100];
+		  sprintf(message,"5 %d %d %d %d,",my_id,tgood,tbad,trec);
+		  if ((numbytes=sendto(sock, message, strlen(message), 
+				       0, (struct sockaddr *)&gui, 
+				       sizeof(struct sockaddr))) == -1) {
+		    perror("sendto");
+	      }
+	    }
+
 	      tgood = 0;
 	      tbad = 0;
+	      trec = 0;
 	      fflush(stdout);
 	    }
 	  usleep(1);

@@ -36,15 +36,47 @@
 
 /* Command line initialization parameter */
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(2,2,0)
+MODULE_PARM(victim, "s");
 #endif
 
+
 struct semaphore s;
+char *victim = 0;
+
+int vaddr = 0;
 
 extern struct file_operations sniff_fops;
 
 int good = 0;
 int bad = 0;
 int rec = 0;
+
+/* Make 32-bit address from dotted notation */
+__u32 addr(char* c)
+{
+  int i, temp = 0;
+  __u32 address = 0;
+  for(i=0;i<17;i++)
+    {
+      /* End of string */
+      if (c[i] == 0)
+	break;
+      if (c[i]!='.')
+	temp = temp*10 + (c[i]-'0');
+      else
+	{
+	  if (temp < 256)
+	    {
+	      address = address * 256 + temp;
+	      temp = 0;
+	    }
+	  else
+	    return 0; 
+	}
+    }
+  address = address * 256 + temp;
+  return address;
+}
 
 void read_buffer(int* sgood, int* sbad, int* srec)
 {
@@ -64,10 +96,13 @@ static unsigned int nf_output_packet(unsigned int hook, struct sk_buff **pskb,
 				      int (*okfn)(struct sk_buff *)) 
 { 
       struct iphdr *ip=(*pskb)->nh.iph;
-      if (ip->tos == 255)
-	bad += ntohs(ip->tot_len);
-      else
-	good += ntohs(ip->tot_len);
+      if (ip->daddr == vaddr)
+	{
+	  if (ip->tos == 255)
+	    bad += ntohs(ip->tot_len);
+	  else
+	    good += ntohs(ip->tot_len);
+	}
       return NF_ACCEPT;
 }
 
@@ -78,7 +113,8 @@ static unsigned int nf_input_packet(unsigned int hook, struct sk_buff **pskb,
 				      int (*okfn)(struct sk_buff *)) 
 { 
       struct iphdr *ip=(*pskb)->nh.iph;
-      rec += ntohs(ip->tot_len);
+      if (ip->saddr == vaddr)
+	rec += ntohs(ip->tot_len);
       return NF_ACCEPT;
 }
 
@@ -95,6 +131,8 @@ int init_module()
   }
   nf_register_hook(&input_chain);
   nf_register_hook(&output_chain);
+  if (victim)
+    vaddr = htonl(addr(victim));
   return 0;
 }
 
