@@ -1,11 +1,11 @@
 % Contains text that goes in the DefCOM section
 % 4. DefCOM
 Defensive Cooperative Overlay Mesh (DefCOM) is an example distributed
-DDoS defense system designed with the principles in mind.  We present
-the system first, and follow DefCOM
-consists of heterogeneous defense nodes
+DDoS defense system designed with the principles in mind.  We first present
+the system in Section \ref{design-overview}, and then follow with a discussion of how the principles
+apply in Sections \ref{defcom-dist}-\ref{defcom-adoption}.
 
-organized into a peer-to-peer network. These nodes communicate to
+DefCOM consists of heterogeneous defense nodes organized into a peer-to-peer network. These nodes communicate to
 achieve dynamic cooperative defense. During the attack they
 discover \emph{the victim-rooted traffic tree}, devise the
 appropriate rate limits to restrain the attack traffic and place
@@ -27,7 +27,7 @@ systems, e.g. Reverse Firewall \cite{mananet} or D-WARD
 rate-limiting functionality as will be explained in the rest of
 this section.
 
-\SubSection{Design Overview}
+\SubSection{Design Overview} \label{design-overview}
 
 The high-level overview of DefCOM operation is given in Figure
 \ref{fig-overview}. It shows the presence of legacy routers (white
@@ -55,10 +55,8 @@ traffic types, (3) protection of legitimate traffic and (4)
 transparent operation through legacy routers. An active defense node
 places this stamp in the header of packets it forwards to the victim.
 It also observes packets it receives from its neighbors, looking
-for their stamps. A node that observes stamped traffic from its
-neighbor, records this neighbor as a child node and informs it
-about this. The child node then records the identity of its
-parent, based on this message.
+for their stamps. A node becomes a parent when it observes
+stamped traffic from its neighbor, and informs the neighbor it is a child.
 
 %An example victim-rooted tree is shown in Figure
 %\ref{fig-attack-tree}, which shows the presence of legacy routers,
@@ -74,7 +72,7 @@ parent, based on this message.
 %\end{figure}
 
 Once the tree topology is determined, the nodes cooperate to
-deploy rate limits that harm attack traffic while protecting and
+deploy rate limits that limit attack traffic while protecting and
 granting preferred service to legitimate traffic.  An optimal
 deployment puts the rate limits as close to the leaves of the tree
 as possible. This relieves congestion higher up the tree near the
@@ -110,7 +108,7 @@ Figure \ref{fig-stamping} illustrates in more detail how preferred
 service for legitimate traffic is achieved using the packet-stamping
 mechanism. This figure is, in fact, a magnified lower branch of
 Figure \ref{fig-overview}. DefCOM divides traffic into three
-types.
+types:
 
 \begin{itemize}
 \item Unstamped traffic containing an unknown mix of good or bad traffic
@@ -166,7 +164,7 @@ In the remainder of this section we discuss how DefCOM
 meets the outlined principles of successful DDoS defense (Section
 \ref{principles}).
 
-\SubSection{Distributed Cooperative Solution}
+\SubSection{Distributed Cooperative Solution} \label{defcom-dist}
 
 A pre-established, peer-to-peer overlay network provides a
 distributed solution. The cooperation between the three
@@ -176,7 +174,7 @@ in Section \ref{principles-dist}.  Secure packet stamping provides
 the means to discover the victim-rooted traffic tree and deploy an
 optimal response topology as close to sources as possible.
 
-\SubSection{No Damage to Legitimate Activities}
+\SubSection{No Damage to Legitimate Activities} \label{decom-no-damage}
 
 Secure packet stamping supports the principle of avoiding harm to
 legitimate activities by dividing the traffic into three priority
@@ -198,7 +196,7 @@ generator nodes.  Since DefCOM is not active during normal activity,
 while passive, it cannot cause harm to legitimate traffic.  Failure
 modes while it is passive are likely to be graceful.
 
-\SubSection{Security}
+\SubSection{Security} \label{defcom-security}
 
 DefCOM's control messages that manage the system's actions and
 response deployment use strong encryption and authentication. Each
@@ -217,7 +215,7 @@ alarms from registered and authenticated alert generator nodes.
 Alert generator nodes require the advance permission of a victim
 before they may issue attack alerts.  Thus, each alert generator
 node may only raise alerts for a particular set of victims, with
-whom the alert generator node has established trusted
+whom the alert generator node has established a trust
 relationship.
 
 Enemies may attempt to destroy or subvert DefCOM using a
@@ -234,24 +232,29 @@ during attack alert propagation and response deployment and
 coordination, applying Byzantine fault detection. Obvious
 misbehavior, such as disobeying the rate limit requests, will be
 quickly detected and node membership revoked. Subtle misbehavior,
-such as obeying the rate-limit but passing the attack traffic,
+such as obeying the rate-limit but passing the attack traffic and
 stamping it as legitimate, will be more difficult to detect and
-will be resolved in future work. The introduction of Byzantine
-fault detection introduces defamation attacks whereby malicious
-nodes attempt to destroy reputation of a legitimate node and have
-his membership revoked. This issue also remains to be
+will be resolved in future work. Byzantine
+fault detection tries to solve the problem of defamation attacks,
+whereby malicious
+nodes attempt to destroy the reputation of a legitimate node and have
+its membership revoked. This issue also remains to be
 investigated.
 
-DefCOM's control messages are expected to be of low frequency and
-thus cryptographic overhead for their processing can be endured.
-An attacker might attempt to overload some defense nodes with bogus
-encrypted messages. Nodes can limit the input rate of messages
-they are willing to process thus defending from this attack. In
-the case of a successful attack DefCOM will "fail open." Effected
-nodes will not hear messages from their peers and will gradually
-expire established rate limit rules and behave as legacy nodes.
+DefCOM's control messages are expected to be of low frequency and thus
+cryptographic overhead for their processing is acceptable.  Attackers
+may attempt to overload some defense nodes with bogus encrypted
+messages. Nodes can limit the input rate of messages they are willing
+to process, thus defending from this attack. In the case of a
+successful attack DefCOM will ``fail open.'' Effected nodes will not
+hear messages from their peers and will gradually expire established
+rate limit rules and behave as legacy nodes.  This problem could be
+mitigated by establishing low-bandwidth back-channels between
+particularly trusted partner nodes.  If proper DefCOM messages come in
+only on such channels, only compromise of such a trusted node would
+allow this attack.
 
-\SubSection{Adoption Strategy}
+\SubSection{Adoption Strategy} \label{defcom-adoption}
 
 The use of a peer-to-peer overlay network of the defense nodes and
 secure packet stamping supports partial, incremental, and
@@ -267,7 +270,7 @@ classifier nodes to ensure good service to their legitimate
 traffic in the case of the attack. Participating core routers
 would deploy core node functionality to provide infrastructural
 service to the victim, for which they could charge additional
-cost. A few core nodes could protect several edge networks
+fees. A few core nodes could protect several edge networks
 deploying alert generator functionality. This protection would be
 similar to push-back \cite{pushback1}, but would operate under
 non-contiguous deployment. Additional deployment of classifier
@@ -277,8 +280,8 @@ defense nodes may also reduce their liability exposure since they
 will have made good efforts to prevent outgoing attacks from their
 networks. This should lead to fewer attempts by hackers to break
 into and compromise their machines, since these machines cannot be
-used to launch DDoS attacks. A larger population of DefCOM peer
-network leads to better service to all participants since more
+used to launch DDoS attacks. A larger population of DefCOM nodes would
+lead to better service to all participants since more
 detailed flow tracking can be done and more attack topologies can
 be covered.
 
