@@ -6,7 +6,8 @@
 
 struct stampdev {
 	unsigned int peer;
-	int mark;
+	int legit;
+        int monitor;
 };
 
 /* Major device number */

@@ -57,47 +57,6 @@ void handle_stamp(const unsigned char* buffer, int buflen, struct sockaddr_in *n
   setpeerstamp((unsigned int) neigh_addr->sin_addr.s_addr, (int) *buffer);
 }
 
-/* Send and receive data from multicast group */
-/*
-void receive_stamp_from_peer()
-{
-  const int BUF_SIZE = 500;
-  fd_set readfds, writefds;
-  char buf[BUF_SIZE];
-
-  FD_CLR(commfd, &readfds);
-  FD_SET(commfd, &readfds);
-  FD_CLR(commfd, &writefds);
-  FD_SET(commfd, &writefds);
-  while (TRUE)
-    {
-      if (select(commfd+1, &readfds, NULL, NULL, NULL) == -1) 
-	{
-	  perror("select");
-	  exit(1);
-	}
-      if (FD_ISSET(commfd,&readfds))
-	{
-	  int numbytes = recv(commfd, buf, BUF_SIZE, 0);
-	  buf[numbytes] = 0;
-	  if (RED_TEAM && numbytes)
-	    {
-	      if (ABSOLUTE_TIME)
-		fprintf(dward_coss_stats,"%d: \tD-WARD received COSSACK"
-			" message: %s",time(0), buf);
-	      else
-		fprintf(dward_coss_stats,"%d: D-WARD received COSSACK"
-			" message: %s",timenow, buf);
-	      fflush(dward_coss_stats);
-	    }
-	  process_multicast(buf);
-	  FD_CLR(commfd, &readfds);
-	  FD_SET(commfd, &readfds);
-	}
-    }
-}
-*/
-
 void stampclient()
 {
   defcom_set_handler(0, handle_stamp);
@@ -112,7 +71,7 @@ void stampclient()
 /* Main program */
 int main(int argc, char** argv)
 {
-  int i, mark;
+  int i, mark, fd;
   pthread_t threadp, threadgt, threadrt, threadc;
   struct in_addr to_addr;
 
@@ -144,6 +103,8 @@ int main(int argc, char** argv)
    */
   pthread_create(&threadp, NULL, (void*)stampclient, NULL); 	
   // pthread_join(threadp,NULL);
+
+  fd = 
 
   while(TRUE)
     {
