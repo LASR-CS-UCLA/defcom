@@ -1,0 +1,247 @@
+S199: Special Studies in Computer Science
+Fall03
+
+
+
+
+Student:
+Ivan Chen
+Student ID: 802781006
+Supervising Professor:
+Professor Reiher
+Research Mentors:
+Max Robinson
+Scott Michel
+
+Introduction
+
+The overall goal of my research was to establish a java interface 
+between Defcom and FLAPPS and to write several demo applications to 
+demonstrate that it is working properly. DefCOM needs FLAPPS to send 
+information between nodes for various applications.
+
+The first part of the assignment was to make java wrappers for the 
+Defcom device driver calls defined in kernel_comm.c. Secondly, the 
+configurations setup for FLAPPS and other system administrative tasks for 
+testbed machines six, seven, and nine needed to be implemented. This part 
+was handled by my partner Vishwa.  The third part of the assignment was 
+to make several basic demo applications to test FLAPPS. Vishwa and I 
+worked on making a stamp generation application, a DDOS attack alarm 
+propagation application, and a rate limit propagation application. I handled 
+non-FLAPPS code for the stamp generation and the rate limit propagation 
+applications. Vishwa handled the FLAPPS portion of the stamp generation 
+and both the FLAPPS and demo application c2ode for the DDOS alarm 
+propagation. 
+
+Java Wrapper
+
+My first work involved wrapping C functions from Max's kernel_comm.c 
+into java using the SWIG tool. kernel_comm.c basically implements 6 
+functions: set_peer_stamp, set_victim_and_rl, set_my_stamp, get_kernel_info, 
+close_devices, and init. set_peer_stamp sets the stamps of its peers. 
+set_victim_and_rl sets the IP of the victim and the rate limit the peer 
+is to have. set_my_stamp sets the stamp in the kernel of the current 
+testbed machine.  get_kernel_info extracts the entire kernel to be used. 
+close_devices closes the devices opened from initialization. Init 
+initializes by testing if the stamp and defcom devices are working properly. 
+
+I began with wrapping a helloworld.c file into java and compiling it. I 
+searched online through the tutorials and learned what i had to do to 
+properly use SWIG. When i had this working properly, I moved on to wrap 
+kernel_comm.c. At first, I implemented the commands of swig, gcc, 
+javac, and java without use of the Makefile to run kernel_comm.c. After 
+consulting and working with Scott, we were able to streamline the process 
+through the use of make and ant.
+
+The SWIG Java Wrapping starts with making a kernel_comm.i, an interface 
+file for kernel_comm.c.  Another file, kernel_comm.h, was created to 
+list all of the function, variables, and structures from kernel_comm.c 
+that would be made available in java. The header file kernel_comm.h is 
+included in the kernel_comm.i file. The DefCOM kernel code is included in 
+the interface file so that it can be accessed in java, in the file 
+stampdev.h. SWIG uses the interface file, kernel_comm.i, to generate 
+kernel_comm.o. If kernel_comm.i, kernel_comm.h, or kernel_comm.c is changed, 
+then SWIG regenerates these files through the Makefile. 
+
+The next command that is used is gcc-ing kernel_comm.c and to have gcc 
+share the kernel_comm_wrap.o and kernel_comm.o files. This is done by 
+the Makefile as well.  If any of the files are changed, the Makefile 
+will regenerate the new files such as the *.o files. 
+
+Next, I made use of ant to use javac to compile the java and jar the 
+important files together. Scott helped greatly in showing me how to use 
+ant. He also passed over a similar, previously made build.xml file to 
+use for our ant script to compile java code. I made modifications to the 
+build.xml to tailor it to our needs for DefCom.jar and FLAPPS.jar files 
+and our adjusted directory structure.   DefCom.jar holds all the DefCom 
+generated java files in a jar and FLAPPS.jar holds all the FLAPPS 
+generated java. Once again, the Makefile includes this process, such that a 
+make command will do all of the compiling. All that is left is to run 
+java on the .java file such as Demo.java or Test_rate_limit.java.
+
+Demo Applications: Stamp packet exchange and Rate limit propagation
+
+For the stamp packet exchange, StampingThread.java, is a separate 
+thread that generates a stamp every second. The code I wrote basically 
+generates two random variables and uses the kernel_comm.c function 
+set_my_stamp() to set the kernel two values for the approved and monitored 
+stamps. For kernel_comm functions the System function of loadLibrary was 
+used to load the "kernel_comm" library. Vishwa changed some of my basic 
+code to integrate the time stamping demo application with FLAPPS, to 
+set_peer_stamps, and to do peer IP conversion from a string to an integer.  
+Stamping thread functionality is incorporated in Vishwa's code in 
+Demo.java.
+
+Rate_limit.java is a class that does the rate limits. It uses the 
+function in Rate_limit.java called rate_limit_receive_and_send().  It takes 
+in three integers for the victim IP, the bandwidth, and the flag the 
+rate limit is received from the parent. If the 
+rate_limit_received_from_parent flag is set to one, then it uses kernel_comm.set_victim_and_rl() 
+to set the DefCom kernel's victim IP and the assigned bandwidth from 
+the parent. This is not the full version of a rate limit propagation that 
+could be implemented. For now, it divides the bandwidth evenly among 
+its peers. This was the last thing that I worked, so much of it is still 
+in the process of becoming fully tested functional code. If there was 
+more time I could further test and implement more completely rate limit 
+functionality. A part that caused a slight stumbling was getting SWIG 
+to pass arrays of classes in its generated get and set functionality for 
+struct data from DefCom's stampdev.h. This part in now working a!
+ nd is tested using the Test_rate_limit.java file. The Rate_limit class 
+has the rate_limit_receive_and_send() function that demonstrates how to 
+use arrays for the peers array in the childs struct from Defcom's 
+stampdev.h. The Rate_limit information should be transported using FLAPPS to 
+the other children, but there was not enough time to include that 
+portion.
+
+What I learned
+
+I learned how to use the SWIG tool to generate java from C files. I 
+have never used SWIG before this cs199 class. As I was learning the 
+process to use SWIG to convert java files to C files, I also learned in 
+greater depth the gcc flags such as -I/path/…. to include paths and -outdir 
+to specify output directories.  
+	
+In the past I had seen Makefiles, but no one ever taught me how they 
+worked. I learned from Scott how the Makefiles worked, that the right 
+side of the ":" were dependencies of whatever was on the left side of the 
+":".  I was able to work on making macros within the Makefile and 
+modify the Makefile to suit the situation. Also, I have never encountered 
+the tool Ant, a "Makefile" for java. It uses xml to do Makefile tasks. As 
+for Makefiles, I was able to understand and modify the build.xml to do 
+our compiling using javac and to jar the files together.  This 
+experience will prove useful for me whenever I need to compile code in a Unix 
+environment. 
+
+CVS is new to me too. I have never used any shared code repository. All 
+our classes have concentrated on us integrating our code manually. I am 
+grateful for the chance to learn more real world applicable 
+applications that I may use in the future to integrate code with other 
+programmers. I was able to pick up how to add and commit my files to the cvs 
+repository. It was also useful to see some cleanup done like the use of 
+.cvsignore to ignore certain files for the cvs repository. 
+
+I have spent more of my time writing C and C++ code in my classes, but 
+I have less experience with Java. Having to code in Java for these demo 
+applications has made me learn more in depth how to program in a Java 
+environment. For example, I was able to see how thread classes should be 
+implemented by doing the stamping thread. In another case, when I was 
+trying to find out the C equivalent of "# define", I was able to learn 
+that Java used static as its keyword. The whole debugging process has 
+helped me to recognize Java errors and how they need to be resolved. 
+
+Though I have spent a considerable time in a Unix environment, there 
+were many things that I had to relearn or learn for the first time. 
+Having been away from the environment I had to consult my Unix book 
+occasionally to check things like exactly how chown and chmod worked. Also, I 
+have not had much experience loading and unloading modules for the 
+kernel, like I did with the stamp module. In addition to that, I did some 
+basic system administrative tasks such as adding my account onto multiple 
+machines.
+
+Conclusion
+
+I have greatly benefited from my experience in this research lab. 
+Having knowledgeable teachers and real world experience, is preparing me for 
+future computer engineering tasks that I may accomplish in the field. I 
+am grateful for the opportunity to learn in such an environment and 
+have the chance to contribute to needed research for the networking 
+industry.  
+Vishwa and I were able to accomplish our overall research goals. We 
+have successfully made the java wrapper for the DefCOM kernel and provided 
+several basic demo applications to verify that DefCOM and FLAPPS code 
+is integrated.
+
+
+Appendix A:
+Java Wrapping:
+For SWIG, be sure to have the path include jni.h in its proper path; It 
+is necessary to make the conversion from C to Java. 
+
+Run the programs:
+1) First do a cvs update wit the -d flag ( no -P because it prunes away 
+a necessary directory)
+cvs up -d ~/defcom
+2) In the ~/defcom/defcom_flapps/ directory, run:
+make                    (this will do the swig, gcc, javac, and jars )
+( Assuming LOCAL_DIR=edu/ucla/cs/defcom/stamping_thread )
+env LD_LIBRARY_PATH=${LOCAL_DIR}:${LD_LIBRARY_PATH} \ 
+java -classpath DefCom_FLAPPS.jar:FLAPPS.jar:. \ 
+edu.ucla.cs.defcom.stamping_thread.Test_rate_limit
+
+The last part can be substituted with 
+edu.ucla.cs.defcom.defcom_flapps.Demo.java or whatever program needs to be run.
+ 
+There may be some issues of where SWIG and java are located for 
+individual machines. The macros in the Makefile may need to be adjusted based 
+on where Ant, SWIG, etc. are located. Also, my .bashrc file specifies 
+needed CLASSPATHs, PATHs, and LD_LIBRARY_PATHs.
+Appendix B:
+Useful Files and Directories:
+
+The main directory: ~/defcom/defcom_flapps/
+My .basrc file: ~/defcom/defcom_flapps/.bashrc
+The Makefile for the programs: ~/defcom/defcom_flapps/Makfile
+The ant build file: ~/defcom/defcom_flapps/build.xml
+The location of the jar files generated from ant: 
+~/defcom/defcom_flapps/DefCOM_FLAPPS.jar
+~/defcom/defcom_flapps/FLAPPS.jar
+kernel_comm wrapped for java: 
+~/defcom/defcom_flapps/generated_code/kernel_comm._wrap.c
+~/defcom/defcom_flapps/generated_code/kernel_comm._wrap.o
+generated *.class files from the *.java files:
+~/defcom/defcom_flapps/generated_java/edu/ucla/cs/defcom/
+in 3 directories:
+~/defcom/defcom_flapps/generated_java/edu/ucla/cs/defcom/defcom
+~/defcom/defcom_flapps/generated_java/edu/ucla/cs/defcom/defcom_flapps
+~/defcom/defcom_flapps/generated_java/edu/ucla/cs/defcom/stampingthread
+The *.java files that can be run: 
+~/defcom/defcom_flapps/edu/ucla/cs/defcom/stampingthread
+In 3 directories:
+~/defcom/defcom_flapps/edu/ucla/cs/defcom/defcom
+generated defcom .java files
+~/defcom/defcom_flapps/edu/ucla/cs/defcom/defcom_flapps
+has some generated .java files, many FLAPPS .java files including 
+Demo.java
+~/defcom/defcom_flapps/edu/ucla/cs/defcom/stampingthread
+most of my work is in here
+files in ~/defcom/defcom_flapps/edu/ucla/cs/defcom/stampingthread 
+directory:
+
+kernel_comm.i  	// SWIG interface file
+kernel_comm.c  	// Max made kernel function calls
+kernel_comm.h	// makes kernel_comm.c functions listed and available
+kernel_comm.o	// generated from the .c file to be shared by gcc
+libkernel_comm.so	// library generated from gcc for kernel_comm.
+StampingThread.java	// java code to do the stamp packet exchange in 
+separate thread
+Set_peer.java	// used by StampingThread.java to set to convert IP 
+string to IP // integer
+Rate_limit.java	// has the Rate_limit class
+Test_rate_limit.java	// program to test the Rate_limit class and do 
+rate limit 
+// propagation
+Appendlog.java	// unnecessary program that attempted to test extracting 
+from 
+// the kernel. However, Rate_limit.java shows the improved 
+// way by using the arrays of classes needed for peers 
+
