@@ -7,7 +7,7 @@
  * Licensing of this source code is not yet determined. Copying,
  * publication, or redistribution in any form is strictly prohibited.
  *
- * $Id: DemoService.java,v 1.1 2003/11/18 21:31:35 vishwa Exp $
+ * $Id: DemoService.java,v 1.2 2003/11/21 02:57:17 vishwa Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   jni/example/DemoService.java
@@ -21,10 +21,12 @@
 package edu.ucla.cs.defcom.defcom_flapps;
 
 import java.lang.Comparable;
+import java.lang.Integer;
 
 import java.util.StringTokenizer;
 import java.util.TreeMap;
 import java.util.Iterator;
+import java.util.NoSuchElementException;
 
 import java.awt.*;
 import java.awt.event.*;
@@ -46,6 +48,8 @@ import org.aero.JFLAPPS.Base.app_data_tag;
 import org.aero.JFLAPPS.Base.NetIntf;
 
 import org.aero.JFLAPPS.Inet.*;
+
+import edu.ucla.cs.defcom.stamping_thread.Set_peer;
 
 /// Demo Service object
 /**
@@ -106,6 +110,10 @@ public class DemoService
     //Returns an iterator over the network interfaces to all peers
     public Iterator getPeerNetIntfs(){
 	return peers.peerNetIntfs();
+    }
+    
+    public String getmyName(){
+	return node_name;
     }
 
     //Implement NetIntfEvent interface method new_interface to keep track of each new peer
@@ -815,12 +823,30 @@ public class DemoService
       in_token.dump(logger, 0);
       logger.continue_line("DemoAppData payload: '" + app_data.getMessage() + "'");
     }
-
     ServiceResource	res;
     NSpaceChain		decomp_name = in_token.decomposed_name();
     
     if(((StringComponent)decomp_name.tail().component()).toString() == "name"){
 	peers.addName(app_data.getMessage());
+    }
+    else if(((StringComponent)decomp_name.tail().component()).toString() == "timestamp"){
+	try{
+	    StringTokenizer tok = new StringTokenizer(app_data.getMessage());
+	    if(tok.countTokens() != 3){
+		System.out.println("Invalid timestamp message received" + app_data.getMessage());
+		return;
+	    }
+	    String peer = tok.nextToken();
+	    int stamp1 = new Integer(tok.nextToken()).intValue();
+	    int stamp2 = new Integer(tok.nextToken()).intValue();
+	    Set_peer.two_rand_stamps_for_peers(peer,stamp1,stamp2);
+	}
+	catch(NoSuchElementException e){
+	    System.out.println("Incomplete timestamp message: " + e);
+	}
+	catch(NumberFormatException e){
+	    System.out.println("Timestamp message format incorrect: " + e);
+	}
     }
     else{
 	res = lookupResource(decomp_name);

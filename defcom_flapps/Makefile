@@ -9,7 +9,7 @@ GCC = gcc
 SWIG=/home/scottm/i386-unknown-linux/bin/swig
 ANT=ant
 
-INCLUDE = -I../include/ -I. -I/usr/local/java/include/ -I/usr/local/lib -Iedu/ucla/cs/defcom/stamping_thread 
+INCLUDE = -I../include/ -I. -I/usr/local/java/include/ -I/usr/local/lib -Iedu/ucla/cs/defcom/stamping_thread
 
 CFLAGS = -g -c -Wall $(INCLUDE) -D_GNU_SOURCE -fPIC -DPIC
 
@@ -24,13 +24,13 @@ KERNEL_COMM_C=$(STAMP_PKG_DIR)/kernel_comm.c
 KERNEL_COMM_I=$(STAMP_PKG_DIR)/kernel_comm.i
 
 # macro to specify where the useful .java and .class files are
-DEFCOM_PKG_CLASSDIR=generated_java/edu/ucla/cs/defcom
+DEFCOM_PKG_CLASSDIR=generated_java/edu/ucla/cs/defcom/defcom
 
 
 # calls gcc to compile it with appropriate flags and includes
 COMPILE.c=$(GCC) $(CFLAGS) $(INCLUDE)
 
-TARGET = lib/libkernel_comm.so
+TARGET = $(STAMP_PKG_DIR)/libkernel_comm.so
 SRCS = $(KERNEL_COMM_C)
 OBJS = $(SRCS:.c=.o) $(KERNEL_COMM_WRAP_OBJ)
 
@@ -61,7 +61,7 @@ $(TARGET): $(OBJS)
 # are made by its dependents
 
 $(KERNEL_COMM_WRAP_C): $(KERNEL_COMM_C) $(KERNEL_COMM_H)
-	$(SWIG) -java -outdir $(DEFCOM_PKG_CLASSDIR) -package edu.ucla.cs.defcom -o $(KERNEL_COMM_WRAP_C) $(KERNEL_COMM_I)
+	$(SWIG) -java -outdir $(DEFCOM_PKG_CLASSDIR) -package edu.ucla.cs.defcom.defcom -o $(KERNEL_COMM_WRAP_C) $(KERNEL_COMM_I)
 
 # KERNEL_COMM_WRAP_OBJ is dependent on KERNEL_COMM_WRAP_C if
 # this file is changed it compiles the file and outputs it to the same

@@ -12,16 +12,16 @@
   <property file=".ant.properties"/>
   <property file="${user.home}/.ant.properties"/>
 
-  <property name="src" location="./edu/ucla/cs/defcom/stamping_thread"/>
+  <property name="src" location="./edu/ucla/cs/defcom/defcom_flapps"/>
   <property name="build.dir" location="generated_java"/>
-  <property name="package.name" value="edu/ucla/cs/defcom"/>
-
+  <property name="package.name" value="edu/ucla/cs/defcom/defcom"/>
+  
   <!-- Jikes Java compiler flags (if used) -->
   <property name="build.compiler.emacs" value="true"/>
 
   <!-- DefCOM FLAPPS Java sources -->
   <path id="java.sources">
-    <dirset dir="${src}"/>
+    <dirset dir="generated_java"/>
   </path>
 
   <target name="init">
@@ -53,45 +53,52 @@
     </condition>
 
 <!-- 
-  javac compiles the java programs in generated_java from swig 
+  javac compiles the java files from swig 
 -->
     <javac destdir="${build.dir}"
 	   deprecation="off"
 	   debug="${java.debug}">
-      <src path="edu/ucla/cs/defcom/"/>
+      <src path="edu/ucla/cs/defcom/defcom"/>
     </javac>
+<!--
+  javac compiles the java files from FLAPPS
+-->
+    <javac destdir="${build.dir}"
+           deprecation="off"
+           debug="${java.debug}">
+      <src path="${src}"/>
+      <src path="edu/ucla/cs/defcom/stamping_thread"/>    
+</javac>
 
 <!-- 
   jar the files of all the important files generated and puts them 
 together
 -->
-<!--
     <jar destfile="DefCOM_FLAPPS.jar">
       <fileset dir="${build.dir}">
         <include name="**/*.class"/>
       </fileset>
     </jar>
--->
   </target>
 
 <!-- 
-  javac compiles the DEFCOM_app by compiling all .java files within the current directory
--->
-
+  javac compiles the DEFCOM_app by compiling all .java files within the current directory but now has been moved to edu/ucla/cs/defcom/
   <target name="DefCOM_app" depends="DefCOM_FLAPPS.jar">
     <javac destdir="."
 	   classpath="DefCOM_FLAPPS.jar"
 	   deprecation="off"
 	   debug="${java.debug}">
-      <!-- Kinda sloppy: javac will pick up '*.java' files -->
-      <src path="./edu/ucla/cs/defcom/"/>
+      <!- Kinda sloppy: javac will pick up '*.java' files in src path ->
+      <src path="${src}"/>
     </javac>
   </target>
+-->
+
 
 <!-- 
   initial dependency, like the Makefile's all 
 -->
-  <target name="all" depends="DefCOM_app"/>
+  <target name="all" depends="DefCOM_FLAPPS.jar"/>
 
 <!-- 
   the equivalent of a make clean for ant 
