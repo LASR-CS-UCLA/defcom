@@ -39,6 +39,7 @@ void set_agglist(){
 	
   char buffer[300];  //will hold a line at a time from file
   FILE* ClusterList; //file descriptor
+  struct in_addr in;
   ClusterList = fopen("clusters.txt", "r"); //open file
 
   if(ClusterList == 0){
@@ -48,45 +49,38 @@ void set_agglist(){
 
   }//end if
   
-  //make initial read from file
-  fgets(buffer, 80, ClusterList);
-  printf("Prefix: %s\n", buffer);
-  sscanf(buffer, "%u", &aggr.agg[aggr.size].prefix);
-  //convert char to unsigned int
+  
   
   //read from file and fill aggr
-  while( (buffer != NULL) && (aggr.size < MaxClustSize) ){ 
-    //may need to change first constraint to !strcmp(buffer,NULL)
-
-    fgets(buffer, 80, ClusterList);
-    printf("Prefix_size: %s\n", buffer);
-    sscanf(buffer, "%d", &aggr.agg[aggr.size].prefix_size);
-    //convert char to int
-    if(buffer == NULL){
-
-      printf("aggr not properly filled.");
-      exit(1);
-
-    }//end i
-
-    fgets(buffer, 80, ClusterList);
-    printf("Count: %s\n", buffer);
-    sscanf(buffer, "%d", &aggr.agg[aggr.size].count);
-    //convert char to int
-    if(buffer == NULL){
-
-      printf("aggr not properly filled.");
-      exit(1);
-
-    }//end i
+  while( (fgets(buffer, 80, ClusterList) != NULL) && (aggr.size < MaxClustSize) ){ 
     
-    aggr.size++; //increase count of aggregates
-
-    fgets(buffer, 80, ClusterList);
-    printf("Prefix: %s\n", buffer);
-    sscanf(buffer, "%u", &aggr.agg[aggr.size].prefix);
+    printf("Prefix: %s", buffer);
+    inet_aton(buffer, &in); //place prefix converted to unsigned int into in_addr
+    aggr.agg[aggr.size].prefix = in.s_addr; //copy from s_addr to prefix
     //convert char to unsigned int
 
+    if(fgets(buffer, 80, ClusterList) == NULL){
+ 
+      printf("If1: fgets returned NULL\n");
+      exit(1);
+
+    }//end if
+    printf("Prefix_size: %s", buffer);
+    sscanf(buffer, "%d", &aggr.agg[aggr.size].prefix_size);
+    //convert char to int
+    
+    if(fgets(buffer, 80, ClusterList) == NULL){
+ 
+      printf("If2: fgets returned NULL\n");
+      exit(1);
+
+    }//end if
+    printf("Count: %s", buffer);
+    sscanf(buffer, "%d", &aggr.agg[aggr.size].count);
+    //convert char to int
+    
+    aggr.size++; //increase count of aggregates
+    
   }//end while
 
 }//end set_clusters
