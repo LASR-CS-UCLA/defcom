@@ -42,6 +42,8 @@ static rcv_state_t rcv_state;
 #define MAXROUTERS  10
 #define MAXVALUESIZE 1
 
+//the following commented out code is for debugging of a request message only
+/*
 struct common_header{
   char version_ADF;
   char msg_type;
@@ -71,7 +73,7 @@ struct request_message{
   int cong_sig_size; //tells how many signatures there are
   struct congestion_signature sig[MAXCONGSIZE];
 };
-
+*/
 
 
 
@@ -109,30 +111,32 @@ void simple_net_shutdown(void)
 }
 
 
-
+//commented out code in this function was used to debug and make sure that
+//the buffer sent to this function is the same as the message filled
+//before this function was called
 int simple_net_sendpkt(char* buffer, int buflen, struct in_addr to_addr)
 {
   struct sockaddr_in neighbor;
-  struct request_message *my_requests;
-  unsigned short ID = 84;
 
-  my_requests = (struct request_message *) buffer;
+  //struct request_message *my_requests;
+  //unsigned short ID = 84;
+  //my_requests = (struct request_message *) buffer;
 
   neighbor.sin_family = AF_INET;
   neighbor.sin_addr = to_addr;
   neighbor.sin_port = htons(UDP_PORT);
-  printf("\nsendpkt: %s\n", buffer);
 
-  printf("ptype_srmode: '%d' 0, max_depth: '%d' 33, depth_in_tree: '%d' 0, 
-reserved: '%d' 0, expiration_time: %d 10000, status_freq: %d 5000, 
-version: '%d' 0, msg_type: '%d' 36, ID: %u %u, source_IP: %u, 
-sender_IP: %u \n", (int) my_requests->ptype_srmode, (int) my_requests->max_depth, (int) my_requests->depth_in_tree, (int) my_requests->reserved, 
-	 my_requests->expiration_time, my_requests->status_frequency, 
-	 (int) my_requests->req_header.version_ADF, 
-	 (int) my_requests->req_header.msg_type, 
-	 my_requests->req_header.ID, (unsigned short) ID, 
-	 my_requests->req_header.source_IP, 
-	 my_requests->req_header.sender_IP);
+  //printf("\nsendpkt: %s\n", buffer);
+  //printf("ptype_srmode: '%d' 0, max_depth: '%d' 33, depth_in_tree: '%d' 0, 
+  //reserved: '%d' 0, expiration_time: %d 10000, status_freq: %d 5000, 
+  //version: '%d' 0, msg_type: '%d' 36, ID: %u %u, source_IP: %u, 
+  //sender_IP: %u \n", (int) my_requests->ptype_srmode, (int) my_requests->max_//depth, (int) my_requests->depth_in_tree, (int) my_requests->reserved, 
+  //my_requests->expiration_time, my_requests->status_frequency, 
+  //(int) my_requests->req_header.version_ADF, 
+  //(int) my_requests->req_header.msg_type, 
+  //my_requests->req_header.ID, (unsigned short) ID, 
+  //my_requests->req_header.source_IP, 
+  //my_requests->req_header.sender_IP);
 
   sendto(socket_fd, buffer, buflen, 0,(struct sockaddr_in *) &neighbor, 
 	 sizeof(neighbor));

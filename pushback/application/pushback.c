@@ -106,10 +106,56 @@ void initKernelList(){
     exit(1);
   }
   pthread_mutex_lock(&mutey);
-  ioctl(accdev_fd, DIO_PUSHBACKID, &aggr);
+  ioctl(accdev_fd, DIO_PUSHBACKID, &aggr); //kernel call do identify_aggr func
   pthread_mutex_unlock(&mutey);
   
 }
+
+/**
+ * TO BE IMPLEMENTED
+ *
+ * @param in_addr dest an struct with destination IP info
+ * @param cancel_message *msg a pointer to the cancel message that will be
+ * sent
+ **/
+void send_cancel_message(struct in_addr dest, struct cancel_message *msg)
+{
+  char buffer[300];
+ 
+  printf("in send can message function\n");
+
+}//end send cancel message function
+
+/**
+ * TO BE IMPLEMENTED
+ *
+ * @param in_addr dest an struct with destination IP info
+ * @param request_message *msg a pointer to the refresh message that will be
+ * sent
+ **/
+void send_refresh_message(struct in_addr dest, struct request_message *msg)
+{
+  char buffer[300];
+ 
+  printf("in send ref message function\n");
+
+}//end send refresh message function
+
+/**
+ * TO BE IMPLEMENTED
+ *
+ * @param in_addr dest an struct with destination IP info
+ * @param status_message *msg a pointer to the status message that will be
+ * sent
+ **/
+void send_status_message(struct in_addr dest, struct status_message *msg)
+{
+  char buffer[300];
+ 
+  printf("in send stat message function\n");
+
+}//end send status message function
+
 
 /**
  * This function will send a request message that has been passed up from
@@ -124,14 +170,12 @@ void send_request_message(struct in_addr dest, struct request_message *msg)
 {
   char buffer[300];
  
-  /* Copy the victim's IP address into the datagram packet
-     payload */
-
   printf("in send req message function\n");
 
-  printf("ptype_srmode: %d 0, max_depth: %d 33, depth_in_tree: %d 0, 
-reserved: %d 0, expiration_time: %d 10000, status_freq: %d 5000, 
-version: %d 0, msg_type: %d 36, ID: %u %u, source_IP: %u %s, 
+  printf("the following values should match for each field\n
+ptype_srmode: %d 0, max_depth: %d 33, depth_in_tree: %d 0,\n 
+reserved: %d 0, expiration_time: %d 10000, status_freq: %d 5000,\n 
+version: %d 0, msg_type: %d 0, ID: %u %u, source_IP: %u %s,\n 
 sender_IP: %u %s\n", (int) msg->ptype_srmode, (int) msg->max_depth, 
 	 (int) msg->depth_in_tree, (int) msg->reserved, 
 	 msg->expiration_time, msg->status_frequency, 
@@ -142,12 +186,13 @@ sender_IP: %u %s\n", (int) msg->ptype_srmode, (int) msg->max_depth,
 	 msg->req_header.sender_IP, 
 	 inet_ntoa(my_neighbors.MY_IP));
   
-  printf("char msg: %s\n", (char *) msg);
-  strncpy(buffer, (char *) msg, sizeof(struct request_message));
+  //copy the msg to a char * buffer such that it can be added to a packet and
+  //sent to another router by the sendpkt function (which uses a char *)
+  memcpy(buffer, (const char *) msg, sizeof(struct request_message));
   printf("size of req message being sent: %d\n",
 	 sizeof(struct request_message));
   
-  printf("sending packet to %s:\n%s\n\n", inet_ntoa(dest), buffer);
+  printf("sending packet to %s:\n\n", inet_ntoa(dest));
   simple_net_sendpkt(buffer, sizeof(struct request_message), dest);	
 
 }
@@ -156,27 +201,33 @@ sender_IP: %u %s\n", (int) msg->ptype_srmode, (int) msg->max_depth,
 /**
  * This function will make a call to the kernel's refresh function every
  * T_REFRESH seconds.  The DIO_PUSHBACKTIMER setting will signal accdev
- * to call refresh.
+ * to call refresh. Aggregates returned by the kernel will be added to a
+ * request message for this router to send upstream to its neighbors. 
+ * Eventually, with full implementation, it will be desirable to have a
+ * look up to the drop log to determine which upstream routers are forwarding
+ * aggregate traffic to this router and those are the routers that request 
+ * messages are sent to.
  **/
 void timer_call(){
 
-  struct AggList agg;
-  struct request_message my_requests;
-  struct in_addr out;
+  struct AggList agg; //local storage of aggregate list
+  struct request_message my_requests; //will hold data attained from kernel
+  struct in_addr out; //where to send to
   int i;
 
   sleep(3);//allow for setup time in kernel
 
   while(1){
 
-    printf("timer call called\n");
+    printf("timer call function called\n");
     pthread_mutex_lock(&mutey);
-    ioctl(accdev_fd, DIO_PUSHBACKTIMER, &agg);
+    ioctl(accdev_fd, DIO_PUSHBACKTIMER, &agg);//call kernel and go to refresh
     pthread_mutex_unlock(&mutey);
     
     printf("Made kernel call to get pshreq aggregates\n");
 
     my_requests.cong_sig_size = agg.size; //set the number of signatures
+
     //add signatures we want to send to our neighbors to a pushback req msg
     for(i = 0; i < agg.size; i++){
 
@@ -186,7 +237,7 @@ void timer_call(){
       my_requests.sig[i].reserved_and_valuesize = 
 	(unsigned short) agg.agg[i].prefix_size;
 
-      printf("%d value: %u %u\t, type: %s 1\t, length: %s 32\t, 
+      printf("%d value: %u %u, type: %s 1, length: %s 32, 
 resandvalsize: %u %u\n", i, my_requests.sig[i].value[0], agg.agg[i].prefix, 
 	     &my_requests.sig[i].type, &my_requests.sig[i].length,
 	     my_requests.sig[i].reserved_and_valuesize, 
@@ -203,25 +254,12 @@ resandvalsize: %u %u\n", i, my_requests.sig[i].value[0], agg.agg[i].prefix,
     my_requests.expiration_time = 10000;//this should be 10 seconds
     my_requests.status_frequency = 5000;//this should be 5 seconds
     my_requests.req_header.version_ADF = (char) 0;
-    my_requests.req_header.msg_type = (char) 36;
+    my_requests.req_header.msg_type = (char) 0;
     my_requests.req_header.ID = (unsigned short) ID++;
     my_requests.req_header.source_IP = my_neighbors.MY_IP.s_addr;
     my_requests.req_header.sender_IP = my_neighbors.MY_IP.s_addr;
 
-    /*
-printf("ptype_srmode: '%d' 0, max_depth: '%d' 33, depth_in_tree: '%d' 0, 
-reserved: '%d' 0, expiration_time: %d 10000, status_freq: %d 5000, 
-version: '%d' 0, msg_type: '%d' 36, ID: %u %u, source_IP: %u '%s', 
-sender_IP: %u '%s'\n", (int) my_requests.ptype_srmode, (int) my_requests.max_depth, (int) my_requests.depth_in_tree, (int) my_requests.reserved, 
-	   my_requests.expiration_time, my_requests.status_frequency, 
-	   (int) my_requests.req_header.version_ADF, 
-	   (int) my_requests.req_header.msg_type, 
-	   my_requests.req_header.ID, (unsigned short) ID, 
-	   my_requests.req_header.source_IP, inet_ntoa(my_neighbors.MY_IP), 
-	   my_requests.req_header.sender_IP, 
-	   inet_ntoa(my_neighbors.MY_IP));
-    */
-
+   
     // Send requests to neighbors.
     
     printf("sending kernel's request list to:\n");
@@ -236,7 +274,7 @@ sender_IP: %u '%s'\n", (int) my_requests.ptype_srmode, (int) my_requests.max_dep
       
     }//end for
        
-    sleep(T_REFRESH);
+    sleep(T_REFRESH);//sleep for a while and then make new list to send
  
   }//end while
 
@@ -245,11 +283,15 @@ sender_IP: %u '%s'\n", (int) my_requests.ptype_srmode, (int) my_requests.max_dep
 /**
  * This function is used to initialize the application threads that will
  * listen for incoming pushback messages and also call the refresh function
- * to update the RateLimit list of aggregates time in rate limiting.
+ * to update the RateLimit list of aggregates time in rate limiting. Reading 
+ * from neighbors.txt attains the IP address of this router and stores it in
+ * the MY_IP field of the my_neighbors structure. Lines following the first
+ * in the txt file will have IP addresses of neighbors that will be added
+ * to the my_neighbors struct as well.
  **/
 void initApplication(){
   
-  pthread_t threadp, threadrt;
+  pthread_t threadp, threadrt; //new threads to listen and refresh
   char buffer[300];  //will hold a line at a time from file
   FILE* neigh; //file descriptor
   struct in_addr in;
@@ -271,9 +313,9 @@ void initApplication(){
 
   inet_aton(buffer, &in); //set MY_IP to be the first line of neighbors.txt
   my_neighbors.MY_IP.s_addr = in.s_addr;
-  printf("My IP: %s\n", buffer);
+  printf("My IP: %s\n", buffer); //print in dot notation
 
-  //read from file and fill neighbors list
+  //read from file and fill neighbors list with neighbor IPs
   while((fgets(buffer, 80, neigh) != NULL) && 
 	(my_neighbors.size < MAXNEIGHBORS)){ 
     
@@ -296,6 +338,38 @@ void initApplication(){
   pthread_create(&threadrt, NULL, (void*)timer_call, NULL); 
 }	
 
+/**
+ * TO BE IMPLEMENTED
+ * Will handle refresh messages that update aggregate fields of aggregates
+ * already being rate limited based on ID and IP signature.
+ *
+ * @param reqyest_message *msg a pointer to a request message
+ **/
+void receive_refresh_message(struct request_message *msg){
+
+}//end receive refresh message function
+
+/**
+ * TO BE IMPLEMENTED
+ * Will handle status messages that allow this router to know what is going on
+ * in terms of rate limiting upstream that was set by request of this router.
+ *
+ * @param status_message *msg a status message pointer 
+ **/
+void receive_status_message(struct status_message *msg){
+
+}//end receive status message function
+
+/**
+ * TO BE IMPLEMENTED
+ * Will handle cancel messages that cancel rate limiting in the kernel if the
+ * IPs in the kernel match the signature in the cancel message.
+ * 
+ * @param cancel_message *msg pointer to a received cancel message
+ **/
+void receive_cancel_message(struct cancel_message *msg){
+
+}//end receive status message function
 
 /**
  * This function will be called when a request message has been received
@@ -311,22 +385,26 @@ void receive_request_message(struct request_message *msg){
   int i, j, match = 0, maxd = (int) msg->max_depth;
   unsigned int psize;
   struct in_addr out;
-  struct AggList RLcopy, temp;
+  struct AggList RLcopy, temp; //RLcopy = RateLimit list, temp gets added to 
+                               //kernel RateLimit list with new aggregate
   struct AggList newAggs; //to be passed to kernel to add to rate lim agg list
   struct request_message my_requests;
  
-  printf("receive request function '%d'\n", (int) msg->max_depth);
+  printf("receive request message function\n");
   
   /* Some initializations */
-  my_requests.cong_sig_size = 0;
-  my_requests.BW_limit = 0;
-  newAggs.size = 0;
+  my_requests.cong_sig_size = 0;//set signature count to 0
+  my_requests.BW_limit = 0;     //same with bandwith limit
+  newAggs.size = 0;             //and size of newAggs
   PType = (msg->ptype_srmode & pmask) >> 4;//get most sig 4 bits of ptype field
   SRMode = (msg->ptype_srmode & srmask);   //get least sig 4 bits of srmode 
-  printf("ptype_srmode: %d  PType: %d  SRMode: %d  maxd: %d  depth: %d\n",
+
+  printf("ptype_srmode: %d  PType: %d  SRMode: %d  maxd: %d  depth: %d\n\n",
 	 msg->ptype_srmode, PType, SRMode, maxd, (int) msg->depth_in_tree);
 
-  //conditions of propagation
+  //conditions of propagation are that if max depth is 255 propagate
+  //indefinitely. if the current depth + 1 < max_depth then propagate as well.
+  //otherwise, dont propagate further upstream.
   if((maxd == 255) || 
      //  || ((int) msg->max_depth == 254 && AS_BOUNDARY == 0) //boundary cond
      ((((int) (msg->depth_in_tree)) + 1) < (int) msg->max_depth)){
@@ -341,12 +419,15 @@ void receive_request_message(struct request_message *msg){
     switch(PType){
       
     case 0: //HI_DROP_PROP, rate limiting, normal mode
-      //figure out who to propagate to and if necessary
+      //figure out who to propagate to and if necessary. Condition for 
+      //necessary propagation is that if the message received has aggregates
+      //that are also already in the kernel list of aggregates, then propagate.
+      //otherwise just add the new aggregates to the kernel list.
       
       printf("HI_DROP_PROP req message received\n");
 
       pthread_mutex_lock(&mutey);
-      ioctl(accdev_fd, DIO_PUSHBACKHDP, &RLcopy);
+      ioctl(accdev_fd, DIO_PUSHBACKHDP, &RLcopy); //call kernel HDP function
       
       temp.size = 0;
       for(i = 0; i < msg->cong_sig_size; i++){
@@ -361,7 +442,7 @@ void receive_request_message(struct request_message *msg){
 	 //check if sig prefix matches RateLimit prefix masked to size of sig's
 	  if(msg->sig[i].value[0] == (RLcopy.agg[j].prefix &((2^psize) - 1))){
 	    
-	    //add this prefix to the propagate list
+	    //if so we have a match. add this prefix to the propagate list
 	    my_requests.sig[my_requests.cong_sig_size].value[0] = 
 	      msg->sig[i].value[0];
 	    my_requests.sig[my_requests.cong_sig_size].type = 
@@ -385,7 +466,8 @@ void receive_request_message(struct request_message *msg){
 	    
 	    my_requests.cong_sig_size++; //increase size count
 	    
-	    match = 1;
+	    match = 1;//we found a match 
+
 	  }//end if
 	  
 	}//end for
@@ -428,7 +510,9 @@ void receive_request_message(struct request_message *msg){
        * to this router should receive request messages. This should be based
        * off of a more complex system of determining which neighbors forward
        * which IP traffic to this router by viewing the drop log of this router
-       * and associating the dropped packets with their source router.
+       * and associating the dropped packets with their source router. Also, 
+       * receiving routers should not necessarily always add the new aggregates
+       * to their list. But for simplicity, that occurs here.
        */
       printf("propagating hi drop prop list to:\n");
       for(i = 0; i < my_neighbors.size; i++){//send to the neighbors
@@ -443,7 +527,9 @@ void receive_request_message(struct request_message *msg){
       
       break;
     case 1: //ALWAYS_PROP, rate limiting, usually knowledge of malice indicated
-      //figure out who to propagate to
+      //here we always propagate whatever list we received to the proper
+      //routers upstream
+     
      
       printf("ALWAYS_PROP req message received\n");
 
@@ -464,7 +550,7 @@ void receive_request_message(struct request_message *msg){
       }//end for
 
       pthread_mutex_lock(&mutey);
-      ioctl(accdev_fd, DIO_PUSHBACKAP, &newAggs);
+      ioctl(accdev_fd, DIO_PUSHBACKAP, &newAggs); //kernel call to AP function
       //add new aggs direct to kernel
       pthread_mutex_unlock(&mutey);
 
@@ -482,14 +568,22 @@ void receive_request_message(struct request_message *msg){
             
       break;
     case 2: //DUMMY_PROP, no rate limiting
-      //figure out who to propagate to and go to MaxDepth
+      //right now every neighbor would get this propagation, but in full
+      //implementation, this too should only propagate to upstream routers
+      //that forward aggregate traffic downstream to this router.
       
       printf("DUMMY_PROP req message received\n");
 
       msg->depth_in_tree++; //set a couple fields
       msg->req_header.sender_IP = my_neighbors.MY_IP.s_addr;
 
-      /* Add status returning info that is sent to the source of the request */
+
+      /* 
+       * Here some additional status info should be set up in a status message
+       * struct and this is then returned to the source of the original 
+       * request.
+       */
+
 
       printf("propagating dummy prop list to:\n");
       //send message propagated directly to neighbors
@@ -528,27 +622,52 @@ void receive_request_message(struct request_message *msg){
 void handle_message(const unsigned char* buffer, int buflen, 
 		    struct sockaddr_in *neigh_addr)
 {
-  struct common_header *ch;
-  struct request_message *msg;
+
+  struct common_header *ch;    //will read the message type from the packet
+  struct request_message *msg; //for request messages
+  //struct status_message *smsg; //for status messages
+  //struct cancel_message *cmsg; //for cancel messages
 
   ch = (struct common_header* ) buffer;
   printf("msg type: %d\n", (int) ch->msg_type);
   switch(ch->msg_type){
-  case (char) 0:
+
+  case (char) 0: //for request messages
+
       msg = (struct request_message* ) buffer;     
       receive_request_message(msg);
+      break;
+
+  case (char) 1: //for refresh messages, same as request message
+                 //but only used to refresh upstream router limits and such
+                 //in case of crash. If ID is the same as a message in kernel
+                 //list then just update kernel values to these. 
+    //NOT DONE
+    
+    //msg = (struct request_message* ) buffer;     
+    //receive_refresh_message(msg);
     break;
-  case (char) 1:
 
-       break;
-  case (char) 2:
+  case (char) 2: //for status messages
 
-       break;
-  case (char) 3:
+    //NOT DONE
 
-       break;
+    //smsg = (struct status_message* ) buffer;     
+    //receive_status_message(smsg);
+    break;
+
+  case (char) 3: //for cancel messages
+                 //same as a common header field
+
+    //cmsg = (struct cancel_message* ) buffer;     
+    //receive_cancel_message(cmsg);
+    break;
+
+  default: printf("invalid message received!\n");
+    
   }//end switch
-}
+ 
+}//end handle message function
 
 
 /* Main program */
@@ -560,7 +679,10 @@ int main(int argc, char** argv)
   initApplication();  
   
   printf("sleeping\n");
-  sleep(17);
+
+  sleep(T_REFRESH + 2); //sleep long enough for refresh to go through 3 cycles
+  //and then send request messages that are loaded from clusters.txt
+
   printf("about to close\n");
   close(accdev_fd);
   return 0;
