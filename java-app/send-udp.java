@@ -3,7 +3,7 @@ import java.io.*;
 
 class UDPMessenger {
     public static InetAddress guiAddr;
-    public static int guiPort = 4450;
+    public static int guiPort = 4444;
     public static DatagramSocket ds;
     public static int buffer_size;
     //public static byte buffer[] = new byte[buffer_size];
