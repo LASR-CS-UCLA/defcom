@@ -9,7 +9,7 @@ GCC = gcc
 SWIG=/home/vishwa/SWIG/swig
 ANT=ant
 
-INCLUDE = -I../include/ -I. -I/usr/local/java/include/ -I/usr/local/lib -Iedu/ucla/cs/defcom/stamping_thread
+INCLUDE = -I../include/ -I. -I/usr/local/java/include/ -I/usr/local/lib -Iedu/ucla/cs/defcom/stamping_thread 
 
 CFLAGS = -g -c -Wall $(INCLUDE) -D_GNU_SOURCE -fPIC -DPIC
 
@@ -55,8 +55,8 @@ $(TARGET): $(OBJS)
 # so swig needs to regenerate the kernel_comm.i file if any changes
 # are made by its dependents
 
-$(KERNEL_COMM_WRAP_C): $(KERNEL_COMM_C) $(KERNEL_COMM_H)
-	$(SWIG) -java -outdir $(DEFCOM_PKG_CLASSDIR) -package edu.ucla.cs.defcom.defcom -o $(KERNEL_COMM_WRAP_C) $(KERNEL_COMM_I)
+$(KERNEL_COMM_WRAP_C): $(KERNEL_COMM_C) $(KERNEL_COMM_H) $(KERNEL_COMM_I)
+	$(SWIG) -java -outdir $(DEFCOM_PKG_CLASSDIR) -package edu.ucla.cs.defcom.defcom $(INCLUDE) -o $(KERNEL_COMM_WRAP_C) $(KERNEL_COMM_I)
 
 # KERNEL_COMM_WRAP_OBJ is dependent on KERNEL_COMM_WRAP_C if
 # this file is changed it compiles the file and outputs it to the same
