@@ -4,7 +4,7 @@ import java.lang.*;
 import java.util.*;
 import java.io.*;
 
-import edu.ucla.cs.defcom.*;
+import edu.ucla.cs.defcom.defcom.*;
 import edu.ucla.cs.defcom.defcom_flapps.Demo;
 import edu.ucla.cs.defcom.defcom_flapps.DemoService;
 import edu.ucla.cs.defcom.defcom_flapps.DemoAppData;

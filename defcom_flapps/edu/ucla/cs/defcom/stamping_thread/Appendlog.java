@@ -7,7 +7,7 @@ import java.lang.String;
 
 import javax.swing.*;
 
-import edu.ucla.cs.defcom.*;
+import edu.ucla.cs.defcom.defcom.*;
 
 public class Appendlog {
 

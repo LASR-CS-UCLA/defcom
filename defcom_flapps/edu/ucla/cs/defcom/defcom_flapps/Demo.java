@@ -7,7 +7,7 @@
  * Licensing of this source code is not yet determined. Copying,
  * publication, or redistribution in any form is strictly prohibited.
  *
- * $Id: Demo.java,v 1.2 2003/11/21 02:57:17 vishwa Exp $
+ * $Id: Demo.java,v 1.3 2003/11/22 01:45:20 vishwa Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   jni/example/Demo.java
@@ -55,7 +55,7 @@ import org.aero.JFLAPPS.Bundles.LoadFactorBundle;
 import org.aero.JFLAPPS.Bundles.LoadLatencyBundle;
 import org.aero.JFLAPPS.Bundles.ReforwardBundle;
 
-import edu.ucla.cs.defcom.*;
+import edu.ucla.cs.defcom.defcom.*;
 import edu.ucla.cs.defcom.stamping_thread.*;
 
 

@@ -24,7 +24,7 @@ KERNEL_COMM_C=$(STAMP_PKG_DIR)/kernel_comm.c
 KERNEL_COMM_I=$(STAMP_PKG_DIR)/kernel_comm.i
 
 # macro to specify where the useful .java and .class files are
-DEFCOM_PKG_CLASSDIR=generated_java/edu/ucla/cs/defcom/
+DEFCOM_PKG_CLASSDIR=edu/ucla/cs/defcom/defcom/
 
 # calls gcc to compile it with appropriate flags and includes
 COMPILE.c=$(GCC) $(CFLAGS) $(INCLUDE)
