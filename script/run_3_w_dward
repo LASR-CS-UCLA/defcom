@@ -1,5 +1,6 @@
 #!/bin/sh -
-~/dward-linux/scripts/start_dward &
+~/dward-linux/scripts/start_dward 
+sleep 1
 insmod  ~/defcom/kernel/stamp.o dward=1 my_legit=2
 sleep 1
 cd ~/defcom

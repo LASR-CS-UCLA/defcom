@@ -184,16 +184,19 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
 	  dward_sendpkt(gui_pld, pkt_size, g_loopback);
 	}
       else
-	printf("Not runnign with D-WARD\n");
+	printf("Not running with D-WARD\n");
 
       /* send all peers, except the peer who sent you the message, an
        * attack signal with victim IP address */
       for(i=0; i<peer_size; i++)
 	if(peer_net[i].s_addr != peer)
-	  defcom_sendpkt(buffer,
-			 (sizeof(char)+sizeof(unsigned int)+sizeof(int)),
-			 peer_net[i]);
-
+	  {
+	    defcom_sendpkt(buffer,
+			   (sizeof(char)+sizeof(unsigned int)+sizeof(int)),
+			   peer_net[i]);
+	    printf("Sending attack alert to peer %s\n",
+		   ntoa(peer_net[i].s_addr));
+	  }
       return ioctl(stamp_fd, DIO_SETVICTIM, &d);
     }
   return 0;
