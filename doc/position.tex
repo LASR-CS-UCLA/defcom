@@ -412,11 +412,11 @@ without endangering the system's operation.
 
 Finally, a very important requirement for wide and fast acceptance
 is that a defense system must provide a \textit{strong economic
-deployment incentive} to all participants. This means that each
-participant must directly benefit from the system's
-operation, run significant economic risk if the system is not
-deployed, or be able to charge compensation from those parties that do
-benefit from it.
+deployment incentive} to all participants. 
+A participating organization must gain direct economic benefit, or at
+least reduce the risk of economic loss, by deploying the system.
+Alternately, the participant must be able to charge for improved
+services resulting from deployment.
 
 \SubSection{Completeness}
 %
@@ -456,59 +456,57 @@ critical resources \cite{cisco-protect}, capability-based systems
 resource accounting \cite{puzzles, leiwo97method, spatscheck99,
 garg-mitigating, lau00distributed} and protocol security
 mechanisms \cite{Leiwo, Mead-frame, aura01dosresistant,
-tcp-syn-analysis, scrub}. These systems provide excellent
-detection of many attacks. They also offer good protection from
-certain attack types, such as low-volume attacks, attacks with
+tcp-syn-analysis, scrub}. These systems offer good protection from
+certain types of attack, such as low-volume attacks, attacks with
 known signatures, non-spoofing attacks, etc.  Since victim-end
 systems can inflict large collateral damage with a non-selective
-response, they exercise caution in responding only under heavy
-load or when they can obtain a clear attack signature. Thus they
+response, they exercise caution and respond only under heavy
+load or when they can obtain a clear attack signature. Thus, they
 limit the range of attacks they can respond to in order to
 minimize damage to legitimate traffic. All these systems have a
 plausible strategy for adoption, since the victim endures the cost
 of the system operation and enjoys its benefits.
 
 Examples of source-end defense systems include
-Multops\cite{multops}, Reverse Firewall\cite{mananet} and
-D-WARD\cite{dward}. These systems have effective response
+Multops \cite{multops}, Reverse Firewall \cite{mananet} and
+D-WARD \cite{dward}. These systems have effective response
 strategies that suppress attack streams, but cannot detect all
 attack types. D-WARD and Reverse Firewall attempt to separate
 legitimate from attack connections and offer good service to
 legitimate traffic, thus minimizing collateral damage. Source-end
-systems generally offer poor economic incentive for deployment as
-the deploying network endures all the cost but has very little
+systems generally offer poor economic incentive for deployment because
+the deploying network endures all the cost but receives very little
 benefit from the system's operation.
 
-Recently there have emerged several distributed cooperative DDoS
-defense systems. Aggregate-Based Congestion Control (ACC)
+Recently, several distributed cooperative DDoS
+defense systems have emerged. Aggregate-Based Congestion Control (ACC)
 \cite{pushback1} augments routers in the intermediate network to
-detect congestion caused by DDoS attack, and respond to it by rate
-limiting high-bandwidth aggregates. If the congested router cannot
-control the aggregate itself, it issues a rate limit request
-through the push-back mechanism\cite{pushback2} to its immediate
+detect congestion caused by DDoS attack and respond to it by 
+rate-limiting high-bandwidth aggregates. If the congested router cannot
+control the aggregate itself, it issues a rate-limit request
+through the push-back mechanism \cite{pushback2} to its immediate
 upstream neighbors. Push-back messages can only be propagated in a
-contiguous space of routers; this limitation is likely hinder wide
+contiguous space of routers; this limitation is likely to hinder wide
 adoption. Push-back inflicts significant damage on legitimate
 traffic sharing the attack path \cite{pushback2}.  The amount of
 damage grows with the number of legacy routers on the attack tree.
 
-Secure Overlay Service (SOS) \cite{sos1, sos2} protects servers by
+The Secure Overlay Service (SOS) \cite{sos1, sos2} protects servers by
 routing service requests from previously authenticated clients via
 an overlay network. All other requests are filtered by the
 overlay. SOS offers excellent protection to the specified target
 at the cost of modifying client systems to make them aware of the
-overlay and use it to access the target. It is thus not suitable
-for the protection of public services
-%where clients are numerous and heterogeneous.
-granted to any client, such as Web.
+overlay and to use it to access the target. It is thus not suitable
+for the protection of public services, such as Web severs, 
+available to any client.  
 
-Active Security System (ASSYST) \cite{assyst} consists of defense
-nodes deployed at edge networks. The nodes discover their peers
-using probe messages once the attack is detected, and organize
+The Active Security System (ASSYST) \cite{assyst} consists of defense
+nodes deployed at edge networks. Once the attack is detected, 
+the nodes discover their peers using probe messages, and organize
 themselves into a peer-to-peer network. The blocking requests are
 then propagated to upstream peers and a response is installed as
 close to the sources as possible. The lack of defense nodes in the
-core disables blocking of the attack traffic coming from legacy
+core is an obstacle to blocking attack traffic coming from legacy
 source networks. ASSYST does not provide priority service to
 legitimate flows, and is likely to inflict collateral damage.
 
@@ -517,11 +515,11 @@ detection and responses of multiple intrusion detection systems.
 IDIP nodes are organized into neighborhoods and communities.
 Coordinated detection, attack tracing and response within a
 community are managed by a component called a Discovery
-Coordinator. IDIP system assumes contiguous deployment of
+Coordinator. IDIP assumes contiguous deployment of
 neighborhoods who share information, and thus its
 %impact on attack suppression
 ability to suppress attacks
-in A partial deployment scenario is limited.
+in a partial deployment scenario is limited.
 
 MANAnet \cite{mananet} forms cooperative neighborhoods of defense
 nodes around the victim. These nodes stamp packets that they
@@ -533,9 +531,9 @@ deployment of defense nodes near the victim and changes to the IP
 protocol to facilitate packet stamping---both of these features
 are likely to hinder wide deployment.
 
-COSSACK \cite{cossack} forms a multicast group of defense nodes,
+COSSACK \cite{cossack} forms a multicast group of defense nodes
 which are deployed at source and victim networks. Each defense
-node can autonomously detect the attack and issue a signal to the
+node can autonomously detect an attack and issue a signal to the
 group, inviting defense nodes from participating source networks
 to deploy defense measures. Its use of multicast communication suggests poor
 scalability of the communication system and offers many points of
@@ -554,18 +552,18 @@ are not part of the multicast tree.
 This paper has presented a set of principles which we argue are
 fundamental for any viable DDoS defense solution. A defense system
 violating any of these principles compromises its effectiveness,
-security or feasibility, thus severely reducing its chances for
+security, or feasibility, and thus severely reduces its chances for
 wide adoption.
 %
-These principles can be expanded to apply to other research into
+These principles can be expanded to apply to other research related to
 securing the fundamental infrastructure of the Internet.
 
 We believe that having a defense system based upon these
-principles would be beneficial both to its participants and the
-Internet as a whole. ``Good citizens", those who deploy and
+principles will be beneficial, both to its participants and to the
+Internet as a whole. ``Good citizens,'' those who deploy and
 participate in such a distributed, cooperative, large-scale DDoS
-defense system experience a direct benefit from doing so. Applying
-the analogy of a premiere of a popular movie, they get the
+defense system, experience a direct benefit. Applying
+the analogy of the premiere of a popular movie, they get the
 front-row seats. Clients from legacy networks get cheaper seats
 but still manage to see the movie. Bad guys, the attackers, are
 left outside the theater. The emerging trend of new attacks and
@@ -575,17 +573,19 @@ system designed along the proposed principles would be crucial in
 such a response.
 
 We illustrated how one such system could be built by proposing
-DefCOM, a research project that builds a peer-to-peer network of
-heterogeneous defense nodes that cooperate to achieve effective,
-dynamic defense. We invite others to extend and broaden the
+DefCOM. %a research project that builds a peer-to-peer network of
+%heterogeneous defense nodes that cooperate to achieve effective,
+%dynamic defense. 
+We invite others to extend and broaden the
 proposed principles, offer new guidelines for DDoS research and
 design other solutions to address the DDoS problem. It is our firm
-belief that Internet cannot be defended through isolated action,
-but through tight cooperation and joint enterprise of
+belief that the Internet cannot be defended through isolated action,
+but rather through tight cooperation and joint enterprise of
 heterogeneous defense systems. Attackers cooperate to perform
 successful attacks, defenders must cooperate as well.
 \begin{flushleft}
 \bibliography{position}
 \end{flushleft}
 \end{document}
-% LocalWords:  DefCOM Schneier's defcom Slashdot IDIP MANAnet
+% LocalWords:  DefCOM Schneier's defcom Slashdot IDIP MANAnet Multops garg lau
+% LocalWords:  tcp ACC ASSYST
