@@ -147,49 +147,51 @@ legitimate traffic, at this snapshot in time.
 %%Distributed rate limit deployment algorithm}
 %Convergence, different service levels, local information,
 %parent-child relationships
+We are researching distributed rate-limit algorithms to control how
+the defensive overlay mesh responds to attacks.  The goals of an
+appropriate algorithm are to (1) observe a maximum bandwidth limit set
+at the root of the victim-rooted traffic tree (Figure
+\ref{fig-attack-tree}) (2) place rate-limits close to attackers (3)
+grant bandwidth resources first to legitimate traffic, then any
+leftover to monitored traffic, and then further leftover to unstamped
+traffic, (4) use local information and (5) converge on a stable
+globally optimal solution.
 
-Another aspect of this research is to look into distributed rate limit
-algorithms that will be used to control how the defensive overlay mesh
-responds to attacks. This algorithm is based on two ideas. One is that
-there is some maximum bandwidth limit that is set at the root of the
-DDoS attack tree (Figure \ref{fig-attack-tree}), and that at each
-level of the tree, parents divide up the maximum bandwidth limit among
-their children. The second idea is that the parents provide a
-proportional share of available resources (the bandwidth limit) to
-their children according to their children s needs.  Throughout an
-entire tree an analogous effect will be achieved globally, stabilizing
-on an allocation that gives a fair share to all nodes offering
-unclassified traffic to the victim.
-
-The original root rate limit could come from the DDoS attack victim,
-be pre-determined for a particular victim, or be determined by a
-defense node monitoring a direct link to the victim.
-
-An algorithm like this is possible because we have at least some
-guaranteed legitimate traffic (originating from classifier defense
-nodes) that is used to calculate the requested bandwidth. The actual
-algorithm is more complex. Three types of bandwidth requests are
-propagated up the tree toward the root: legitimate bandwidth,
-monitored bandwidth, and unstamped bandwidth. Resources are allocated
-with a strict priority scheme. All available resources are given
-proportionally to legitimate requests first. Any resource left over is
-allocated proportionally to monitored traffic requests. Similarly,
-only if there is any bandwidth resource left over will unstamped
-traffic get any service.
+Such algorithms will have parents dividing up their local bandwidth
+limit among their children.  Feedback will travel up and down the
+tree.
 
 \SubSection{Distributed Cooperative Solution}
 
-A pre-established, peer-to-peer overlay network provides us with a
-distributed solution. It also increases the possibility of adoption as
-it supports incremental, partial, and non-contiguous deployment.
-
-Secure packet stamping
+A pre-established, peer-to-peer overlay network provides a distributed
+solution. The cooperation between the three specialized types of
+defense nodes leverages the different strengths of different network
+deployment locations, as discussed in our principles.  Secure packet
+stamping provides the means to discover the victim-rooted traffic tree
+and deploy an optimal response topology as close to sources as
+possible.
 
 \SubSection{No Harm}
 
-Secure packet stamping further supports the principle of avoiding harm
-to legitimate activities.  Dividing the traffic in to three priority
-levels
+Secure packet stamping supports the principle of avoiding harm to
+legitimate activities by dividing the traffic into three priority
+levels.  Legitimate traffic vouched for by a classifier defense node
+is granted preferential and protected service through the defensive
+mesh.  Traffic that is identified as legitimate only experiences one
+rate-limit, from the first defense node, and passes through subsequent
+defense nodes without accruing additional penalty.
+
+By constraining all flows, congestion is mitigated.  Even legitimate
+flows without the protection of a classifier defense node are
+protected from direct competition with attack flows once the attack
+flows pass through the defensive mesh and become monitored, controlled
+flows.
+
+DefCOM has at least one considerable ductile security characteristic.
+DefCOM is quiescent until stimulated by attack alerts from attack
+generator nodes.  Since DefCOM is not active during normal activity,
+while passive, it cannot cause harm to legitimate traffic.  Failure
+modes while it is passive are likely to be graceful.
 
 \SubSection{Security}
 
