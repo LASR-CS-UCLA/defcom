@@ -345,7 +345,7 @@ If it can fail and block all traffic, or large blocks of traffic
 The purpose of a DDoS defense system is to prevent attackers from
 perpetrating successful DDoS attacks.  To achieve this end,
 such a system must be able to control and limit traffic flows within
-the network.  A global system that can rate limit or drop traffic is a
+the network.  A global system that can rate-limit or drop traffic is a
 very attractive target to attackers.  It is therefore imperative that
 any DDoS defense system be secured against both internal and external
 threats.
@@ -362,7 +362,7 @@ method
 %of authenticating their peers
 to \textit{authenticate their peers}
 within
-the system.  Also, control \textit{messages between nodes must be checked
+the system.  Also, \textit{control messages between nodes must be checked
 for integrity} to detect tampering.  Lastly, to conceal
 the inner workings of the system, it may be appropriate to
 \textit{ensure the confidentiality of messages} between nodes.
@@ -376,11 +376,11 @@ must be able to \textit{determine the identities of the malicious
 nodes}, \textit{isolate them}, and \textit{revoke their
 membership} in the system.
 
-Lastly, the system must be \textit{robust in the face of denial of
-service attacks against itself}.  An attack must not be able to
-occupy the system with control traffic, i.e. bogus encrypted
+Lastly, the system must be \textit{robust in the face of 
+denial-of-service attacks against itself}.  An attack must not be able to
+occupy the system with control traffic, i.e., bogus encrypted
 messages or repeated peering attempts.  It must not be possible
-for an attacker to first DoS the defense system and then proceed
+for an attacker to first disable the defense system and then proceed
 to launch DDoS attacks while the defense system lies helpless.
 
 \SubSection{Practical Strategy for Adoption}
@@ -406,7 +406,7 @@ separated by arbitrary numbers of legacy networks.
 
 On the other hand, a DDoS defense system must be designed with
 Internet-wide deployment as an ultimate goal --- it has to be
-\textit{scalable} to many participants and also must provide means
+\textit{scalable} to many participants and also must provide the means
 for participants to \textit{dynamically join and leave} the system
 without endangering the system's operation.
 
@@ -430,10 +430,10 @@ according to their policies, preferences and budget.
 It those systems operate autonomously without knowledge of each other,
 they are likely to work at cross-purposes, perhaps doing more harm
 than good.  Instead, they should
-work together to achieve the common goal. Thus each DDoS
+work together to achieve the common goal. Thus, each DDoS
 defense system must be able to interface with other systems in a
 constructive manner, to grow and to negotiate different policies.
-It should be designed not as a complete solution but as a building
+The system should be designed not as a complete solution, but as a building
 block that can be a part of the complete solution.
 %
 \Section{Existing Approaches to DDoS Defense} \label{survey}
@@ -443,8 +443,8 @@ All non-cooperative victim-end and source-end systems are
 single-point solutions, and thus do not offer complete protection
 against DDoS attacks. However, they are frequently designed with
 completeness in mind. Victim-end systems can deliver attack
-detection signal to other defense entities, and source-end systems
-can receive information from others for better detection and more
+detection signals to other defense entities, and source-end systems
+can receive information from others for better detection and a more
 appropriate response. Thus all these single-point solutions can,
 with certain modifications, act as heterogeneous building blocks
 in a distributed cooperative defense system.
