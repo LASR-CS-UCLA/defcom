@@ -1,14 +1,22 @@
 # Application makefile
 .SUFFIXES: .c .o
 
-GCC = gcc
+# GCC: The Venerable GCC C/C++ compiler
+# SWIG: The Software Wrapper Interface Generator
+# ANT: The Apache Ant build tool
 
-INCLUDE = -I../include/ -I. -I/usr/local/java/include/
+GCC = gcc
+SWIG=/home/scottm/i386-unknown-linux/bin/swig
+ANT=ant
+
+INCLUDE = -I../include/ -I. -I/usr/local/java/include/ -I/usr/local/lib
 
 CFLAGS = -g -c -Wall $(INCLUDE) -D_GNU_SOURCE -fPIC -DPIC
 
 KERNEL_COMM_WRAP_C=generated_code/kernel_comm_wrap.c
 KERNEL_COMM_WRAP_OBJ=$(KERNEL_COMM_WRAP_C:.c=.o)
+
+DEFCOM_PKG_CLASSDIR=generated_java/edu/ucla/cs/defcom
 
 # calls gcc to compile it with appropriate flags and includes
 COMPILE.c=$(GCC) $(CFLAGS) $(INCLUDE)
@@ -21,6 +29,7 @@ OBJS = $(SRCS:.c=.o) $(KERNEL_COMM_WRAP_OBJ)
 # it's on the right and therefore a dependency, the make file goes to the
 # TARGET to make changes 
 ALL:	$(TARGET)
+	$(ANT)
 
 # here it calls the compiler
 .c.o:
@@ -31,7 +40,7 @@ clean: FORCE
 	$(RM) *.o *.so *.class *~
 	$(RM) generated_java/*.java generated_java/*.class
 	$(RM) generated_code/*.c generated_code/*.o
-
+	$(ANT) clean
 
 # now OBJS changes the .c to .o files if the target or library is changed
 # so then if there is a change, it executed gcc -shared on the object 
@@ -41,8 +50,9 @@ $(TARGET): $(OBJS)
 # $(KERNEL_COMM_WRAP_C) is dependent upon kernel_comm.i and kernel_comm.h
 # so swig needs to regenerate the kernel_comm.i file if any changes
 # are made by its dependents
+
 $(KERNEL_COMM_WRAP_C): kernel_comm.i kernel_comm.h
-	swig -java -outdir generated_java -o $(KERNEL_COMM_WRAP_C) kernel_comm.i
+	$(SWIG) -java -outdir $(DEFCOM_PKG_CLASSDIR) -package edu.ucla.cs.defcom -o $(KERNEL_COMM_WRAP_C) kernel_comm.i
 
 $(KERNEL_COMM_WRAP_OBJ): $(KERNEL_COMM_WRAP_C)
 	$(COMPILE.c) -o $(KERNEL_COMM_WRAP_OBJ) $(KERNEL_COMM_WRAP_C)
