@@ -1,0 +1,10 @@
+#!/bin/sh -
+GUI=`cat /root/defcom/.gui`
+~root/defcom/script/run_gui_4 $GUI
+~root/defcom/script/run_gui_3 $GUI
+~root/defcom/script/start_leg_traffic_at_4 
+~root/defcom/script/start_leg_traffic_at_3
+~root/defcom/script/run_defcom_w_dward_on_3 &>/root/script_debug
+sleep 40
+~root/defcom/script/start_attack_at_4 100000
+~root/defcom/script/start_attack_at_3 100000

@@ -1,0 +1,16 @@
+nodes: 6
+victim:909,222,10
+client:289,442,4
+client:262,215,3
+core:499,391,9
+classifier:583,246,6
+alertgen:817,245,7
+numlinks:5
+link:10,7
+link:7,9
+link:9,4
+link:7,6
+link:6,3
+peer:7,6
+peer:7,9
+peer:9,6
