@@ -7,7 +7,7 @@
  * Licensing of this source code is not yet determined. Copying,
  * publication, or redistribution in any form is strictly prohibited.
  *
- * $Id: DemoInetNetIntf.java,v 1.1 2003/11/18 21:31:35 vishwa Exp $
+ * $Id: DemoInetNetIntf.java,v 1.2 2003/12/09 05:37:13 vishwa Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   jni/example/InetNetIntf.java
@@ -140,7 +140,7 @@ public class DemoInetNetIntf
       intf_panel_.requestSendActivity(false);
   }
 
-  public synchronized void recv_appdata(XApplicationForwToken token, ByteArrayInputAdaptor byte_feed)
+  public void recv_appdata(XApplicationForwToken token, ByteArrayInputAdaptor byte_feed)
   {
     MsgLogger		logger = getLogger();
 
@@ -155,27 +155,27 @@ public class DemoInetNetIntf
 
       DemoAppData		demo_app_data = new DemoAppData();
 
-      synchronized (FInterlock.lockobj) {
+      //synchronized (FInterlock.lockobj) {
 	demo_app_data.unserialize(byte_feed);
 	service.recv_request(token, demo_app_data);
-      }
+	// }
     } else if (header_type == ForwardHeaderType.REPLY_HEADER) {
       // Read the reply, hand off to the Service object
 
       DemoAppData		demo_app_data = new DemoAppData();
 
-      synchronized (FInterlock.lockobj) {
+      // synchronized (FInterlock.lockobj) {
 	demo_app_data.unserialize(byte_feed);
 	service.recv_reply(token, demo_app_data);
-      }
+	// }
     } else if (header_type == ForwardHeaderType.ERROR_HEADER) {
 
       DemoErrorData	err_data = new DemoErrorData();
 
-      synchronized (FInterlock.lockobj) {
+      //  synchronized (FInterlock.lockobj) {
 	err_data.unserialize(byte_feed);
 	service.recv_error(token, err_data);
-      }
+	// }
     }
 
     if (intf_panel_ != null)

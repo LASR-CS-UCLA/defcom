@@ -51,7 +51,7 @@ public class StampingThread extends Thread
 	 * set the own stamp of the current node.
 	 */
 	try {
-	    Thread.sleep(1000);
+	    Thread.sleep(2000);
 	}
 	catch (InterruptedException interruptedException) {
 	    System.err.println( interruptedException.toString() );
@@ -61,51 +61,44 @@ public class StampingThread extends Thread
 	 * which sets the current stamp of the current node
 	 */
 	
-	synchronized(demo){
-	    Random r = new Random();
-	    
-	    int randval1, randval2;
-	    
-	    randval1 = Math.abs( r.nextInt() ) % 1000;
-	    randval2 = Math.abs( r.nextInt()*34 ) % 1000;
-	    
-	    kernel_comm.set_my_stamp(randval1, randval2);
-	    Iterator it = demo.getDemoService().getPeerNetIntfs();
-	    //Manufacture a decomposed name
-	    NSpaceChain decomp_name = new NSpaceChain();
-	    
-	    //Send handshake message
-	    decomp_name.add(new NSpaceElem(new StringComponent("timestamp")));
-	    
-	    while(it.hasNext()){
-		demo.getDemoService().send_direct_via((NetIntf)it.next(),decomp_name, Service.default_context, new DemoAppData(demo.getDemoService().getmyName() + " " + randval1 + " " + randval2),ForwardHeaderType.APP_REQUEST);
-	    }
+	DemoService	service_obj = demo.getDemoService();
+
+	Random r = new Random();
+	
+	int randval1, randval2;
+	
+	randval1 = Math.abs( r.nextInt() ) % 1000;
+	randval2 = Math.abs( r.nextInt()*34 ) % 1000;
+	
+	kernel_comm.set_my_stamp(randval1, randval2);
+	Iterator it = service_obj.getPeerNetIntfs();
+	//Manufacture a decomposed name
+	NSpaceChain decomp_name = new NSpaceChain();
+	
+	//Send handshake message
+	decomp_name.add(new NSpaceElem(new StringComponent("timestamp")));
+	
+	while(it.hasNext()){
+	    service_obj.send_direct_via((NetIntf)it.next(),decomp_name, Service.default_context, new DemoAppData(service_obj.getmyName() + " " + randval1 + " " + randval2),ForwardHeaderType.APP_REQUEST);
 	}
-	/*
-	  Appendlog TheAppendlog;
-	  TheAppendlog = new Appendlog();
-	  
-	  File A_file;
-	  A_file = new File("log");
-	  
-	  RandomAccessFile RandFile;
-	  try {
-	  RandFile = new RandomAccessFile(A_file,"rw");	
-	  
-	  try {
-	  TheAppendlog.write(RandFile);
-	  }
-	  catch (IOException iOException) {
-	  System.err.println(iOException.toString());
-	  }
-	  }
-	  catch (FileNotFoundException fileNotFoundException) {
-	  System.err.println(fileNotFoundException.toString() );
-	  }
-	  
-	*/	
     }
-    
-    // Thread halts when this method returns... !!!
-  }
+  } 
+    public static void stamps_from_peer(String peer, int approved, int monitored)
+    {
+	
+	StringTokenizer tok = new StringTokenizer(peer,".");
+	if(tok.countTokens() != 4){
+	    System.out.println("Peer IP address invalid");
+	    return;
+	}
+	long converted_peer = new Integer(tok.nextToken()).intValue() << 24;
+	converted_peer += new Integer(tok.nextToken()).intValue() << 16;
+	converted_peer += new Integer(tok.nextToken()).intValue() << 8;
+	converted_peer += new Integer(tok.nextToken()).intValue();
+	
+	
+        kernel_comm.set_peer_stamp(converted_peer,approved,monitored);
+	
+	
+    }
 }

@@ -7,7 +7,7 @@
  * Licensing of this source code is not yet determined. Copying,
  * publication, or redistribution in any form is strictly prohibited.
  *
- * $Id: DemoService.java,v 1.2 2003/11/21 02:57:17 vishwa Exp $
+ * $Id: DemoService.java,v 1.3 2003/12/09 05:37:13 vishwa Exp $
  *----------------------------------------------------------------------*/
 /**
  * @file   jni/example/DemoService.java
@@ -49,8 +49,8 @@ import org.aero.JFLAPPS.Base.NetIntf;
 
 import org.aero.JFLAPPS.Inet.*;
 
-import edu.ucla.cs.defcom.stamping_thread.Set_peer;
-
+import edu.ucla.cs.defcom.stamping_thread.StampingThread;
+import edu.ucla.cs.defcom.defcom.kernel_comm;
 /// Demo Service object
 /**
  * @ingroup jni_impl
@@ -720,6 +720,28 @@ public class DemoService
 
     return retval;
   }
+    //Method to broadcast DefCOM victim IP
+    void broadcastAlarm(long victimIP){
+	//Let kernel know of victim's IP address
+	kernel_comm.set_victim_and_rl(victimIP,10000);		  
+	//Setup broadcast
+	UseDirective.setDirective(UseDirective.BROADCAST);
+	Iterator it = getPeerNames();	
+	while(it.hasNext()){
+	    try{
+		send_request((String)it.next(),"ALARM victimIP="+victimIP);
+	    }
+	    catch(forward_exception fe){
+		System.out.println("Cannot broadcast ALARM message: "+fe);
+	    }
+	    catch(missing_forw_behavior mfb){
+		System.out.println("Cannot broadcast ALARM message: "+mfb);
+	    }
+	}
+	//reset to default directive
+	UseDirective.setDirective(UseDirective.DEFAULT_DIRECTIVE);
+    }
+
 
   //------------------------------------------------------------------------
   /// Request sending method
@@ -820,32 +842,48 @@ public class DemoService
     MsgLogger		logger = logger();
 
     if (logger != null) {
-      in_token.dump(logger, 0);
-      logger.continue_line("DemoAppData payload: '" + app_data.getMessage() + "'");
+      StringBuffer	msg = new StringBuffer();
+
+      // in_token.dump(logger, 0);
+      System.out.println("-- in_token = " + in_token.toString());
+
+      msg.append("DemoAppData payload: '");
+      msg.append(app_data.getMessage());
+      msg.append("'");
+
+      logger.continue_line(msg.toString());
     }
+
     ServiceResource	res;
     NSpaceChain		decomp_name = in_token.decomposed_name();
     
-    if(((StringComponent)decomp_name.tail().component()).toString() == "name"){
+    //Check for handshake message
+    if(((StringComponent)decomp_name.tail().component()).toString().equals("name")){
 	peers.addName(app_data.getMessage());
     }
-    else if(((StringComponent)decomp_name.tail().component()).toString() == "timestamp"){
+    //Check for stamp exchange message
+    else if(((StringComponent)decomp_name.tail().component()).toString().equals("timestamp")){
 	try{
 	    StringTokenizer tok = new StringTokenizer(app_data.getMessage());
 	    if(tok.countTokens() != 3){
-		System.out.println("Invalid timestamp message received" + app_data.getMessage());
+		System.out.println("Invalid stamp message received" + app_data.getMessage());
 		return;
 	    }
 	    String peer = tok.nextToken();
-	    int stamp1 = new Integer(tok.nextToken()).intValue();
-	    int stamp2 = new Integer(tok.nextToken()).intValue();
-	    Set_peer.two_rand_stamps_for_peers(peer,stamp1,stamp2);
+	    if(peers.containsName(peer)){	    
+		int stamp1 = new Integer(tok.nextToken()).intValue();
+		int stamp2 = new Integer(tok.nextToken()).intValue();
+		System.out.println("Received stamp from peer:" + peer + "Stamps: " + stamp1 +","+ stamp2);
+		StampingThread.stamps_from_peer(peer,stamp1,stamp2);
+	    }
+	    else
+		System.out.println("Stamp received from unknown peer: " + peer);
 	}
 	catch(NoSuchElementException e){
-	    System.out.println("Incomplete timestamp message: " + e);
+	    System.out.println("Incomplete stamp message: " + e);
 	}
 	catch(NumberFormatException e){
-	    System.out.println("Timestamp message format incorrect: " + e);
+	    System.out.println("Stamp message format incorrect: " + e);
 	}
     }
     else{
@@ -858,7 +896,53 @@ public class DemoService
 	    if (logger != null) {
 		logger.continue_line("Resource belongs to local peer, sending reply.");
 	    }
+	    //Check for incoming ALARM message and re-broadcast
+	    StringTokenizer tok = new StringTokenizer(app_data.getMessage());
+	    if(tok.countTokens() == 2){
+		if(tok.nextToken().equals("ALARM")){
+		    System.out.println("Received ALARM message");
+		    StringTokenizer tok2 = new StringTokenizer(tok.nextToken(),"=");
+		    if((tok2.countTokens() != 2)||(!(tok2.nextToken().equals("victimIP")))){
+			System.out.println("Invalid alarm message received" + app_data.getMessage());
+		    }
+		    else{//Set victim IP in kernel
+			try{
+			    System.out.println("Setting ALARM VICTIM!!");
+			    kernel_comm.set_victim_and_rl(new Long(tok2.nextToken()).longValue(),10000);
+			}
+			catch(NumberFormatException e){
+			    System.out.println("Error in alarm message received, invalid victimIP: "+ app_data.getMessage());			
+			}
+			//Perform re-broadcast
+			System.out.println("Re-broadcasting ALARM message");
+			UseDirective.setDirective(UseDirective.BROADCAST);
+			ForwDirective directive = UseDirective.directive(Service.default_context);
+			NSpaceChain decomp_peer_name = null;
+			ForwardToken	forw_token = null;
+			Iterator it = getPeerNames();
 	    
+			while(it.hasNext()){
+			    decomp_peer_name = decompose((String) it.next());
+			    forw_token = reforward(decomp_peer_name, in_token, Service.default_context, directive);
+			    try{
+				forw_token.send_appdata(this, app_data, ForwardHeaderType.APP_REQUEST);
+			    }
+			    catch (null_service_object svc_exc) {
+				System.out.println("Caught unexpected null_service_object exception. Could not broadcast ALARM.");
+			    }
+			    
+			    catch (null_appdata_object appdata_exc) {
+				System.out.println("Caught unexpected null_appdata_object exception. Could not broadcast ALARM");
+			    }
+			    
+			}
+			//reset to default directive
+			UseDirective.setDirective(UseDirective.DEFAULT_DIRECTIVE);
+    
+		    }
+		}		   
+	    }
+	
 	    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 	    // Clone the input (recv-side) token, convert it to a reply token:
 	    //++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

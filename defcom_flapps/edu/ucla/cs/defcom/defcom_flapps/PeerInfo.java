@@ -46,4 +46,9 @@ class PeerInfo{
     public Iterator peerNetIntfs(){
         return peerNetInterface.iterator();
     }
+    
+    //Returns true if set of peer names contains the name passed in as an argument
+    public boolean containsName(String name){
+	return peerName.contains(name);
+    }
 }

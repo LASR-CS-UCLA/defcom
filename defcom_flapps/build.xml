@@ -78,9 +78,13 @@
 together
 -->
     <jar destfile="DefCOM_FLAPPS.jar">
-      <fileset dir="${build.dir}">
-        <include name="**/*.class"/>
+      <fileset dir="${build.dir}">  
+      <include name="**/*.class"/>      
       </fileset>
+      <manifest>
+      <attribute name="Main-Class" value="edu.ucla.cs.defcom.defcom_flapps.Demo"/>
+      <attribute name="Class-Path" value="FLAPPS.jar"/>
+      </manifest>
     </jar>
   </target>
 
