@@ -5,9 +5,13 @@
 #ifndef LIBLNP_H
 #define LIBLNP_H
 
-#define STMPPKT (char) 0
-#define ATCKPKT (char) 1
-#define RLPKT   (char) 2
+#define STMPPKT  (char) 0
+#define ATCKPKT  (char) 1
+#define RLPKT    (char) 2
+/* New Snort rules received from inline_snort (locally) */
+#define SNORTPKT (char) 3 
+/* New Snort rules received from a DefCOM peer neighbor */
+#define RULEPKT  (char) 4
 
 // the addressing layer packet handler type
 // arguments are (data,length,src_address).

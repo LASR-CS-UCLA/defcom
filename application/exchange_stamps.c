@@ -133,6 +133,33 @@ int set_my_rl(unsigned int peer, unsigned char * buffer)
 }
 
 /**
+ * Send any type of control message to every other peer neighbor.
+ * 
+ * @param skip_peer is a peer who should not receive a message,
+ *                  typically the source of the message. Set to 0 to
+ *                  send to all.
+ * 
+ **/
+void flood_msg(unsigned int skip_peer, unsigned char *buffer, int bufsize)
+{
+  int i;
+  
+  /* send all peers, except the peer who sent you the message, an
+   * attack signal with victim IP address */
+  for(i=0; i<peer_size; i++)
+    {
+      if(skip_peer==0 || peer_net[i].s_addr != skip_peer)
+	{
+	  defcom_sendpkt(buffer,
+			 bufsize,
+			 peer_net[i], 0);
+	  printf("Sending a flooded message to peer %s\n",
+		 ntoa(peer_net[i].s_addr));
+	}
+    }
+}
+
+/**
  * If an attack signal is received, send messages out to children in
  * victim- rooted traffic tree. If no children, start rate-limiting of
  * suspicious traffic. 
@@ -142,7 +169,6 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
   struct stampdev d;
   d.victim = *((in_addr_t *) (buffer+1));
   d.pppv.bw = *((int *) (buffer+1+sizeof(unsigned int)));
-  int i;
   char gui_pld[100];
   int pkt_size;
   int seen_before=0;
@@ -193,15 +219,8 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
 
       /* send all peers, except the peer who sent you the message, an
        * attack signal with victim IP address */
-      for(i=0; i<peer_size; i++)
-	if(peer_net[i].s_addr != peer)
-	  {
-	    defcom_sendpkt(buffer,
-			   (sizeof(char)+sizeof(unsigned int)+sizeof(int)),
-			   peer_net[i], 0);
-	    printf("Sending attack alert to peer %s\n",
-		   ntoa(peer_net[i].s_addr));
-	  }
+      flood_msg(peer, buffer, (sizeof(char)+sizeof(unsigned int)+sizeof(int)));
+
       return ioctl(stamp_fd, DIO_SETVICTIM, &d);
     }
   return 0;
@@ -280,7 +299,8 @@ void handle_signal(int signal)
 }
 
 /**
- * Gets current stamp number sent by neighbor over UDP 
+ * Handles a control message UDP packet sent by a DefCOM peer neighbor.
+ * Multiplexes based on message type.
  **/
 void handle_stamp(const unsigned char* buffer, int buflen, 
 		  struct sockaddr_in *neigh_addr)
@@ -303,7 +323,9 @@ void handle_stamp(const unsigned char* buffer, int buflen,
 	  break;
 	}
     }
-  if (known)
+  if (known || 
+      /* Allow Inline_Snort to talk over UDP from localhost */
+      neigh_addr->sin_addr.s_addr == g_loopback.s_addr)
     {
       if(buffer[0] == STMPPKT)
 	set_peer_stamp((unsigned int) neigh_addr->sin_addr.s_addr,
@@ -315,6 +337,8 @@ void handle_stamp(const unsigned char* buffer, int buflen,
 	/* Tell kernel we have a new parent & bandwidth maximum */
 	set_my_rl((unsigned int) neigh_addr->sin_addr.s_addr,
 		   (unsigned char *) buffer);
+      else if(buffer[0] == SNORTPKT)
+	; /* TODO: handle control message from Snort */
     }
   else
     {
@@ -506,6 +530,7 @@ int main(int argc, char** argv)
     exit(1);
   }
 
+  /* Open the log file for debugging purposes */
   log_fs = fopen("log","w");
   if (log_fs == 0) {
     fprintf(stderr,"Could not open log file\n");
@@ -529,11 +554,7 @@ int main(int argc, char** argv)
   }
   fclose(peer_fs);
 
-  /* printf("no seg inet_addr\n"); */
-
   defcom_init(0);
-
-  /* printf("no seg init\n"); */
 
   /* Start a listening and a sending thread for peer
      
