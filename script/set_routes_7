@@ -1,10 +1,16 @@
+ip route flush scope global
+ip route flush scope link
+ip addr flush dev eth0
+ip addr flush dev eth1
+ip addr flush dev eth2
+ifconfig eth0 131.179.187.107 netmask 255.255.255.0 broadcast 131.179.187.255
+ifconfig eth0 up
 ifconfig eth1 131.179.189.107 netmask 255.255.255.0 broadcast 131.179.189.255
 ifconfig eth1 up
 ifconfig eth2 131.179.186.107 netmask 255.255.255.0 broadcast 131.179.186.255
 ifconfig eth2 up
-route add -net 131.179.189.0/24 eth1
-route add -net 131.179.188.0/24 gw nine eth0
-route add -net 131.179.186.0/24 eth2
-route add -net 131.179.185.0/24 gw six eth2
-route add -net 131.179.184.0/24 gw six eth2
+route add -net 131.179.188.0/24 gw 131.179.187.109 eth0
+route add -net 131.179.185.0/24 gw 131.179.186.106 eth2
+route add -net 131.179.184.0/24 gw 131.179.186.106 eth2
+route add -net 0.0.0.0/0 gw 131.179.187.1 eth0
 echo 1 >> /proc/sys/net/ipv4/ip_forward
