@@ -22,7 +22,7 @@
 /* Our includes */
 #include "constants.h"
 #include "stampdev.h"
-#include "liblnp.h"
+/*#include "liblnp.h"*/
 
 /*********** MAIN ***********/
 int stamp_fd, defcomc_fd;
@@ -100,23 +100,23 @@ int set_my_stamp(int my_approved_stamp, int my_monitored_stamp)
  * This makes all the data in the kernel data structure available to
  * the application code.
  **/
-int get_info()
+void get_info()
 {
   struct childs kernel_info;
 
   /* This actually will populate the entire table */
   ioctl(defcomc_fd, DIO_READ, &kernel_info);
 
-  /* Now its up to you to pull all of the data in the C "childs"
+  /* Now it's up to you to pull all of the data in the C "childs"
      structure and make it accessible to Java. */
 }
 
 /**
  * Initialization.  Opens the kernel modules virtual device drivers
  * for communication.  We should probably have a corresponding
- * shutdown function.
+ * shutdown function, that will close the "device files."
  **/
-int init()
+void init()
 {
   /* Open devices for communication with kernel */
   stamp_fd = open("/dev/stamp",O_RDONLY);

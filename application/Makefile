@@ -9,7 +9,7 @@ CFLAGS = -g -c -Wall $(INCLUDE) -D_GNU_SOURCE -fPIC
 COMPILE.c=$(GCC) $(CFLAGS) $(INCLUDE)
 
 TARGET = defcom_app
-SRCS = exchange_stamps.c defcom_net.c
+SRCS = exchange_stamps.c defcom_net.c kernel_comm.c
 OBJS = $(SRCS:.c=.o)
 
 ALL:	$(OBJS)
