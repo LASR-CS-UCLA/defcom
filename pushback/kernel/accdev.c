@@ -64,14 +64,15 @@ static int accdev_ioctl(struct inode *inode, struct file *file,
 		       unsigned int cmd, unsigned long arg)
 {
   struct AggList parms;
-  
+  printk("accdev_ioctl called\n");
   if (copy_from_user(&parms, (struct AggList *)arg, 
 		     sizeof(struct AggList)))
     return(-EFAULT);
   printk("Got from app aggregates\n");
   switch (cmd) {
   case DIO_PUSHBACKADD:
-    return addaggregate(parms);
+    // return addaggregate(&parms);
+    identify_aggregate(&parms);
   default:
     return -2;
   }

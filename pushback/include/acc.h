@@ -28,4 +28,5 @@ struct AggList{
   struct Aggregate agg[MAXAGGLISTSIZE];
 };
 
+extern void identify_aggregate(struct AggList *);
 #endif

@@ -17,7 +17,7 @@ INSTALL = /usr/bin/install -c
 INSTALL_PROGRAM = ${INSTALL}
 INSTALL_DATA = ${INSTALL} -m 644
 
-OBJS = application/pushback.o
+OBJS = application/pushback.o application/simple_net.o
 
 LIBS = -lcrypto -lpcap -lnsl -lpthread -lm
 

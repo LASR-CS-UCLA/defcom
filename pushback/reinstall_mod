@@ -1,0 +1,5 @@
+#!/bin/sh -
+rmmod accmod
+sync; sync; sync
+sleep 2
+insmod /home/smrtdrmmr/defcom/pushback/kernel/accmod.o

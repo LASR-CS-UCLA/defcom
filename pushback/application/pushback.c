@@ -21,7 +21,8 @@
 /* Our includes */
 //#include "constants.h"
 #include "acc.h"
-//#include "liblnp.h"
+#include "simple_net.h"
+#include "pushback_messages.h"
 
 #define MaxClustSize     20 //this is the same value as MAXAGGLISTSIZE
 
@@ -55,7 +56,7 @@ void set_agglist(){
   while( (fgets(buffer, 80, ClusterList) != NULL) && (aggr.size < MaxClustSize) ){ 
     
     printf("Prefix: %s", buffer);
-    inet_aton(buffer, &in); //place prefix converted to unsigned int into in_addr
+    inet_aton(buffer, &in);//place converted prefix into in_addr
     aggr.agg[aggr.size].prefix = in.s_addr; //copy from s_addr to prefix
     //convert char to unsigned int
 
@@ -83,6 +84,8 @@ void set_agglist(){
     
   }//end while
 
+  fclose(ClusterList);
+
 }//end set_clusters
 
 /**
@@ -90,15 +93,54 @@ void set_agglist(){
  * where it will be stored and a list of rate-limited aggregates will be set
  **/
 int initKernelList(){
-
+  printf("calling kernel\n");
   return ioctl(accdev_fd, DIO_PUSHBACKADD, &aggr); 
   
+}
+
+void initApplication(){
+  
+  pthread_t threadp;
+
+  /* Open devices for communication with kernel */
+  accdev_fd = open("/dev/accdev",O_RDONLY);
+  if (accdev_fd < 0) {
+    fprintf(stderr,"Could not open accdev device\n");
+    exit(1);
+  }
+
+  simple_net_init(0);
+
+  /* Start a listening and a sending thread for peer
+     
+   */
+  pthread_create(&threadp, NULL, (void*)simple_net_client, NULL); 
+
+}	
+
+/**
+ * Handles a pushback message UDP packet sent by a pushback router.
+ * Multiplexes based on message type.
+ **/
+void handle_message(const unsigned char* buffer, int buflen, 
+		    struct sockaddr_in *neigh_addr)
+{
+  struct common_header *ch;
+
+  ch = (struct common_header* ) buffer;
+  printf("%d\n", (int) ch->msg_type);
 }
 
 /* Main program */
 int main(int argc, char** argv)
 {
+ 
+
+  initApplication();
+
   set_agglist();
   initKernelList();
+
+  close(accdev_fd);
   return 0;
 }

@@ -149,6 +149,7 @@ void addaggregate(struct AggList *agg){
    * than MaxRateLimit. While these hold, copy the jth element of agg to the
    * RateLimitSizeth element of RateLimit.
    */
+  printk("add aggregate called.\n");
   if( agg->size + RateLimit.size > MaxRateLimit )
     printk("Unable to add agg list to RateLimit. Too large.\n");
 
@@ -161,6 +162,7 @@ void addaggregate(struct AggList *agg){
       RateLimit.agg[RateLimit.size].agg_arr = agg->agg[j].agg_arr;
       RateLimit.agg[RateLimit.size].count = agg->agg[j].count;
       RateLimit.agg[RateLimit.size].limit = agg->agg[j].limit;
+      printk("prefix %d %u\n", j, RateLimit.agg[RateLimit.size].prefix);
       RateLimit.size++;
       j++;
       
@@ -202,7 +204,7 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
 
   struct Aggregate temp[RateLimit.size+List_new_size]; //holds union of lists
   int temp_size;                        //size of temp array
-  struct Aggregate t;				//a temp variable used for swapping
+  struct Aggregate t;			//a temp variable used for swapping
 
   for(i = 0; i < List_new_size; i++){
 
@@ -413,7 +415,7 @@ int init_module()
   int i;
 
   /****Initialize RateLimit AggList****/
-
+  printk("initialize module.\n");
   RateLimit.size = 0;
 
   for(i = 0; i < MaxRateLimit; i++){
