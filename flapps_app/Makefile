@@ -7,14 +7,15 @@ INCLUDE = -I../include/ -I. -I/usr/local/java/include/
 
 CFLAGS = -g -c -Wall $(INCLUDE) -D_GNU_SOURCE -fPIC -DPIC
 
-KERNEL_COMM_WRAP=generated_code/kernel_comm_wrap.c
+KERNEL_COMM_WRAP_C=generated_code/kernel_comm_wrap.c
+KERNEL_COMM_WRAP_OBJ=$(KERNEL_COMM_WRAP_C:.c=.o)
 
 # calls gcc to compile it with appropriate flags and includes
 COMPILE.c=$(GCC) $(CFLAGS) $(INCLUDE)
 
 TARGET = libkernel_comm.so
-SRCS = kernel_comm.c $(KERNEL_COMM_WRAP)
-OBJS = $(SRCS:.c=.o)
+SRCS = kernel_comm.c
+OBJS = $(SRCS:.c=.o) $(KERNEL_COMM_WRAP_OBJ)
 
 # this is the main part of the program, if the target is changed, since
 # it's on the right and therefore a dependency, the make file goes to the
@@ -27,7 +28,7 @@ ALL:	$(TARGET)
 
 #gets rid of all extraneous generated files
 clean: FORCE
-	$(RM) *.o *.so *.class kernel_comm.java kernel_commJNI.java $(KERNEL_COMM_WRAP) Makefile~
+	$(RM) *.o *.so *.class generated_java/*.java generated_code/*.c *~
 
 
 # now OBJS changes the .c to .o files if the target or library is changed
@@ -35,11 +36,14 @@ clean: FORCE
 $(TARGET): $(OBJS)
 	gcc -shared $(OBJS) -o $(TARGET)
 
-# $(KERNEL_COMM_WRAP) is dependent upon kernel_comm.i and kernel_comm.h
+# $(KERNEL_COMM_WRAP_C) is dependent upon kernel_comm.i and kernel_comm.h
 # so swig needs to regenerate the kernel_comm.i file if any changes
 # are made by its dependents
-$(KERNEL_COMM_WRAP): kernel_comm.i kernel_comm.h
-	swig -java -outdir generated_java -o $(KERNEL_COMM_WRAP) kernel_comm.i
+$(KERNEL_COMM_WRAP_C): kernel_comm.i kernel_comm.h
+	swig -java -outdir generated_java -o $(KERNEL_COMM_WRAP_C) kernel_comm.i
+
+$(KERNEL_COMM_WRAP_OBJ): $(KERNEL_COMM_WRAP_C)
+	$(COMPILE.c) -o $(KERNEL_COMM_WRAP_OBJ) $(KERNEL_COMM_WRAP_C)
 
 FORCE:
 

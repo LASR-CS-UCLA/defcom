@@ -111,14 +111,12 @@ int set_my_stamp(int my_approved_stamp, int my_monitored_stamp)
  * This makes all the data in the kernel data structure available to
  * the application code.
  **/
-void get_kernel_info()
+void get_kernel_info(struct childs *child_ptr)
 {
-  struct childs kernel_info;
-
   printf("getinfo called: \n");
 
   /* This actually will populate the entire table */
-  ioctl(defcomc_fd, DIO_READ, &kernel_info);
+  ioctl(defcomc_fd, DIO_READ, child_ptr);
 
   /* Now it's up to you to pull all of the data in the C "childs"
      structure and make it accessible to Java. */
