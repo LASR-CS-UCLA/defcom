@@ -248,6 +248,91 @@ and propagate attack detection signal efficiently to numerous
 source networks.
 
 \SubSection{No Damage to Legitimate Activities}
+%
+Security systems, by their very nature, tend to be obstructionist.
+They block or deny service.
+%
+Thus if poorly designed or managed, they may interrupt or interfere
+with the operation of normal activities.
+%
+If this happens too often to a security service, it will be disabled
+so that work can get done.
+%
+In order to do its job properly, a security system must maintain a
+fine balance between providing security on one hand, and not
+obstructing legitimate activities on the other.
+
+Surprisingly, this concept has rarely been applied in the field of
+DDoS defense mechanisms, where the importance is even more obvious.
+%
+Most approaches cause collateral damage to legitimate traffic inbound
+on the victim of a DDoS attack.
+%
+The good traffic may get filtered or blocked along with the bad
+traffic.
+%
+A successful DDoS defense must identify, protect, and avoid applying
+countermeasures to legitimate traffic.
+%
+Otherwise it may only be adding another, additional kind of
+denial-of-service on the victim.
+%
+In many cases it may be necessary for a DDoS defense mechanism to go
+one step further: give preferrential treatment to legitimate traffic.
+%
+This is because most legitimate traffic will be well-behaved,
+congestion-controlled TCP/IP traffic.
+%
+Attacking traffic, whether it be UDP, TCP SYN, is quite likely to be
+misbehaving, TCP-unfriendly traffic that will hog all available
+resources.
+%
+In a fair competition for finite bandwidth or router buffer space, the
+legitimate traffic, obeying congestion-control, is likely to yield to
+the attack traffic.
+%
+Thus, attack traffic may have an unfair advantage.
+%
+A successful DDoS defense mechanism may need to counter that by giving
+identified legitimate traffic an unfair advantage.
+
+Security systems can have spectacular failures.
+%
+If some small component goes wrong, they may, by misfortune, bad luck,
+poor design, or perhaps even planned intention, end up interrupting
+all legitimate activities.
+%
+Bruce Schneier's classic example is airport security\fixme{REF}.
+%
+If someone runs through the security checkpoint, the entire airport
+has to be emptied.
+%
+He calls this brittle security.
+%
+Good security systems have ductile security.
+%
+They have graceful failure modes that continue to find a good balance
+between providing security on the one hand, while allowing service for
+legitimate activities on the other, during different conditions and
+types of failure.
+%
+Again, the relevance and importance to DDoS defense is obvious.
+%
+A DDoS defense system must have all its failure modes analyzed.
+%
+If it can fail and block all traffic, or large blocks of traffic
+(indiscriminantly), it should not be used.
+
+One small way to perhaps reduce the likelihood of brittle, damaging
+failures, might be to design a DDoS defense mechanism that is
+quiescent until activated.
+%
+Only during a verified DDoS attack does it spring in to action and
+take countermeasures.
+%
+This would, at least, make a disastrous failure harming legitimate
+traffic highly unlikely to occur during ``peaceful'' periods of normal
+activity, without DDoS attacks.
 
 \SubSection{Security from External and Internal
 Threats}
