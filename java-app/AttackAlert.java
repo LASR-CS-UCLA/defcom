@@ -26,7 +26,7 @@ class AttackAlert {
 			System.out.println("Example (these are the defaults): ");
 			System.out.println("\tjava AttackAlert 131.179.187.107 131.179.189.110");
 		}	else {
-			DestAddr = InetAddress.getByName("131.179.187.107");
+			DestAddr = InetAddress.getByName("127.0.0.1");
 			VicAddr = InetAddress.getByName("131.179.189.110");
 		}
 
@@ -39,7 +39,7 @@ class AttackAlert {
 		// I can't get java to turn 6000 in hex (0x1770) to a C style char
 
 		//		System.arraycopy((String.valueOf(Integer.valueOf("6000",16))).getBytes(), 0, buffer, 5, 4);
-		//		System.arraycopy((Integer.toHexString(6000)).getBytes(), 0, buffer, 5, 4);
+		//				System.arraycopy((Integer.toHexString(6000)).getBytes(), 0, buffer, 5, 4);
 		//		System.arraycopy((new String (Integer.toHexString(6000)).toCharArray()), 0, buffer, 5, 4);
 
 		/*
@@ -52,7 +52,7 @@ class AttackAlert {
 		buffer[6] = (byte) 0x17;
 		buffer[7] = (byte) 0x00;
 		buffer[8] = (byte) 0x00;
-
+		
 
 
 		System.out.println("Sending 9 byte AttackAlert " + String.valueOf(buffer) +
