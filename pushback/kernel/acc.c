@@ -56,7 +56,7 @@ MODULE_PARM(LOCAL_MASK, "s");
 #endif
 
 extern struct file_operations accdev_fops; //********should these be changed?
-extern struct file_operations accread_dev_fops;
+//extern struct file_operations accread_dev_fops;
 
 struct AggList RateLimit;  //this list contains the limited aggregates
 
@@ -442,12 +442,12 @@ int init_module()
 
   /* Open /dev/accread_dev device 
    * This device is for the application to read about discovered children */
-  if (devfs_register_chrdev (ACCREAD_DEV_MAJOR, "accread_dev", 
+  /* if (devfs_register_chrdev (ACCREAD_DEV_MAJOR, "accread_dev", 
 			     &accread_dev_fops)) {
     printk ("accread_dev: unable to get major %d\n", ACCREAD_DEV_MAJOR);
     return -EIO;
   }
-
+  */
   return 0;
 }
 
