@@ -34,7 +34,7 @@ public class Appendlog {
 	/*
 	* This declares a child structure
 	*/
-	childs child_info;
+	   childs child_info;
 	
 	String IPaddr;
 	
@@ -44,7 +44,8 @@ public class Appendlog {
 	/*
 	* This gets the kernel information
 	*/
-	child_info = new childs();
+	/*
+	  child_info = new childs();
 	kernel_comm.get_kernel_info(child_info);
 	per_peer_per_victim the_victim;
 	stampdev the_stampdev;
@@ -53,32 +54,32 @@ public class Appendlog {
 	the_victim = new per_peer_per_victim();
 	the_stampdev = new stampdev();
 	the_per_victim = new per_victim();
-
+	*/
 	//the_stampdev.setLegit(133);
 	//the_stampdev.setMonitor(563);
 
 	/*
 	* This sets the Peers to test it out
 	*/
-	child_info.setPeers(the_stampdev);
-	child_info.getPeers().setPppv(the_victim);
+	//child_info.setPeers(the_stampdev);
+	//child_info.getPeers().setPppv(the_victim);
 	//child_info.getPeers().setLegit(4);
 	//int four = intToString(4);
 	
 	//System.out.println(child_info.getPeers().getLegit());
-	approved = child_info.getPeers().getLegit();
-	System.out.println(approved);
+	//approved = child_info.getPeers().getLegit();
+	//System.out.println(approved);
 	//child_info.getPeers().setMonitor(9);
-	monitored = child_info.getPeers().getMonitor();
+	//monitored = child_info.getPeers().getMonitor();
 	
 	//child_info.getPeers().getPppv().setRelation(2);
 
-	relation = child_info.getPeers().getPppv().getRelation();
+	//relation = child_info.getPeers().getPppv().getRelation();
 
 	/*
 	* This prints to a file the data
 	*/
-
+	/*
 	writeString(file, IPaddr);
 	file.writeChars("\t");
 	file.writeChars( intToString(approved));// child_info.getPeers().getLegit() );
@@ -87,7 +88,8 @@ public class Appendlog {
 	file.writeChars("\t");
 	file.writeChars( intToString(relation) );
 	file.writeChars("\n");
-       }
+	*/
+	}
 
      
 

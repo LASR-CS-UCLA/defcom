@@ -42,7 +42,7 @@
 %include "arrays_java.i"
 %javaconst(1);
 
-%include "../include/stampdev.h"
+JAVA_ARRAYSOFCLASSES(struct stampdev);
 
-
+%include "stampdev.h"
 %include "kernel_comm.h"
