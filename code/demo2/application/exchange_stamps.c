@@ -110,7 +110,7 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
       if (g_peers[g_cur_tab].classifier)
 	{
 	  printf("Sending attack detected packet to D-WARD:\n%s", gui_pld);
-	  defcom_sendpkt(gui_pld, pkt_size, g_loopback);
+	  dward_sendpkt(gui_pld, pkt_size, g_loopback);
 	}
 
       /* send all peers, except the peer who sent you the message, an

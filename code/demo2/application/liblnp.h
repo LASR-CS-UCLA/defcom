@@ -51,6 +51,7 @@ defcom_handler_t handler);
 extern int defcom_init(int udp_port);
 
 extern int defcom_sendpkt(char* , int, struct in_addr);
+extern int dward_sendpkt(char* , int, struct in_addr);
 
 //
 // prevent all handlers from being invoked
