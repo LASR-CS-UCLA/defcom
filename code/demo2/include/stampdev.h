@@ -9,26 +9,28 @@
 
 #define MAX_NEIGHBORS 4
 
-struct stampdev {
-  unsigned int peer;
-  int legit;
-  int monitor;
-  int child; /* boolean */
+struct stampdev
+{
+  unsigned int peer; /* IP address of peer */
+  int legit; /* Stamp used by peer to mark packets as legitimate */
+  int monitor; /* Stamp for monitored packets */
+  int child; /* boolean, is this peer neighbor a child of mine? */
+  unsigned int mon_pkt; /* Count of monitored packets */
+  unsigned int leg_pkt; /* Count of legitimate packets */
 
-  /* victim notifier */
+  /* victim notifier, only used for application to tell defcom kernel
+     module the address of a DDoS attack victim */
   unsigned int victim;
-
 };
 
 struct childs
 {
-  int count;
+  int count; /* Number of defined peers, <= MAX_NEIGHBORS */
+  unsigned int unstamp_pkt; /* Count of unstamped packets */
   struct stampdev peers[MAX_NEIGHBORS];
 };
 
 /* Major device number */
-/* Only thing that is confirmed to work is STAMPDEV_MAJOR=148, no DEFCOMC*/
-/* Also know that DEFCOMC_MAJOR 149 causes kernel panics */
 #define STAMPDEV_MAJOR 147
 #define DEFCOMC_MAJOR  146
 #endif
