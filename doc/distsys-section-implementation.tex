@@ -53,4 +53,51 @@ intercepted and change from unstamped traffic to monitored traffic and
 
 \SubSection{Application} \label{application}
 
+The application level of DefCOM is a multithreaded client/server process which
+handles all of the inter-router communication of the DefCOM system. To
+send and receive packets, it uses the Linux implementation of UDP Sockets
+over port 7777, although with some finesse could be transformed to work over 
+Secure Sockets. Once the socket is set up, a signal handler is set to
+activate whenever a new UDP packet arrives so that information can be
+integrated as quickly as possible.
+
+An instantiation of the stampex process requires two command line arguments.
+The first is an integer flag for use in creating an attack signal. If non-zero,
+then an attack signal will be generated with the victim the IP address given
+as the second command line argument after the non-zero number of seconds. If 
+zero, then the second command line argument is ignored and an attack signal
+is not sent.
+
+When run, the application establishes communication with the kernel by opening
+the devices /dev/stamp and /dev/defcomc as discussed in the Kernel Module
+section above. It also opens a text file to be used as a log of all
+inter-router communication that it hears. After initializing its UDP socket,
+the process then splits into three threads: a socket listener, a stamp
+generator and a kernel communicator.
+
+The socket listener sets the socket signal handler to a particular function
+which is used to parse UDP packets sent to the router. There are two types of
+packet that it might see: a stamp packet or an attack signal packet. If it
+sees a stamp packet, the legitimate and monitored stamps are read from the
+packet payload and passed, along with the source address, to the kernel for
+stamp checking. There is currently no response issued upon reception such a 
+packet. If the handler sees an attack signal packet, it reads the victim
+address from the payload and passes this information to the kernel. The
+attack signal packet is then forwarded to all neighbors except the one from
+which the packet was originally received. These neighbors are explicitly 
+defined in a .peer file. This thread uses the /dev/stamp device for
+communication with the kernel.
+
+The stamp generator creates new legitimate and monitored stamps for sharing
+between neighbor routers. These stamps are randomly generated every second
+and sent out to all defined neighbors. Each stamp must be a 16-bit integer, 
+although the current implementation only assigns a legitimate stamp a value in
+the 1-100 range and a monitored stamp a value in the 101-200.
+
+The kernel communicator refreshes its representation of the information stored
+by the kernel every second using the /dev/defcomc device. It then prints
+this information in the log file as a table denoting the peer's IP address,
+their current legitimate and monitored stamps and whether they are a child in
+the victim-rooted traffic tree.
+
 % LocalWords:  DefCOM FLAPPS DefCOM's
