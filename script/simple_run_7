@@ -1,4 +1,4 @@
 #!/bin/sh -
-script/install_mod
+script/simple_install_mod
 sleep 1
 ./stampex 131.179.188.107 10 131.179.189.110
