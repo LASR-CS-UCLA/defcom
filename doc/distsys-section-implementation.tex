@@ -1,15 +1,56 @@
 % Contains text that goes in the Implementation section
 % 4. DefCOM
 Our current implementation consists of an user-level application and a
-loadable kernel module.  Our development platform Linux kernel 2.4.9
-in Red Hat Linux 7.1.  The application acts as both client and server
-handling the control communications that managed the coordination of
-the defense between peer neighbors.  The kernel module handles packet
-stamping, detection of stamped packets and child discovery, and
-rate-limiting.
-
-\SubSection{Application} \label{application}
+loadable kernel module.  Our development platform is the Linux kernel
+2.4.9 on Red Hat Linux 7.1.  The application acts as both client and
+server handling the control communications that managed the
+coordination of the defense between peer neighbors.  The kernel module
+handles packet stamping, detection of stamped packets and child
+discovery, and rate-limiting.
 
 \SubSection{Kernel Module} \label{kernel}
+
+The kernel module acts as a device driver for two new devices we
+created: /dev/stamp and /dev/defcomc.  The defcom/code/demo2/makedev
+script in the source distribution contains the commands to make the
+device files on a host.  The kernel module and the application
+communicate via ioctl() calls made by the application to the devices.
+/dev/stamp we use for the application to send messages to the kernel.
+Example messages are: (1) Attack alert received and victim's address
+(2) Change the defense node's stamps (3) Change stamps for one of the
+defense node's peers.
+
+Currently, /dev/defcomc is used by the application to get a copy of
+the current peer status and stamps table maintained in the kernel.
+The application will eventually use the parent / child status
+information stored in this table to direct the optimal
+closest-to-sources deployment of rate-limits.  Currently the
+application reads the kernel's table using this method on a
+once-per-second basis.
+
+The kernel module updates its table when informed of new peers by the
+application.  Similarly, the kernel changes the known stamps for a
+peer when informed by the application.  The kernel module does not
+perform packet stamping unless it has been alerted to a DDoS attack by
+the application.  Once alerted, the kernel module begins stamping all
+packets with a destination address matching the victim's address.
+
+When incoming packets are discovered bearing stamps, the stamps are
+looked up in the table to determine from which peer they last passed
+through, and what status they are (legitimate or monitored).  They are
+restamped bearing the current defense node's stamps for legitimate or
+monitored traffic.  Likewise, the fact that the peer from whom the
+packets last passed is marked as a child of this peer in the table.
+
+We have not implemented a fully distributed, coordinated rate-limit
+deployment algorithm.  For this demo, defense nodes apply a 50%
+rate-limit on unstamped traffic with a destination that matches the
+DDoS victim's address.  This is, effectively, the most simplistic of
+algorithms which still obeys our desired attributes: (1) Rate-limits
+are applied closest to sources (literally the first time they are
+intercepted and change from unstamped traffic to monitored traffic and
+(2) No harm is done to legitimate traffic flows.
+
+\SubSection{Application} \label{application}
 
 % LocalWords:  DefCOM FLAPPS DefCOM's
