@@ -262,11 +262,17 @@ from legacy or uncooperative source networks. Intermediate network
 nodes are ideally suited to perform this function as wide coverage
 of attack paths can be achieved with few deployment points due to
 the high interconnection property of the Internet core topology.
-Further benefit of engaging the intermediate network in DDoS
-defense is a reduction in communication overhead for coordination,
-as core defense nodes can organize into a hierarchy and propagate
-the attack detection signal efficiently to numerous source
-networks.
+The route-based filtering \cite{park} provides a ready
+example---deployment of route-based filters at only 18\% carefully
+chosen autonomous systems provides almost perfect prevention of IP
+spoofing. While one must bear in mind that deployment points
+cannot be chosen at will, high connectivity property guarantees
+that any protocol engaged at a few points will impact large amount
+of traffic, regardless of the deployment pattern. Further benefit
+of engaging the intermediate network in DDoS defense is a
+reduction in communication overhead for coordination, as core
+defense nodes can organize into a hierarchy and propagate the
+attack detection signal efficiently to numerous source networks.
 
 \SubSection{No Damage to Legitimate Activities}
 %
@@ -567,39 +573,38 @@ are not part of the multicast tree.
 \label{conclusion}
 
 This paper has presented a set of principles which we argue are
-fundamental for any viable DDoS defense solution.  In order to be
-successful, DDoS defense systems must incorporate these principles.
-
+fundamental for any viable DDoS defense solution. Violating any of
+these principles a defense system compromises its effectiveness,
+security or feasibility thus severely reducing its chances for
+wide adoption.
 %
 These principles can be expanded to apply to other research into
 securing the fundamental infrastructure of the Internet.
 
-We believe that having a defense system based upon these principles
-would be beneficial to the ``good citizens'' that make up the Internet
-community.  ``Good citizens'' are those who make best-practice efforts
-to secure and police their presence on the Internet.  Those who deploy
-and participate in such a distributed, cooperative, large-scale DDoS
-defense system experience a direct benefit from doing so.  In our DDoS
-defense principles, we argued that legitimate traffic must be
-identified, protected, and given preferential treatment in order to
-win out over attack traffic.  As a consequence, such systems ensure
-the highest level of service to those who choose to deploy them and
-secondary service to those who do not.  Thus, ``good citizens'' will
-want to support such a system, thereby benefiting the Internet as a
-whole.
+We believe that having a defense system based upon these
+principles would be beneficial both to its participants and the
+Internet as a whole. Those who deploy and participate in such a
+distributed, cooperative, large-scale DDoS defense system
+experience a direct benefit from doing so. Applying analogy of a
+premiere of a popular movie, they get the front-row seats. Clients
+from legacy networks get cheaper seats but still manage to see the
+movie. Bad guys, the attackers, are left outside the theater.
+Emerging trend of new attacks and viruses that crawl the entire
+Internet and attack its key infrastructure call for a distributed,
+wide-area response. The system designed along proposed principles
+would be crucial in such response.
 
-We invite others to improve upon these principles.
+We illustrated how one such system should be built by proposing
+DefCOM, a research project that builds peer-to-peer network of
+heterogeneous defense nodes that cooperate to achieve effective,
+dynamic defense.
 %
-We have proposed DefCOM, a research project that meets those
-principles.
-%
-We invite others to propose alternative solutions to the DDoS problem
-that follow these principles, to use the principles to improve upon
-their existing research, and to investigate and suggest other guiding
-principles for DDoS and other distributed Internet defense
-mechanisms.
-
-
+We invite others to extend and broaden the proposed principles,
+offer new guidelines for DDoS research and design other solutions
+to address the DDoS problem. Attackers cooperate to perform
+successful attacks. It is our firm belief that Internet cannot be
+defended through isolated action, but through tight cooperation
+and joint enterprise of heterogeneous defense systems.
 \begin{flushleft}
 \bibliography{position}
 \end{flushleft}
