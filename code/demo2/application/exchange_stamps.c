@@ -127,8 +127,8 @@ void log_peer_table()
 	      g_peers.peers[i].legit, 
 	      g_peers.peers[i].monitor, 
 	      g_peers.peers[i].child);
-      fflush(log_fs);
     }
+  fflush(log_fs);
 }
 
 /* Tell application that a peer neighbor is a child for a
