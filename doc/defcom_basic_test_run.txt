@@ -1,48 +1,143 @@
 DEFCOM Simulation Setup
+Authors: Richard Park
+	 rcpark@ucla.edu
+	 CS 199
+	 Max Robinson
+	 4/14/03
 
+====== Part 1: Naming Conventions ================================
+Anytime you see the following prompts, they describe which ssh terminal
+to type the given command. For example, "User7$ ls" means to run 
+the "ls" command from your User window into machine Seven.
+
+User7$ 
+Root7$
+
+User9$
+Root9$
+
+HOMEx$			// this is your prompt for your machine at home, outside the lab.
+
+
+
+====== Part 2: Setting up the network for your experiments =========
 1) Open 4 SSH terminals.
-	1a) Log into lever for all 4 terminals.
-	1b) From lever, use 2 terminals to SSH into 7 (at least one as root access)
-	1c) From lever, use 2 terminals to SSH into 9 (at least one as root access)
+	HOMEx(1)$ ssh lever.cs.ucla.edu
+		  -> Turns into: lever$
+				 lever$ ssh -l USER_NAME nine
+					-> Turns into: User9$
 
-// This is for setting up the account on the simulation machines if necessary //
-2) For machine 7, if your account doesn't exist, "su" to root,
-	2a) type "adduser USER_NAME"
-	2b) type "passwd USER_NAME"
+	HOMEx(2)$ ssh lever.cs.ucla.edu
+		  -> Turns into: lever$
+				 lever$ ssh -l root nine
+					-> Turns into: Root9$
 
-// This is for setting up the SSH keys for the replication script //
-3) type "ssh-keygen -t rsa"
-	3a) You will see output similar to the following: 
-		Generating public/private rsa key pair.
-		Enter file in which to save the key (/home/USER_NAME/.ssh/id_rsa):
-		Enter passphrase (empty for no passphrase):
-		Enter same passphrase again:
-	3b) Make sure to have empty passphrases in the above prompts.
+	HOMEx(3)$ ssh lever.cs.ucla.edu
+		  -> Turns into: lever$
+				 lever$ ssh -l USER_NAME seven
+					-> Turns into: User7$
 
-// Now we will create the destination directory for replication //
-4) type the following from the SSH terminal into 9:
-	cd ~
-	cd .ssh
-	scp id_rsa.pub seven:~/.ssh/authorized_keys		
+	HOMEx(4)$ ssh lever.cs.ucla.edu
+		  -> Turns into: lever$
+				 lever$ ssh -l root seven
+					-> Turns into: Root7$
+
+2) In the beginning, you won't have a user account setup for 'seven' and 'nine'. Time to make one.
+   You will only need user accounts on machines you want to compile/replicate on. They will be your sandboxes.
+	Root7$ adduser USER_NAME
+	Root7$ passwd YOUR_PASSWORD
+
+	Root9$ adduser USER_NAME
+	Root9$ passwd YOUR_PASSWORD
+
+*** General assumption for steps 3 and 4: We'll be setting up the replication scripts, and we
+    only want to be able to replicate scripts FROM nine....TO some other machine like seven.
+    As of 4/14/03, we recommend you do all your development ON nine and replicate your changes
+    to the other machines. The replication process will be described later ****
+
+3) Now, we need to set up ssh keys for the replication script. The replication script will give 
+   you the power to update your entire defcom code from 'nine' to 'seven' without manually 
+   scp'ing them and typing in user/password combinations. 
+	User9$ ssh-keygen -t rsa
+	
+	* You will see the following outputs:
+	* Hit the enter key <CarriageReturn> when prompted by the system. You will be using
+	      the default values for all options.
+		   Generating public/private rsa key pair.
+	  	   Enter file in which to save the key (/home/USER_NAME/.ssh/id_rsa): <CarriageReturn>
+		   Enter passphrase (empty for no passphrase):			      <CarriageReturn>
+		   Enter same passphrase again:					      <CarriageReturn>
+
+      
+4) The following will create the destination directory on machine seven for your replication. In the
+   future, you may want to replace the "seven" in line three with the name of the machine that you
+   want to be able to populate with your replicate script.
+       User9$ cd ~				       
+       User9$ cd .ssh
+       User9$ scp id_rsa.pub seven:~/.ssh/authorized_keys		
 
 
-	// use the "replicate" script in script/ to replicate code
-	// Do not enter a passphrase, and use a default file to save the key
+5) It is time to get the defcom code from the lever.cs.ucla.edu server. Refer to Max's CVS notesheet 
+   for a better understanding of CVS.
+       User7$ cd ~
+       User7$ emacs .bashrc
+	      ** Append the following two lines to your .bashrc file:
+		 export CVSROOT=:ext:USER_NAME@lever.cs.ucla.edu:/h/ficus-cvsroot
+		 export CVS_RSH=ssh
+       User7$ source .bashrc					// this updates your .bashrc file now.
 
-// Now we will begin the simulation //
-5) type the following in one window for 7 and 9:
-	cd ~/defcom
-	touch log
-	tail -f log	// type ctrl-c to quit the tail process
+       // The same process occurs for the User on machine nine.
+       User9$ cd ~
+       User9$ emacs .bashrc
+	      ** Append the following two lines to your .bashrc file:
+		 export CVSROOT=:ext:USER_NAME@lever.cs.ucla.edu:/h/ficus-cvsroot
+		 export CVS_RSH=ssh
+       User9$ source .bashrc					// this updates your .bashrc file now.
 
-// run the experiment //
-6) in the two root windows (one for 7, one for 9), type:
-	cd ~USER_NAME/defcom
-7) from ~/defcom/    type "script/install_mod"
 
-// copy the .peer file from max
-8) cd ~USER_NAME/defcom
-   cp ~max/defcom.peer .		// the period at the end puts it in the current dir
+6) Now you are ready to checkout the defcom code!
+       User7$ cd ~
+       User7$ cvs co defcom
+       
+       // The same process occurs for the User on machine nine.
+       User9$ cd ~
+       User9$ cvs co defcom
 
-9) Open a new SSH terminal and start a ping from 4 to 9
+
+7) As of 4/14/03, defcom refers to the .peer file in your home directory to figure out which
+   computers are adjacent nodes (ie: they're peers!). You can get the .peer file from Max by 
+   doing the following:
+       Root7$ cd ~USER_NAME/defcom
+       Root7$ cp ~max/defcom/.peer
+       
+       Root9$ cd ~USER_NAME/defcom
+       Root9$ cp ~max/defcom/.peer
+
+8) Now, we should compile the defcom code that is on seven and nine. Do it with your USER account
+       User7$ cd ~/defcom
+       User7$ make
+
+       // The same process occurs for the User on machine nine
+       User9$ cd ~/defcom
+       User9$ make
+
+============= Part 3: Daily defcom use ==========================       
+1) Open up 5  ssh windows. User on 7, Root on 7, User on 9, Root on 9, Root on 4
+       // We can ping ten from four to generate traffic for our experiment. In the future, we 
+       // ...may be pinging other machines other than 10.
+       Root4$ ping ten
+
+       ** Perform a CVS update to get the defcom code onto the simulations machines (nine,seven...)
+
+       User7$ cd ~/defcom
+       User7$ tail -f log	// if this file doesn't exist yet, "touch log" first
+       
+       User9$ cd ~/defcom
+       User9$ tail -f log	// if this file doesn't exist yet, "touch log" first
+
+       Root7$ cd /home/USER_NAME/defcom/   
+       Root7$ scripts/simple_run_7
+
+       Root9$ cd /home/USER_NAME/defcom/
+       Root9$ scripts/simple_run_9
 
