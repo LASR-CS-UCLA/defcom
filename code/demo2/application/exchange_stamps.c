@@ -30,7 +30,7 @@ struct in_addr peer_net[MAX_NEIGHBORS];
 int peer_size;
 
 /* Duplicate of one we have in kernel, setpeermark */
-int set_peer_stamp(unsigned int peer, char* buffer)
+int set_peer_stamp(unsigned int peer, unsigned char * buffer)
 {
   struct stampdev d;
   d.peer = peer;
@@ -42,14 +42,14 @@ int set_peer_stamp(unsigned int peer, char* buffer)
 /* if an attack signal is received, send messages out to children in victim-
    rooted traffic tree. If no children, start rate-limiting of suspicious 
    traffic. */
-int signal_attack(unsigned int peer, char* buffer)
+int signal_attack(unsigned int peer, unsigned char * buffer)
 {
   struct stampdev d;
   int i;
   d.victim = (unsigned int) *(buffer+1);
 
-  for(i=0; i<peersize; i++)
-    if(peer_net[i] != peer)
+  for(i=0; i<peer_size; i++)
+    if(peer_net[i].s_addr != peer)
       defcom_sendpkt(buffer,(sizeof(char)+sizeof(unsigned int)),peer_net[i]);
 
   return ioctl(stamp_fd, DIO_SETVICTIM, &d);
@@ -89,9 +89,9 @@ void handle_stamp(const unsigned char* buffer, int buflen, struct sockaddr_in *n
 {
   printf("%s : %s\n",inet_ntoa(neigh_addr->sin_addr), buffer);
   if(buffer[0] == STMPPKT)
-    set_peer_stamp((unsigned int) neigh_addr->sin_addr.s_addr, buffer+1);
+    set_peer_stamp((unsigned int) neigh_addr->sin_addr.s_addr,(unsigned char *) (buffer+1));
   else if(buffer[0] == ATCKPKT)
-    signal_attack((unsigned int) neigh_addr->sin_addr.s_addr, buffer);
+    signal_attack((unsigned int) neigh_addr->sin_addr.s_addr,(unsigned char *) buffer);
 }
 
 void stamp_client()
@@ -123,9 +123,8 @@ void get_kernel_info()
 /* Main program */
 int main(int argc, char** argv)
 {
-  int i, mark, legit, monitor;
+  int i, legit, monitor;
   pthread_t threadp, threadgt, threadrt, threadc;
-  struct in_addr to_addr;
   char buffer[80];
 
   /* Initialize RNG */
@@ -189,8 +188,8 @@ int main(int argc, char** argv)
       scanf("%d",&monitor);
       printf("Legit is %d\nMonitor is %d\n",legit,monitor);
       buffer[0] = STMPPKT;
-      strncpy(buffer+1,&legit, sizeof(legit));
-      strncpy(buffer+sizeof(legit)+1,&monitor, sizeof(monitor));
+      strncpy(buffer+1,(const char *) &legit, sizeof(legit));
+      strncpy(buffer+sizeof(legit)+1,(const char *) &monitor, sizeof(monitor));
 
       /* Tell our peer neighbor our new stamp */
       for (i=0; i < peer_size; i++)
