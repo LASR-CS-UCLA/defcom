@@ -1,0 +1,24 @@
+Getting organized to get a demo running in the testbed:
+
+The original demo that we setup for DISCEX used 7 nodes.
+
+Since then, Matt has been extensively using testbed machine one.  So I
+want to make a demo that uses one less machine.
+
+My general strategy is to move the functionality that was on node one
+to node three, replacing (and eliminating) the core defense node that
+used to run on node 3.
+
+In the process it might be good to think about how this process might
+be automated for future reference, and for larger deployments on
+emulab.  
+
+First, I checked that root@nine, max@nine, and max@astrolith@linux
+don't have any outstanding changes to CVS that might contain my work
+that I failed to check into CVS.  This all seems to be correct.  So it
+seems that my work is either 1) checked into CVS or 2) running under
+OpenBSD. 
+
+DONE! An alternate strategy might be to use machine two (or five).
+I'll start by sending email to Nam asking for his status regarding
+using those machines.
