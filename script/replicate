@@ -1,2 +1,2 @@
 #!/bin/sh -
-rsync -avz --cvs-exclude --delete -e ssh --exclude '.peer' --exclude 'log' ~/defcom seven:~
+rsync -avz --delete -e ssh --exclude '.peer' --exclude 'log' ~/defcom seven:~
