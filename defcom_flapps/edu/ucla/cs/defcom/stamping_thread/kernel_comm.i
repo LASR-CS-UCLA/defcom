@@ -41,6 +41,9 @@
 */
 %javaconst(1);
 
+%include "arrays_java.i"
+
 %include "../include/stampdev.h"
+
 
 %include "kernel_comm.h"
