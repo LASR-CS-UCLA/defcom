@@ -148,16 +148,15 @@ legitimate traffic, at this snapshot in time.
 %%Distributed rate limit deployment algorithm}
 %Convergence, different service levels, local information,
 %parent-child relationships
-We are researching distributed rate-limit algorithms to control
-how the defensive overlay mesh responds to attacks.  The goals of
-an appropriate algorithm are to (1) observe a maximum bandwidth
-limit set at the root of the victim-rooted traffic tree (Figure
-\ref{fig-attack-tree}) (2) place rate-limits close to attackers
-(3) grant bandwidth resources first to legitimate traffic, then
-any leftover to monitored traffic, and then further leftover to
-unstamped traffic, (4) use local information and (5) converge on a
-stable globally optimal solution. Such algorithms will have
-parents dividing up their local bandwidth limit among their
+We are researching distributed rate-limit algorithms to control how
+the defensive overlay mesh responds to attacks.  The goals of an
+appropriate algorithm are to (1) observe a maximum bandwidth limit set
+at the root of the victim-rooted traffic tree (2) place rate-limits
+close to attackers (3) grant bandwidth resources first to legitimate
+traffic, then any leftover to monitored traffic, and then further
+leftover to unstamped traffic, (4) use local information and (5)
+converge on a stable globally optimal solution. Such algorithms will
+have parents dividing up their local bandwidth limit among their
 children.  Feedback will travel up and down the tree.
 
 In the remainder of this section we discuss how DefCOM system
