@@ -2,4 +2,4 @@
 rmmod stamp
 sync; sync; sync
 sleep 2
-insmod kernel/stamp.o my_legit=2
+insmod ../kernel/stamp.o my_legit=2
