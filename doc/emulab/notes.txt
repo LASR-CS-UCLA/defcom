@@ -10,4 +10,18 @@ setenv()
 to get and set environment variables, respectively.
 
 #include <unistd.h>
-gethostname()
+gethostname()Trying to figure out what file to edit to set my aliases and
+environment variables.
+
+I'm going to try editing the .cshrc file
+I have it sourcing a file called .myenv
+
+.shrc contains aliases and env vars
+  # This file will be used if the shell is invoked for interactive use and
+  # the environment variable ENV is set to this file.
+  It does not appear that the ENV is set to this file.
+  Also it does not appear that the aliases in this file are set.
+.profile
+  Did not appear to be run either
+.cshrc aliases and env vars
+  csh resource script, read at beginning of execution by each shell
