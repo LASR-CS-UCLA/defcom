@@ -1,12 +1,12 @@
 
-LIBS= -ldefcom_net
+LIBS= 
 
-CINC = -I. -I./defcom_net
-CFLAGS=-O2 -Wall $(CINC)
-LDFLAGS = -L./defcom_net
+CINC = -I.
+CFLAGS=-O2 -Wall $(CINC) -D_GNU_SOURCE -fPIC
+LDFLAGS = 
 
 TARGET = defcom_app
-SRCS = defcom_app.c
+SRCS = defcom_app.c defcom_net.c
 OBJS=$(SRCS:.c=.o)
 
 MAKEDEPEND = gcc -M $(CINC)

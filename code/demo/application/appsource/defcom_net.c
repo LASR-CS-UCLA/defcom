@@ -55,7 +55,7 @@ void unblock_rcv(void)
 void defcom_set_handler(unsigned char udp_port, defcom_handler_t handler)
 {
 	block_rcv();
-	addressing_handler[UDP_PORT] = handler;
+	addressing_handler[0] = handler;
 	unblock_rcv();
 }
 
@@ -141,7 +141,9 @@ int defcom_sendpkt(char* buffer, int buflen, struct in_addr to_addr)
   neighbor.sin_addr = to_addr;
   neighbor.sin_port = htons(UDP_PORT);
   
-  sendto(socket_fd, buffer, buflen, 0, neighbor, sizeof(neighbor));
+  sendto(socket_fd, buffer, buflen, 0,(struct sockaddr_in *) &neighbor, sizeof(neighbor));
+
+  return 1;
 }
   
 
@@ -149,14 +151,15 @@ static void rcv_handler(int signo)
 {
     unsigned char buffer[MAX_STAMP_PACKET];
     struct sockaddr_in neigh_addr;
-    int i;
+    int i, length;
     socklen_t len;
 
     // read to buffer
     length = recvfrom(socket_fd, buffer, sizeof(buffer), 0, 
-		      (struct sockaddr_in*) &neigh_addr, &len);
+		      (struct sockaddr_in *) &neigh_addr, &len);
 
-    addressing_handler[neigh_addr.sin_port](&buffer, sizeof(buffer), neigh_addr, len);
+    addressing_handler[0]((char *)&buffer, sizeof(buffer), 
+					    (struct sockaddr_in*) &neigh_addr);
 
 }
 
@@ -168,9 +171,11 @@ int defcom_init (int udp_port)
 	struct sockaddr_in server_address;
         struct sigaction saction;
 	
+	defcom_shutdown();
+
 	// create socket
 	if ( ( socket_fd = socket(AF_INET,SOCK_DGRAM,0)) < 0 ) 
-	  return INIT_ERROR;
+	  return -1;
 
 	setsockopt( socket_fd, SOL_SOCKET, SO_LINGER, &opt_nolinger, 
 		    sizeof(opt_nolinger) );
@@ -193,7 +198,7 @@ int defcom_init (int udp_port)
 	if (bind(socket_fd, (struct sockaddr*)&server_address,
 		    sizeof(server_address)))
 	{
-		return INIT_ERROR;
+		return -1;
 	}
 
     if
@@ -203,9 +208,9 @@ int defcom_init (int udp_port)
 	    fcntl(socket_fd,F_SETSIG,SIG_RCV)
 	)
 	{
-		return INIT_ERROR;
+		return -1;
 	}
 	
 	unblock_rcv();
-	return INIT_OK;
+	return 1;
 }
