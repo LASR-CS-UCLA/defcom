@@ -15,7 +15,7 @@ class UDPListener {
 	    DatagramPacket p = 
 		new DatagramPacket(buffer, buffer.length);
 	    ds.receive(p);
-	    System.out.println(p.getLength());
+	    //System.out.println(p.getLength());
 	    System.out.println(new String(p.getData(), 0, p.getLength()));
 	}
     }

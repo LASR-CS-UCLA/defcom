@@ -324,7 +324,7 @@ void handle_stamp(const unsigned char* buffer, int buflen,
 	}
     }
   if (known || 
-      /* Allow Inline_Snort to talk over UDP from localhost */
+      /* Allow Inline_Snort and FLAPPs to talk over UDP from localhost */
       neigh_addr->sin_addr.s_addr == g_loopback.s_addr)
     {
       if(buffer[0] == STMPPKT)
@@ -384,12 +384,34 @@ void log_peer_table()
 	      g_peers[g_cur_tab].peers[i].pppv.leg_pkt_rcvd,
 	      g_peers[g_cur_tab].peers[i].pppv.leg_bytes_rcvd,
 	      g_peers[g_cur_tab].peers[i].pppv.mon_pkt_rcvd,
-	      g_peers[g_cur_tab].peers[i].pppv.mon_bytes_rcvd,
-	      g_peers[g_cur_tab].peers[i].pppv.bw);
+	      g_peers[g_cur_tab].peers[i].pppv.mon_bytes_rcvd,	      g_peers[g_cur_tab].peers[i].pppv.bw);
     }
   fflush(log_fs);
 }
 
+void send_to_flapps()
+{
+  //struct in_addr v;
+  int traffic_detected = 0;
+  char flapps_pld[500];
+  int pkt_size;
+
+  if ((g_peers[g_cur_tab].score.legit_pkts_sent > 0 ||
+      g_peers[g_cur_tab].score.monitor_pkts_sent > 0) && 
+      g_peers[g_cur_tab].victims.vaddr != 0)
+    traffic_detected = 1;
+  
+  //v.s_addr = g_peers[g_cur_tab].victims.vaddr;
+  //  fprintf(log_fs, "Victim address        : %s\n", inet_ntoa(v));
+  pkt_size = sprintf(flapps_pld, "%d", traffic_detected);
+  //pkt_size = sprintf(flapps_pld, "%s", inet_ntoa(v));
+  defcom_sendpkt(flapps_pld, pkt_size, g_loopback, 1);
+}
+
+/**
+ * Takes all the statistics read out of the kernel data structure and
+ * bundles them up in a statistics-reporting packet sent to the GUI
+ **/
 void send_to_gui()
 {
   int i=0;
@@ -462,6 +484,7 @@ void get_kernel_info()
     {
       get_info();
       tell_children_rl();
+      send_to_flapps();
       send_to_gui();
       log_peer_table();
       sleep(1);
@@ -601,4 +624,3 @@ int main(int argc, char** argv)
     }
   return 0;
 }
-
