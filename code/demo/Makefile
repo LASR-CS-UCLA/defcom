@@ -17,7 +17,7 @@ INSTALL = /usr/bin/install -c
 INSTALL_PROGRAM = ${INSTALL}
 INSTALL_DATA = ${INSTALL} -m 644
 
-OBJS = application/exchange_stamps.o 
+OBJS = application/exchange_stamps.o application/defcom_net.o
 
 LIBS = -lcrypto -lpcap -lnsl -lpthread -lm
 

@@ -84,14 +84,14 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 }
 
 
-int setpeermark(__u32 peer, int mark)
+int setpeerstamp(__u32 peer, int mark)
 {
   /* Change entry in list of peers for peer to mark */
   /* Return index from the list */
   return -1;
 }
 
-int setmymark(int stamp)
+int setmystamp(int stamp)
 {
   mark=stamp;
   printk("Setting stamp to %d\n",mark); 
@@ -131,13 +131,3 @@ void cleanup_module()
   nf_unregister_hook(&output_chain); 
   nf_unregister_hook(&input_chain); 
 }
-
-
-
-
-
-
-
-
-
-

@@ -70,9 +70,9 @@ static int stampdev_ioctl(struct inode *inode, struct file *file,
   printk("Got from app mark %d\n",parms.mark);
   switch (cmd) {
   case DIO_SETPEERMARK:
-    return setpeermark(parms.peer,parms.mark);
+    return setpeerstamp(parms.peer,parms.mark);
   case DIO_SETMYMARK:
-    return setmymark(parms.mark);
+    return setmystamp(parms.mark);
   default:
     return -2;
   }

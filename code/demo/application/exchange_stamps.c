@@ -1,25 +1,27 @@
 /* System includes */
 /* Source file: application/main.c */
+#include <arpa/inet.h>
 #include <time.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include <sys/types.h>
-#include <unistd.h>
 #include <signal.h>
 #include <pthread.h>
+#include <unistd.h>
+#include <sys/time.h>
 #include <sys/types.h>
 #include <sys/socket.h>
-#include <netinet/in.h>
-#include <arpa/inet.h>
 #include <sys/stat.h>
 #include <sys/ioctl.h>
+#include <netinet/in.h>
+#include <netdb.h>
 #include <fcntl.h>
 #include <linux/types.h>
 
 /* Our includes */
 #include "constants.h"
 #include "stampdev.h"
+#include "liblnp.h"
 
 /*********** MAIN ***********/
 int stamp_fd;
@@ -43,15 +45,36 @@ int setmystamp(int mark)
   return ioctl(stamp_fd, DIO_SETMYMARK, &d);
 }
 
+void handle_signal(int signal)
+{
+  exit(0);
+}
+
+/* Gets current stamp number sent by neighbor over UDP */
+void handle_stamp(const unsigned char* buffer, int buflen, struct sockaddr_in *neigh_addr)
+{
+  printf("%s : %d",inet_ntoa(neigh_addr->sin_addr), *buffer);
+  setpeerstamp((unsigned int) neigh_addr->sin_addr.s_addr, (int) *buffer);
+}
+
 
 /* Main program */
 int main(int argc, char** argv)
 {
   int i, mark;
   pthread_t threadp, threadgt, threadrt, threadc;
+  struct in_addr to_addr;
+
   /* Initialize RNG */
   srand(time(0));
+  
+  if (argc <= 1)
+    {
+      printf("Incorrect usage: ./exchange_stamps ip_addr\n");
+      return -1;
+    }
 
+  inet_aton(argv[1], &to_addr);
   
   stamp_fd = open("/dev/stamp",O_RDONLY);
   if (stamp_fd < 0) {
@@ -66,11 +89,29 @@ int main(int argc, char** argv)
     pthread_create(&threadp, NULL, (void*)process, NULL); 	
     pthread_join(threadp,NULL);
   */
+
+  printf("no seg inet_addr\n");
+
+  defcom_init(0);
+
+  printf("no seg init\n");
+
+  defcom_set_handler(0, handle_stamp);
+
+  printf("no seg set_handler\n");
+
+  signal(SIGINT, handle_signal);
+
+  printf("no seg\n");
+
   while(TRUE)
     {
       printf("Enter stamp\n");
       scanf("%d",&mark);
       printf("Mark is %d\n",mark);
+      /* Tell our peer neighbor our new stamp */
+      defcom_sendpkt(&mark,sizeof(mark),to_addr);
+      /* Is there an delay or waiting for an acknowledgement here? */
       setmystamp(mark);
     }
   return 0;
