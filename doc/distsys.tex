@@ -77,7 +77,7 @@
 
 \title{DefCOM: Defensive Cooperative Overlay Mesh}
 
-\author{Shane Markstrum\\Max Robinson}
+\author{Shane Markstrum\\Max Robinson\\With development assistance and co-authorship with Jelena Mirkovic}
 
 \date{}
 
@@ -95,20 +95,19 @@
 
 \begin{abstract}
 
-Distributed denial-of-service (DDoS) attacks present an
-Internet-wide threat.  Such attacks depend on large numbers of
-compromised machines, but solving the problem by completely
-securing every machine on the Internet is impossible.  Solutions
-located near the victim are subject to congestion and are unable
-to differentiate between legitimate and attack traffic, while
-solutions at the source-end networks cannot detect all attacks and
-are not effective unless widely deployed. Infrastructural
-approaches are promising, but will face tremendous challenges in
-popular acceptance and deployment.
+Distributed denial-of-service (DDoS) attacks present an Internet-wide
+threat.  Such attacks depend on large numbers of compromised machines,
+but solving the problem by completely securing every machine on the
+Internet is impossible.  Solutions located near the victim are subject
+to congestion and are unable to differentiate between legitimate and
+attack traffic, while solutions at the source-end networks cannot
+detect all attacks and are not effective unless widely
+deployed. Infrastructural approaches are promising, but will face
+tremendous challenges in popular acceptance and deployment.
 
-We then discuss our proposed model, the Defensive
-Cooperative Overlay Mesh (DefCOM), and out implementation of some of its
-core features.
+We introduce design principles for successful DDoS defense and then
+discuss our proposed model, the Defensive Cooperative Overlay Mesh
+(DefCOM), and our implementation of some of its core features.
 
 \end{abstract}
 \Section{Introduction} DDoS attacks are an immense threat to
@@ -140,15 +139,18 @@ presence of attacks.
 
 \Section{Principles} \label{principles}
 
-DDoS attacks are a serious problem that requires a carefully
-designed solution. In this section we present and discuss the
-following important principles that this solution should meet: (1)
-using distributed solutions to solve distributed problems, (2)
-avoiding security solutions that harm legitimate activities, (3)
-securing a defense system from external and internal threats, (4)
-designing a practical system that has a viable adoption strategy
-and (5) starting with small building blocks but designing with a
-vision of the complete solution incorporating these blocks.
+DDoS attacks are a serious problem that requires a carefully designed
+solution. In this section we present and discuss the following
+important principles that this solution should meet: (1) using
+distributed solutions to solve distributed problems, (2) avoiding
+security solutions that harm legitimate activities, and (3) designing
+a practical system that has a viable adoption strategy.  These three
+principles are discussed in greater detail in a position paper
+submitted for publication, available on the CD.  The position paper
+includes the following principles not discussed here: (4) securing a
+defense system from external and internal threats and (5) starting
+with small building blocks but designing with a vision of the complete
+solution incorporating these blocks.
 
 \SubSection{Distributed Cooperative Solution}
 \label{principles-dist}DDoS attack streams originate from distributed attack machines,
