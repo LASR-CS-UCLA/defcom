@@ -120,8 +120,9 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
     {
       printk("Unstamped traffic detected: %d\n", child_stamp);
       /* Only rate-limit/stamp traffic part of victim-rooted traffic tree */
-      if (g_victim != 0 && iph->daddr == g_victim)
-	iph->tos=my_monitor;
+      /* Until alert generation propogates */
+      /*      if (g_victim != 0 && iph->daddr == g_victim) */
+      iph->tos=my_monitor;
     }
 
   return NF_ACCEPT;

@@ -26,6 +26,7 @@
 /*********** MAIN ***********/
 int stamp_fd, defcomc_fd;
 FILE* peer_fs;
+FILE* log_fs;
 struct in_addr peer_net[MAX_NEIGHBORS];
 int peer_size;
 /* Global table of peers and known stamps, known children */
@@ -77,11 +78,8 @@ int get_info()
 {
   /* This actually will populate the entire table */
   ioctl(defcomc_fd, DIO_READ, &g_peers);
-  /* But for debugging purposes only print out size of table */
-  printf("Read num peers value from kernel: %d\n", g_peers.count);
   /* error check? */
-/*
- *peer = d.peer; */
+
   return 0; /* no error */
 }
 
@@ -93,7 +91,7 @@ void handle_signal(int signal)
 /* Gets current stamp number sent by neighbor over UDP */
 void handle_stamp(const unsigned char* buffer, int buflen, struct sockaddr_in *neigh_addr)
 {
-  printf("%s : %s\n",inet_ntoa(neigh_addr->sin_addr), buffer);
+  printf("%s : %s\n", inet_ntoa(neigh_addr->sin_addr), buffer);
   if(buffer[0] == STMPPKT)
     set_peer_stamp((unsigned int) neigh_addr->sin_addr.s_addr,(unsigned char *) (buffer+1));
   else if(buffer[0] == ATCKPKT)
@@ -111,6 +109,28 @@ void stamp_client()
   }
 }
 
+
+void log_peer_table()
+{
+  int i;
+  struct in_addr p;
+
+  fprintf(log_fs, "Count: %d\n", g_peers.count);
+  if (g_peers.count > 0)
+    fprintf(log_fs, "            Peer   Legit Monitor   Child\n");
+  for (i=0; i < g_peers.count; i++)
+    {
+      /* 131.131.132.132 */
+      p.s_addr = g_peers.peers[i].peer;
+      fprintf(log_fs, "%16s %8d %8d %8d\n", 
+	      inet_ntoa(p), 
+	      g_peers.peers[i].legit, 
+	      g_peers.peers[i].monitor, 
+	      g_peers.peers[i].child);
+	      
+    }
+}
+
 /* Tell application that a peer neighbor is a child for a
   victim-rooted traffic tree*/
 
@@ -119,10 +139,10 @@ void get_kernel_info()
   while (TRUE)
     {
       get_info();
+      log_peer_table();
       sleep(1);
     }
 }
-
 
 /* Main program */
 int main(int argc, char** argv)
@@ -159,6 +179,12 @@ int main(int argc, char** argv)
   peer_fs = fopen(".peer","r");
   if (peer_fs == 0) {
     fprintf(stderr,"Could not open .peer config file\n");
+    exit(1);
+  }
+
+  log_fs = fopen("log","w");
+  if (log_fs == 0) {
+    fprintf(stderr,"Could not open log file\n");
     exit(1);
   }
 
