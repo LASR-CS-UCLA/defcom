@@ -29,7 +29,6 @@
 
 /*********** MAIN ***********/
 int accdev_fd, accreaddev_fd;
-unsigned int MY_IP;           //my own IP, to be read in from neighbors.txt
 unsigned long ID = 0;
 
 struct Neighbors my_neighbors; //my neighbors list
@@ -128,8 +127,24 @@ void send_request_message(struct in_addr dest, struct request_message *msg)
   /* Copy the victim's IP address into the datagram packet
      payload */
 
-  strncpy(buffer, (char *) msg, sizeof(struct request_message));
+  printf("ptype_srmode: %s 0, max_depth: %s 16, depth_in_tree: %s 0, 
+reserved: %s 0, expiration_time: %d 10000, status_freq: %d 5000, 
+version: %s 0, msg_type: %s 0, ID: %u %u, source_IP: %u %s, 
+sender_IP: %u %s\n", &msg->ptype_srmode, &msg->max_depth, 
+	 &msg->depth_in_tree, &msg->reserved, 
+	 msg->expiration_time, msg->status_frequency, 
+	 &msg->req_header.version_ADF,
+	 &msg->req_header.msg_type, msg->req_header.ID, 
+	 (unsigned short) ID, msg->req_header.source_IP, 
+	 inet_ntoa(my_neighbors.MY_IP), 
+	 msg->req_header.sender_IP, 
+	 inet_ntoa(my_neighbors.MY_IP));
 
+  strncpy(buffer, (char *) msg, sizeof(struct request_message));
+  printf("size of req message being sent: %d\n",
+	 sizeof(struct request_message));
+  
+  printf("sending packet to %s:\n%s\n\n", inet_ntoa(dest), buffer);
   simple_net_sendpkt(buffer, sizeof(struct request_message), dest);	
 
 }
@@ -167,6 +182,12 @@ void timer_call(){
       my_requests.sig[i].length = (char) 32;
       my_requests.sig[i].reserved_and_valuesize = 
 	(unsigned short) agg.agg[i].prefix_size;
+
+      printf("%d value: %u %u\t, type: %s 1\t, length: %s 32\t, 
+resandvalsize: %u %u\n", i, my_requests.sig[i].value[0], agg.agg[i].prefix, 
+	     &my_requests.sig[i].type, &my_requests.sig[i].length,
+	     my_requests.sig[i].reserved_and_valuesize, 
+	     (unsigned short) agg.agg[i].prefix_size);
 	
     }//end for
       
@@ -181,15 +202,28 @@ void timer_call(){
     my_requests.req_header.version_ADF = (char) 0;
     my_requests.req_header.msg_type = (char) 0;
     my_requests.req_header.ID = (unsigned short) ID++;
-    my_requests.req_header.source_IP = MY_IP;
-    my_requests.req_header.sender_IP = MY_IP;
+    my_requests.req_header.source_IP = my_neighbors.MY_IP.s_addr;
+    my_requests.req_header.sender_IP = my_neighbors.MY_IP.s_addr;
+
+    printf("ptype_srmode: %s 0, max_depth: %s 16, depth_in_tree: %s 0, 
+reserved: %s 0, expiration_time: %d 10000, status_freq: %d 5000, 
+version: %s 0, msg_type: %s 0, ID: %u %u, source_IP: %u %s, 
+sender_IP: %u %s\n", &my_requests.ptype_srmode, &my_requests.max_depth, 
+&my_requests.depth_in_tree, &my_requests.reserved, my_requests.expiration_time,
+my_requests.status_frequency, &my_requests.req_header.version_ADF,
+	   &my_requests.req_header.msg_type, my_requests.req_header.ID, 
+	   (unsigned short) ID, my_requests.req_header.source_IP, 
+	   inet_ntoa(my_neighbors.MY_IP), 
+	   my_requests.req_header.sender_IP, 
+	   inet_ntoa(my_neighbors.MY_IP));
     
     // Send requests to neighbors.
     
     printf("sending kernel's request list to:\n");
     for(i = 0; i < my_neighbors.size; i++){//send to the neighbors
       
-      out.s_addr = my_neighbors.neighbors[i];//store destination IP in s_addr
+      out.s_addr = my_neighbors.neighbors[i].s_addr;
+      //store destination IP in s_addr
       printf("%u with max depth: %d and my depth: %d\n", 
 	     out.s_addr, my_requests.max_depth, my_requests.depth_in_tree); 
       send_request_message(out, &my_requests);
@@ -230,16 +264,16 @@ void initApplication(){
   }//end if
 
   inet_aton(buffer, &in); //set MY_IP to be the first line of neighbors.txt
-  MY_IP = in.s_addr;
-  printf("My IP: %u\n", MY_IP);
+  my_neighbors.MY_IP.s_addr = in.s_addr;
+  printf("My IP: %s\n", buffer);
 
   //read from file and fill neighbors list
   while((fgets(buffer, 80, neigh) != NULL) && 
 	(my_neighbors.size < MAXNEIGHBORS)){ 
     
     inet_aton(buffer, &in);//place converted IP into in_addr
-    my_neighbors.neighbors[my_neighbors.size] = in.s_addr; 
-    printf("neighbors IP: %u\n", my_neighbors.neighbors[my_neighbors.size]);
+    my_neighbors.neighbors[my_neighbors.size].s_addr = in.s_addr; 
+    printf("neighbors IP: %s\n", buffer);
     //copy from s_addr to neighbors array
     
     my_neighbors.size++; //increase count of aggregates
@@ -249,7 +283,7 @@ void initApplication(){
   fclose(neigh);
 
   pthread_mutex_init(&mutey, NULL);
-  simple_net_init(0);
+  if(simple_net_init(0) == -1) printf("Simple_net_init failed\n");
 
   /* Start a listening and a sending thread for peer */
   pthread_create(&threadp, NULL, (void*)simple_net_client, NULL); 
@@ -379,7 +413,7 @@ void receive_request_message(struct request_message *msg){
       my_requests.req_header.msg_type = msg->req_header.msg_type;
       my_requests.req_header.ID = msg->req_header.ID;
       my_requests.req_header.source_IP = msg->req_header.source_IP;
-      my_requests.req_header.sender_IP = MY_IP;
+      my_requests.req_header.sender_IP = my_neighbors.MY_IP.s_addr;
         
       /*
        * At this point, neighbors are sent messages to propagate and honor as 
@@ -393,7 +427,8 @@ void receive_request_message(struct request_message *msg){
       printf("propagating hi drop prop list to:\n");
       for(i = 0; i < my_neighbors.size; i++){//send to the neighbors
 
-	out.s_addr = my_neighbors.neighbors[i];//store destination IP in s_addr
+	out.s_addr = my_neighbors.neighbors[i].s_addr;
+	//store destination IP in s_addr
 	printf("%u with max depth: %d and my depth: %d\n",
 	       out.s_addr, my_requests.max_depth, my_requests.depth_in_tree);
 	send_request_message(out, &my_requests);
@@ -407,7 +442,7 @@ void receive_request_message(struct request_message *msg){
       printf("ALWAYS_PROP req message received\n");
 
       msg->depth_in_tree++; //set a couple fields
-      msg->req_header.sender_IP = MY_IP;
+      msg->req_header.sender_IP = my_neighbors.MY_IP.s_addr;
 
       //copy the signatures into an AggList to pass to kernel
       for(newAggs.size = 0; newAggs.size < msg->cong_sig_size; newAggs.size++){
@@ -431,7 +466,8 @@ void receive_request_message(struct request_message *msg){
       //send message propagated directly to neighbors
       for(i = 0; i < my_neighbors.size; i++){//send to the neighbors
 
-	out.s_addr = my_neighbors.neighbors[i];//store destination IP in s_addr
+	out.s_addr = my_neighbors.neighbors[i].s_addr;
+	//store destination IP in s_addr
 	printf("%u with max depth: %d and my depth: %d\n",
 	       out.s_addr, my_requests.max_depth, my_requests.depth_in_tree);
 	send_request_message(out, msg);
@@ -445,7 +481,7 @@ void receive_request_message(struct request_message *msg){
       printf("DUMMY_PROP req message received\n");
 
       msg->depth_in_tree++; //set a couple fields
-      msg->req_header.sender_IP = MY_IP;
+      msg->req_header.sender_IP = my_neighbors.MY_IP.s_addr;
 
       /* Add status returning info that is sent to the source of the request */
 
@@ -453,7 +489,8 @@ void receive_request_message(struct request_message *msg){
       //send message propagated directly to neighbors
       for(i = 0; i < my_neighbors.size; i++){//send to the neighbors
 
-	out.s_addr = my_neighbors.neighbors[i];//store destination IP in s_addr
+	out.s_addr = my_neighbors.neighbors[i].s_addr;
+	//store destination IP in s_addr
 	printf("%u with max depth: %d and my depth: %d\n",
 	       out.s_addr, my_requests.max_depth, my_requests.depth_in_tree);
 	send_request_message(out, msg);
@@ -514,11 +551,11 @@ int main(int argc, char** argv)
 
   set_agglist();
   initKernelList();
-  // initApplication();  
+  initApplication();  
   
-  // printf("sleeping\n");
-  // sleep(17);
-  //printf("about to close\n");
+  printf("sleeping\n");
+  sleep(17);
+  printf("about to close\n");
   close(accdev_fd);
   return 0;
 }

@@ -81,7 +81,7 @@ void HighDropProp(struct AggList* app_agg){
  **/
 double minimum(double a, double b){ 
 
-  printk("minimum called. a: %d  b: %d\n", a, b);
+  printk("minimum called. a: %f  b: %f\n", a, b);
   if(a <= b) return a;
   else return b;
 
@@ -111,11 +111,11 @@ void refresh(struct AggList* app_agg){
   
   R_in = R_estimate - Limit_total + Arrival_total;
   R_excess = R_in - R_target;
-  printk("R_in: %d\nR_excess: %d\n", R_in, R_excess);
+  printk("R_in: %f\nR_excess: %f\n", R_in, R_excess);
 
   L = (Arrival_total - R_excess)/RateLimit.size;
   if(L < LowerBound) L = LowerBound;
-  printk("New L value: %d\n", L);
+  printk("New L value: %f\n", L);
 
   pshreq.size = 0;
 
@@ -147,7 +147,7 @@ void refresh(struct AggList* app_agg){
       RateLimit.agg[i].limit = (L < 10 * RateLimit.agg[i].limit)?
 	L: (L + RateLimit.agg[i].limit)/2; 
       RateLimit.agg[i].time_in_list += T_REFRESH;
-      printk("Aggregate %u still in list with new limit %d\n", 
+      printk("Aggregate %u still in list with new limit %f\n", 
 	     RateLimit.agg[i].prefix, RateLimit.agg[i].limit);
       
       //if this aggregate has been in the list over 2 Refreshes
@@ -339,7 +339,7 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
   int temp_size;                        //size of temp array
   struct Aggregate t;			//a temp variable used for swapping
 
-  printk("limit function called. L = %d\n", L);
+  printk("limit function called. L = %f\n", L);
   for(i = 0; i < List_new_size; i++){
 
     j = 0;
@@ -362,7 +362,7 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
 	//evaluate and reset limit
 	RateLimit.agg[j].limit = minimum(RateLimit.agg[j].limit, L);
 	                                  //set List_old limit to min
-	printk("New rate limit %d\n", RateLimit.agg[j].limit);
+	printk("New rate limit %f\n", RateLimit.agg[j].limit);
 	match = 1;
 	i--; //decrement i to have for loop check new ith element
 	
@@ -489,7 +489,7 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
   
   //set Lower_bound
   if((temp_size-1-i) >= 0) LowerBound = temp[temp_size-1-i].agg_arr;
-  printk("LowerBound = %d\n", LowerBound);
+  printk("LowerBound = %f\n", LowerBound);
 
   //set RateLimit's size to min of MAXSESSIONS and temp_size
   if(MAXSESSIONS < temp_size) RateLimit.size = MAXSESSIONS;
@@ -503,7 +503,7 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
 
     //if ith element's limit is 0, then reset it to L.
     if(RateLimit.agg[i].limit == 0) RateLimit.agg[i].limit = L;
-    printk("prefix: %u  limit: %d\n", RateLimit.agg[i].prefix, 
+    printk("prefix: %u  limit: %f\n", RateLimit.agg[i].prefix, 
 	     RateLimit.agg[i].limit);
   }//end for
 
@@ -536,7 +536,7 @@ void identify_aggregate(struct AggList *Clusters){
       R_estimate * (Clusters->agg[i].count/total_drops);
 
   R_excess = R_estimate - R_target; //define excess arrival rate
-  printk("R_est: %d  R_tar: %d  R_excess: %d\n",
+  printk("R_est: %f  R_tar: %f  R_excess: %f\n",
 	 R_estimate, R_target, R_excess); 
 
   i = 0;
@@ -562,7 +562,7 @@ void identify_aggregate(struct AggList *Clusters){
 
   }//end while
 
-  printk("L: %d\n", L);
+  printk("L: %f\n", L);
 
   limit((Clusters->agg), Clusters->size, L); //call the limit function
 

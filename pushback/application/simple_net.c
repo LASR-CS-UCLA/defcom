@@ -77,7 +77,8 @@ int simple_net_sendpkt(char* buffer, int buflen, struct in_addr to_addr)
   neighbor.sin_addr = to_addr;
   neighbor.sin_port = htons(UDP_PORT);
   
-  sendto(socket_fd, buffer, buflen, 0,(struct sockaddr_in *) &neighbor, sizeof(neighbor));
+  sendto(socket_fd, buffer, buflen, 0,(struct sockaddr_in *) &neighbor, 
+	 sizeof(neighbor));
 
   return 1;
 }
@@ -129,8 +130,12 @@ int simple_net_init (int udp_port)
 	simple_net_shutdown();
 
 	// create socket
-	if ( ( socket_fd = socket(AF_INET,SOCK_DGRAM,0)) < 0 ) 
+	if ( ( socket_fd = socket(AF_INET,SOCK_DGRAM,0)) < 0 ){
+
+	  printf("Socket_fd failed to initialize\n");
 	  return -1;
+
+	}//end if
 
 	setsockopt( socket_fd, SOL_SOCKET, SO_LINGER, &opt_nolinger, 
 		    sizeof(opt_nolinger) );
@@ -147,8 +152,12 @@ int simple_net_init (int udp_port)
 	if (bind(socket_fd, (struct sockaddr*)&server_address,
 		    sizeof(server_address)))
 	{
-		return -1;
-	}
+
+	  printf("Failed to bind socket_fd to server address %u\n", 
+		 server_address.sin_addr.s_addr);
+	  return -1;
+
+	}//end if
 
 	return 1;
 }

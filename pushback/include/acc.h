@@ -32,7 +32,8 @@
  * this router. The number of neighbors in the array is stored in size.
  **/
 struct Neighbors{
-  unsigned int neighbors[MAXNEIGHBORS];
+  struct in_addr MY_IP;
+  struct in_addr neighbors[MAXNEIGHBORS];
   int size; //the number of neighbors
 };
 
