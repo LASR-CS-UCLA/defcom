@@ -1,4 +1,7 @@
-
+/* Author: Ivan Chen          10/27/03
+ *
+ * this header file lists all the variables and functions for kernel_comm.c
+ */
 
 extern int stamp_fd;
 extern int defcomc_fd;

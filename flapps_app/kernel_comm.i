@@ -1,3 +1,10 @@
+/*
+*  This is a SWIG interface file. In the header the includes are added.
+*  At the bottom the %include includes kernel_comm.h, which has the
+*  important kernel_comm.c variables and functions that are converted
+*  to java.
+*/
+
 %module kernel_comm
 %header %{
 	#include <arpa/inet.h>

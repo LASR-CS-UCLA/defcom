@@ -22,7 +22,7 @@
 /* Our includes */
 #include "constants.h"
 #include "stampdev.h"
-//#include "kernel_comm.h"
+#include "kernel_comm.h"
 /*#include "liblnp.h"*/
 
 /*********** MAIN ***********/
@@ -45,7 +45,8 @@ int set_peer_stamp(unsigned int neighbor_peer_IP_addr, int approved_stamp,
   d.monitor = monitored_stamp;
 
   // checks to see if it read it into the struct properly
-  printf ("set_peer_stamp called: \tneighbor_peer_IP_addr: %i approved_stamp: %i monitored stamp: %i\n", d.peer, d.legit, d.monitor);
+  printf("set_peer_stamp called: \tneighbor_peer_IP_addr: %i ",d.peer);
+  printf("approved_stamp: %i monitored stamp: %i\n", d.legit, d.monitor);
 
   return ioctl(stamp_fd, DIO_SETPEERMARK, &d);
 }
@@ -78,7 +79,8 @@ int set_victim_and_rl(unsigned int victim_IP_addr, int bandwidth_limit)
   d.victim = victim_IP_addr;
   d.pppv.bw = bandwidth_limit;
 
-  printf("set_victim_and_rl called:\tvictimIP_addr: %i bandwidth_limit: %i\n",d.victim, d.pppv.bw);
+  printf("set_victim_and_rl called:\tvictimIP_addr: %i",d.victim);
+  printf(" bandwidth_limit: %i\n", d.pppv.bw);
 
   /* Tell kernel module that we have a new victim / bandwidth limit */    
   return ioctl(stamp_fd, DIO_SETVICTIM, &d);
@@ -99,7 +101,8 @@ int set_my_stamp(int my_approved_stamp, int my_monitored_stamp)
   d.legit = my_approved_stamp;
   d.monitor = my_monitored_stamp;
 
-  printf("set_my_stamp called: \tmy_approved_stamp: %i my_monitored_stamp: %i\n", d.legit, d.monitor);
+  printf("set_my_stamp called: \tmy_approved_stamp:");
+  printf("%i my_monitored_stamp: %i\n", d.legit, d.monitor);
 
   return ioctl(stamp_fd, DIO_SETMYMARK, &d);
 }
@@ -146,7 +149,7 @@ int init()
 
 
 /*
-  a shutdown function that closes the devices
+ * a shutdown function that closes the devices
  */
 void close_devices()
 {
