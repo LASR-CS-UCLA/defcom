@@ -32,6 +32,15 @@
 	#include "kernel_comm.h"
 %}
 
+/*
+* The %javaconst(1) initializes all wrapped constants 
+* The %include with stampdev.h makes the C kernel structure in a 
+* java Object
+* The %include with kernel_comm.h makes the kernel_functions from 
+* kernel_comm.c into java usable functions
+*/
 %javaconst(1);
+
 %include "../include/stampdev.h"
+
 %include "kernel_comm.h"
