@@ -61,7 +61,7 @@ specific attack types and scenarios, they can frequently be defeated
 by \changed{an attacker aware of their weaknesses}.  A necessary
 requirement for successful DDoS defense is wide deployment, but none
 of these systems can guarantee wide deployment simply because
-deployment depends more on market and social norms than on the
+deployment depends more on market and social aspects than on the
 technical performance of the system.
 
 To successfully handle the DDoS threat we must abandon the
@@ -177,7 +177,7 @@ flow.}
 
 \item{\textbf{Seemingly legitimate packets.} Attack packets can be
 identical to legitimate packets, since the attacker only needs volume,
-not the content, to inflict the damage. Thus, the defense system
+not content, to inflict damage. Thus, the defense system
 cannot reach a decision based on individual
 packets, but must keep a fair
 amount of statistics to correlate packets and detect
@@ -214,14 +214,14 @@ legitimate traffic efficiently. These approaches work for a
 limited number of services (e.g., static Web pages). They are, in
 fact, an arms race between attacker and victim, where the more
 resourceful party wins. Because the attacker can easily gain more
-resources by recruiting more zombies, he can usually win the battle.
+resources by recruiting more agents, he can usually win the battle.
 
 Response approaches detect the attack and respond by cutting off
 attack streams. To be successful in meeting DDoS defense
-goals, response approaches must meet following requirements:
+goals, response approaches must meet the following requirements:
 \begin{itemize}
 \item{\textbf{Accurate detection.} The system must be able to detect
-\changed{most or} all attacks that inflict damage at the
+\changed{most or} all attacks that inflict damage on the
 victim.}
 \item{\textbf{Effective response.} The system must \changed{reduce} the attack
 flows \changed{to manageable levels}, regardless of their volume or distribution.}
@@ -544,14 +544,14 @@ communicating to achieve a dynamic cooperative defense.
 A high-level over\-view of DefCOM's operation is given in Figure
 \ref{fig-overview}. It shows the presence of legacy routers (white
 circles), core defense nodes (black circles), alert generators
-(striped circles), classifier nodes (grey circles) and the two
+(light grey circles), classifier nodes (dark grey circles) and the two
 types of traffic sources: legitimate clients and attackers.  Some
 traffic sources are behind classifier defense nodes, while others
 are not.
 
 \begin{figure}
 \begin{center}
-\includegraphics[width=0.47\textwidth]{figs/overview.eps}
+\includegraphics[width=0.47\textwidth]{overview.eps}
 \end{center}
 \vspace{-0.125in} \caption{\normalsize\textbf{DefCOM overview.}}
 \label{fig-overview}
@@ -748,7 +748,7 @@ lower branch of Figure \ref{fig-overview}.
 
 \begin{figure}
 \begin{center}
-\includegraphics[width=0.47\textwidth]{figs/stamping.eps}
+\includegraphics[width=0.47\textwidth]{stamping.eps}
 \end{center}
 \vspace{-0.125in} \caption{\normalsize\textbf{Packet stamping and
 flow classification.}} \label{fig-stamping}
@@ -856,7 +856,166 @@ defeat the DDoS threat.
 
 \bibliographystyle{abbrv}
 %uncomment this to use the external .bib file
-\bibliography{nspw}  % nspw.bib is the name of the Bibliography
+%\bibliography{nspw}  % nspw.bib is the name of the Bibliography
 %what follows is the inserted contents of the .bbl file
+\begin{thebibliography}{10}
+
+\bibitem{aura01dosresistant}
+T.~Aura, P.~Nikander, and J.~Leiwo.
+\newblock {DOS}-resistant authentication with client puzzles.
+\newblock {\em Lecture Notes in Computer Science}, 2133, 2001.
+
+\bibitem{ids-taxonomy}
+S.~Axelsson.
+\newblock Intrusion detection systems: A survey and taxonomy.
+\newblock Technical Report 99-15, Department of Computer Engineering, Chalmers
+  University, March 2000.
+
+\bibitem{assyst}
+R.~Canonico, D.~Cotroneo, L.~Peluso, S.~P. Romano, and G.~Ventre.
+\newblock Programming routers to improve network security.
+\newblock In {\em Proceedings of the OPENSIG 2001 Workshop Next Generation
+  Network Programming}, September 2001.
+
+\bibitem{cisco-protect}
+Cisco.
+\newblock Strategies to protect against distributed denial of service attacks.
+\newblock http://www.cisco.com/\s{}warp/\s{}public/\s{}707/\s{}newsflash.html.
+
+\bibitem{mananet}
+Cs3, Inc.
+\newblock {\em {MANAnet} {DDoS} White Papers}.
+\newblock http://www.cs3-inc.com/mananet.html.
+
+\bibitem{garg-mitigating}
+A.~Garg and A.~L.~N. Reddy.
+\newblock Mitigation of {DoS} attacks through {QoS} regulation.
+\newblock In {\em Proceedings of IWQOS workshop}, May 2002.
+
+\bibitem{multops}
+T.~M. Gil and M.~Poletto.
+\newblock {MULTOPS:} a data-structure for bandwidth attack detection.
+\newblock In {\em Proceedings of 10th Usenix Security Symposium}, August 2001.
+
+\bibitem{pushback2}
+J.~Ioannidis and S.~M. Bellovin.
+\newblock Pushback: Router-based defense against {DDoS} attacks.
+\newblock In {\em Proceedings of NDSS}, February 2002.
+
+\bibitem{puzzles}
+A.~Juels and J.~Brainard.
+\newblock Client puzzles: A cryptographic countermeasure against connection
+  depletion attacks.
+\newblock In {\em Proceedings of the 1999 Networks and distributed system
+  security symposium}, March 1999.
+
+\bibitem{sos1}
+A.~D. Keromytis, V.~Misra, and D.~Rubenstein.
+\newblock {SOS}: Secure overlay services.
+\newblock In {\em Proceedings of {SIGCOMM} {2002}}, 2002.
+
+\bibitem{sos2}
+A.~D. Keromytis, V.~Misra, and D.~Rubenstein.
+\newblock Using overlays to improve network security.
+\newblock In {\em Proceedings of SPIE ITCom Conference on Scalability and
+  Traffic Control in IP Networks II}, July 2002.
+
+\bibitem{lau00distributed}
+F.~Lau, S.~H. Rubin, M.~H. Smith, and L.~Trajkovic.
+\newblock Distributed denial of service attacks.
+\newblock In {\em IEEE International Conference on Systems, Man, and
+  Cybernetics}, pages 2275--2280, Nashville, TN, USA, October 2000.
+
+\bibitem{Leiwo}
+J.~Leiwo, P.~Nikander, and T.~Aura.
+\newblock Towards network denial of service resistant protocols.
+\newblock In {\em Proceedings of the 15th International Information Security
+  Conference}, August 2000.
+
+\bibitem{revere}
+J.~Li, P.~Reiher, and G.~Popek.
+\newblock {\em Disseminating Security Updates at Internet Scale}.
+\newblock Kluwer Academic Publishers, 2003.
+
+\bibitem{broadcast-encryption}
+J.~Lotspiech, S.~Nusser, and F.~Pestoni.
+\newblock Broadcast encryption's bright future.
+\newblock {\em IEEE Computer}, August 2002.
+
+\bibitem{pushback1}
+R.~Mahajan, S.~Bellovin, S.~Floyd, V.~Paxson, and S.~Shenker.
+\newblock Controlling high bandwidth aggregates in the network.
+\newblock {\em ACM Computer Communications Review}, 32(3), July 2002.
+
+\bibitem{mcafee1}
+McAfee.
+\newblock {\em Personal Firewall}.
+\newblock http://www.mcafee.com/\s{}myapps/\s{}firewall/\s{}ov\_firewall.asp.
+
+\bibitem{Mead-frame}
+C.~Meadows.
+\newblock A formal framework and evaluation method for network denial of
+  service.
+\newblock In {\em Proceedings of the 12th IEEE Computer Security Foundations
+  Workshop}, June 1999.
+
+\bibitem{dward}
+J.~Mirkovic, G.~Prier, and P.~Reiher.
+\newblock Attacking {DDoS} at the source.
+\newblock In {\em Proceedings of the ICNP 2002}, November 2002.
+
+\bibitem{netbouncer}
+E.~O'Brien.
+\newblock {\em {NetBouncer}: A practical client-legitimacy-based {DDoS} defense
+  via ingress filtering}.
+\newblock
+  http://www.nai.com/research/nailabs/development-solutions/netbouncer.asp.
+
+\bibitem{cossack}
+C.~Papadopoulos, R.~Lindell, J.~Mehringer, A.~Hussain, and R.~Govindan.
+\newblock {COSSACK}: Coordinated suppression of simultaneous attacks.
+\newblock In {\em Proceedings of DISCEX III}, April 2003.
+\newblock to appear.
+
+\bibitem{park}
+K.~Park and H.~Lee.
+\newblock On the effectiveness of route-based packet filtering for distributed
+  {DoS} attack prevention in power-law internets.
+\newblock In {\em Proceedings of ACM SIGCOMM 2001}, August 2001.
+
+\bibitem{traceback-savage}
+S.~Savage, D.~Wetherall, A.~Karlin, and T.~Anderson.
+\newblock Practical network support for {IP} traceback.
+\newblock In {\em Proceedings of ACM SIGCOMM 2000}, August 2000.
+
+\bibitem{idip}
+D.~Schnackenberg, K.~Djahandari, and D.~Sterne.
+\newblock Infrastructure for intrusion detection and response.
+\newblock {\em Advanced Security Research Journal}, 3(1), 2001.
+
+\bibitem{tcp-syn-analysis}
+C.~Schuba, I.~Krsul, M.~Kuhn, G.~Spafford, A.~Sundaram, and D.~Zamboni.
+\newblock Analysis of a denial of service attack on {TCP}.
+\newblock In {\em Proceedings of the 1997 IEEE Symposium on Security and
+  Privacy}, May 1997.
+
+\bibitem{eros}
+J.~Shapiro and N.~Hardy.
+\newblock {EROS}: A principle-driven operating system from the ground up.
+\newblock In {\em IEEE Software}, pages 26--33, January/February 2002.
+
+\bibitem{spatscheck99}
+O.~Spatscheck and L.~L. Petersen.
+\newblock Defending against denial of service attacks in {Scout}.
+\newblock In {\em Proceedings of the 3rd Symposium on Operating Systems Design
+  and Implementation}, February 1999.
+
+\bibitem{leiwo97method}
+Y.~L. Zheng and J.~Leiwo.
+\newblock A method to implement a denial of service protection base.
+\newblock In {\em Information Security and Privacy}, volume 1270 of LNCS, pages
+  90--101, 1997.
+
+\end{thebibliography}
 %end of the inserted contents of the .bbl file
 \end{document}
