@@ -57,7 +57,7 @@ public class Rate_limit
 
 	int N;
 	N = child_info.getCount();
-	System.out.println("The number of peers: ");
+	System.out.print("The number of peers: ");
 	System.out.println(N);
 	
 	Needed_info the_info[] =  new Needed_info[MAXPEERS]; 
@@ -74,11 +74,18 @@ public class Rate_limit
 	     * puts the relation and bandwidth information into the_info
 	     * data structure of type Needed_info, declared in this class
 	     */
+	
+	/* Test to see if the setting and getting is working with peer arrays
+	 */   
+	child_info.getPeers()[i].getPppv().setRelation(2);
+	child_info.getPeers()[i].getPppv().setBw(200); 
 	    
-	    relation[i] = child_info.getPeers()[i].getPppv().getRelation();
+	relation[i] = child_info.getPeers()[i].getPppv().getRelation();
 	    bandwidth = child_info.getPeers()[i].getPppv().getBw(); 
 	    bandwidth/=N;
-	    
+	   
+	   new_bandwidth[i] = bandwidth;
+ 
 	    /* print out the information
 	     *
 	     */
@@ -88,7 +95,7 @@ public class Rate_limit
 	    System.out.print("]: ");
 	    System.out.println(relation[i]);
 	    
-	    System.out.print("\nBandwidth[");
+	    System.out.print("Bandwidth[");
 	    System.out.print(i);
 	    System.out.print("]: ");
 	    System.out.println(new_bandwidth[i]);

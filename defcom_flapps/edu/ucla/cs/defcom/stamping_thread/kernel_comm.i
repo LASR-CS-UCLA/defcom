@@ -38,10 +38,15 @@
 * java Object
 * The %include with kernel_comm.h makes the kernel_functions from 
 * kernel_comm.c into java usable functions
+* 
 */
 %include "arrays_java.i"
 %javaconst(1);
 
+/*
+* JAVA_ARRAYSOFCLASSES is a predefined function that allows
+* the struct stampdev to be generated as an array of that class
+*/
 JAVA_ARRAYSOFCLASSES(struct stampdev);
 
 %include "stampdev.h"
