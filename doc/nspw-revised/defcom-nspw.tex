@@ -1,4 +1,4 @@
-% This is defcom-nspw.tex 
+% This is defcom-nspw.tex
 
 \documentclass{acm_proc_article-sp}
 
@@ -77,7 +77,7 @@ numerous systems exist that can offer similar performance and compete
 for market share. In this paper we show how the paradigm shift can be
 accomplished quickly and painlessly through the design of DefCOM, a
 distributed framework that enables the exchange of information and
-services between existing defense e nodes.
+services between existing defense nodes.
 \end{abstract}
 
 %\category{K.6.5}{Computing Milieux}{Management of Computing and Information Systems}{Security and Protection}
@@ -113,7 +113,7 @@ diffuse enough to bypass the system, or large enough to overwhelm it.
 However, no single defense mechanism can guarantee wide deployment, as
 \changed{deployment} depends on market conditions and social aspects. The current DDoS
 defense market is populated by numerous systems that have comparable
-performance, and a fair number of networks deploy one of those. 
+performance, and a fair number of networks deploy one of those.
 \changed{A solution that leverages the capabilities of existing
 systems is preferable to one requiring their replacement.}
 
@@ -139,7 +139,7 @@ code can be established with a standard set of interfaces and
 protocols, either commercially produced or available via (inspectable)
 open source.} We illustrate design of such distributed framework by
 proposing DefCOM, a peer-to-peer network of heterogeneous defense nodes
-that perform cooperative defense. 
+that perform cooperative defense.
 
 In Section \ref{problem} we offer a brief overview of the DDoS threat
 and discuss goals of a successful defense. In Section \ref{oldnew}
@@ -241,7 +241,7 @@ systems that either deploy single-point solutions (the system is
 installed at one point in the Internet) or distributed networks of
 homogeneous nodes that perform cooperative defense. In the following sections
 we examine how this approach leads to poor performance and then
-describe the needed paradigm shift and transition methodology. 
+describe the needed paradigm shift and transition methodology.
 We also give an overview of related work in the DDoS
 defense field.
 
@@ -310,8 +310,7 @@ Congestion control is not quite the same as selective response.  It is
 not sufficient to only identify bad traffic\s{}---\s{}it is also
 necessary to identify the good traffic, so that the good traffic can
 receive preferential treatment.}
-
-Adjacent ACC routers can cooperate, turning this approach into a
+Adjacent ACC routers can cooperate, turning the Local ACC approach into a
 distributed solution: the congested router that cannot handle the
 aggregate itself issues a rate-limit request through a pushback
 mechanism \cite{pushback2} to its immediate upstream neighbors.
@@ -326,7 +325,7 @@ systems include Multops \cite{multops}, Reverse Firewall
 
 \subsubsection{Distributed Defense}
 
->From the above arguments, it is evident that no single deployment
+From the above arguments, it is evident that no single deployment
 point can achieve successful defense in autonomous operation.
 Therefore, the DDoS problem requires a
 \textit{distributed} solution in which defense nodes located
@@ -509,13 +508,15 @@ nodes will be increased once the framework is deployed, since networks
 with classifier nodes will be able to offer service guarantees to
 their clients in spite of the attacks.
 
-\changed{DefCOM can work well in partial deployment.  Minimally, a
+\changed{Nodes in this framework can work well in partial deployment.
+Minimally, a
 single source-side classifier node deployment provides that network's
 clients with good service to a victim protected by a core node.  The
 motivation for deployment at the victim network is obvious.  The
 initial motivation for deployment in the source network would come
 from a desire to guarantee good service
-toward the protected victim for that network's clients. From there, DefCOM's
+toward the protected victim for that network's clients. From there,
+the defense system's
 effectiveness will increase steadily with increasing deployment.
 The transition to a larger cooperative defense could}
 start when a small number of edge and core
@@ -557,8 +558,8 @@ are not.
 
 Defense nodes are organized in a peer-to-peer network whose
 topology construction allows approximation of the underlying
-physical network.\footnote{Nodes can either start off by carefully
-constructing a peer network topology to resemble the physical
+routing topology.\footnote{Nodes can either start off by carefully
+constructing a peer network topology to resemble the routing
 topology, or converge to it through reconfiguration guided by
 traffic observation.} During the attack they discover the
 \emph{victim-rooted traffic tree} thus identifying
@@ -712,7 +713,7 @@ for an attack-over message to resume an attack.}
 
 Defense nodes use secure packet stamping to provide different service
 levels, ensuring that the policed traffic has priority in resource
-allocation.  
+allocation.
 
 Each defense node maintains an \textit{approved stamp} and a
 \textit{monitored stamp}. Classifier defense nodes profile the
