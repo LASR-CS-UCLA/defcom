@@ -24,15 +24,18 @@ public class main {
 	kernel_comm.init();	
 
 	/*
-	 * declares a childs struct called child_info
+	 * declares a childs struct called child_info and gets a struct from 
+	 * the C side which has all the childs information
 	 */
 	childs child_info;
 
 	child_info = new childs();
 	kernel_comm.get_kernel_info(child_info);
 	
-	// Kick off the stamp polling thread
-	StampingThread		stamping_thread;
+	/*
+	 * Kick off the stamp polling thread
+	 */
+	 StampingThread		stamping_thread;
 
 	stamping_thread = new StampingThread(); 
 	stamping_thread.start();
