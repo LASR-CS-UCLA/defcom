@@ -29,7 +29,7 @@ FILE* peer_fs;
 struct in_addr peer_net[MAX_NEIGHBORS];
 int peer_size;
 /* Global table of peers and known stamps, known children */
-struct childs * g_peers;
+struct childs g_peers;
 
 /* Duplicate of one we have in kernel, setpeermark */
 int set_peer_stamp(unsigned int peer, unsigned char * buffer)
@@ -76,9 +76,9 @@ int set_my_stamp(int legit, int monitor)
 int get_info()
 {
   /* This actually will populate the entire table */
-  ioctl(defcomc_fd, DIO_READ, g_peers);
+  ioctl(defcomc_fd, DIO_READ, &g_peers);
   /* But for debugging purposes only print out size of table */
-  printf("Read num peers value from kernel: %d\n", g_peers->count);
+  printf("Read num peers value from kernel: %d\n", g_peers.count);
   /* error check? */
 /*
  *peer = d.peer; */
@@ -113,18 +113,16 @@ void stamp_client()
 
 /* Tell application that a peer neighbor is a child for a
   victim-rooted traffic tree*/
-/*
+
 void get_kernel_info()
 {
   while (TRUE)
     {
-      __u32 peer; */ /* IP address */
-/*
-      getinfo(&peer);
+      getinfo();
       sleep(1);
     }
 }
-*/
+
 
 /* Main program */
 int main(int argc, char** argv)
@@ -183,7 +181,7 @@ int main(int argc, char** argv)
      
    */
   pthread_create(&threadp, NULL, (void*)stamp_client, NULL); 	
-  //  pthread_create(&threadrt, NULL, (void*)get_kernel_info, NULL); 	
+  pthread_create(&threadrt, NULL, (void*)get_kernel_info, NULL); 	
   // pthread_join(threadp,NULL);
 
   while(TRUE)
