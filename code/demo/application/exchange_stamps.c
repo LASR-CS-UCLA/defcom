@@ -53,7 +53,7 @@ void handle_signal(int signal)
 /* Gets current stamp number sent by neighbor over UDP */
 void handle_stamp(const unsigned char* buffer, int buflen, struct sockaddr_in *neigh_addr)
 {
-  printf("%s : %d",inet_ntoa(neigh_addr->sin_addr), *buffer);
+  printf("%s : %d\n",inet_ntoa(neigh_addr->sin_addr), *buffer);
   setpeerstamp((unsigned int) neigh_addr->sin_addr.s_addr, (int) *buffer);
 }
 
