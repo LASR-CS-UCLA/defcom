@@ -55,8 +55,10 @@ int get_info(__u32 *peer)
   struct stampdev d;
   ioctl(stamp_fd, DIO_CHILD_DISCOVERED, &d);
   /* error check? */
+/*
   *peer = d.peer;
   return 0; /* no error */
+/*
 }
 */
 
