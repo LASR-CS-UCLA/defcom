@@ -5,5 +5,5 @@ To load module
 only packets to victimIP will be monitored
 
 To run monitoring application	
-	gpi [-g guiIP] [-i my_id]
+	gpi [-g guiIP] [-i my_id] [-v victim_id]
 monitors and prints per second packet counts for legitimate and attack packets sent to victimIP and for replies from victimIP. If gui flag is ON, sends these in messages to guiIP

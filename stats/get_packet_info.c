@@ -28,7 +28,7 @@ int GUI=0;
 
 int main(int argc, char** argv)
 {
-  int sock, numbytes,i, gui_address=0,my_id=0;
+  int sock, numbytes,i, gui_address=0, my_id=0, victim_id=0;
   struct sockaddr_in gui;
   int good = 0, bad = 0, rec = 0, tgood = 0, tbad = 0, trec = 0;
   long t = time(0), b = time(0);
@@ -44,6 +44,11 @@ int main(int argc, char** argv)
       else if (!strncmp(argv[i],"-i",2))
 	{
 	  my_id = atoi(argv[i+1]);
+	  i++;
+	}
+      else if (!strncmp(argv[i],"-v",2))
+	{
+	  victim_id = atoi(argv[i+1]);
 	  i++;
 	}
     }
@@ -83,7 +88,8 @@ int main(int argc, char** argv)
 	      if (GUI)
 		{
 		  char message[100];
-		  sprintf(message,"5 %d %d %d %d,",my_id,tgood,tbad,trec);
+		  sprintf(message,"5 %d %d %d %d %d,",my_id,victim_id,
+			  tgood,tbad,trec);
 		  if ((numbytes=sendto(sock, message, strlen(message), 
 				       0, (struct sockaddr *)&gui, 
 				       sizeof(struct sockaddr))) == -1) {
