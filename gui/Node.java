@@ -230,7 +230,7 @@ class Node {
 	else
 	    g.drawRect(x - width/2, y - height /2, width-1, height-1);
 
-	g.drawString(""+ID,x,y+height/2+fm.getAscent());
+	g.drawString(""+lbl,x,y+height/2+fm.getAscent());
 
 	/* Handle alerts if needed */
        if (flagvictim.equals("none"))

@@ -401,9 +401,16 @@ WindowListener, ComponentListener
 	    output.println("numlinks:" + ddos_panel.nedges);
 	    for (int i = 0; i < ddos_panel.nedges; i++) {
 		line = "link:";
-		line += (int)ddos_panel.edges[i].from;
+		line += ddos_panel.nodes[ddos_panel.edges[i].from].lbl;
 		line += ",";
-		line += (int)ddos_panel.edges[i].to;
+		line += ddos_panel.nodes[ddos_panel.edges[i].to].lbl;;
+		output.println(line);   
+	    } 	 
+	    for (int i = 0; i < ddos_panel.npeers; i++) {
+		line = "peer:";
+		line += ddos_panel.nodes[ddos_panel.peers[i].from].lbl;
+		line += ",";
+		line += ddos_panel.nodes[ddos_panel.peers[i].to].lbl;
 		output.println(line);   
 	    } 	 
 	    output.flush();
@@ -442,7 +449,8 @@ WindowListener, ComponentListener
 	
 	if (x_pos>maxx) maxx=x_pos;
 	if (y_pos>maxy) maxy=y_pos;
-	IPAddress add = new IPAddress(rest);
+	//IPAddress add = new IPAddress(rest);
+	String add = rest;
 	int num = 0;
 	if (type.equals("victim"))
 	    {
@@ -481,22 +489,17 @@ WindowListener, ComponentListener
 
     /* Load one edge */
     private void LoadLink(String command_args) {
-	String froms, tos, bws, delays, sizes, rest, quetype_string,
-	    minthres_string, maxthres_string, ques, pques;
-	int from, to, fint, tint, bw, delay, len, spos, start, type_end;
-	int red, min_thres, max_thres, quesize, pquesize;
-	
+	int spos;
+	String froms, tos, rest;
+		
 	/* From node */
 	spos = command_args.indexOf(",");
 	froms = command_args.substring(0, spos);
-	from = (new Integer(froms)).intValue();
 	rest = command_args.substring(spos+1);
 
 	/* To node */
-	to = (new Integer(rest)).intValue();
-	System.out.println("From "+from+" to "+to);
-	ddos_panel.addEdge
-	    (ddos_panel.FindNode(from),ddos_panel.FindNode(to));
+	tos = rest;
+	ddos_panel.addEdge(froms,tos);
     }
 
     private void LoadSniff(String command_args) {
@@ -519,19 +522,17 @@ WindowListener, ComponentListener
 
 
     private void LoadPeer(String command_args) {
-	String froms, rest;
-	int from, to, spos;
+	String froms, rest, tos;
+	int spos;
 	
 	/* From link */
 	spos = command_args.indexOf(",");
 	froms = command_args.substring(0, spos);
-	from = (new Integer(froms)).intValue();
 	rest = command_args.substring(spos+1);
 
 	/* To link */
-	to = (new Integer(rest)).intValue();
-	System.out.println("From "+from+" to "+to);
-	ddos_panel.addPeer(from,to);
+	tos = rest;
+	ddos_panel.addPeer(froms,tos);
     }
 
 

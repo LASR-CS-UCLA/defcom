@@ -4,7 +4,6 @@ import java.util.*;
 
 class Edge {
     int from, to;
-    long fromnode, tonode;
     int fint, tint;
     final static Color default_color = Color.black;
     Color edge_color = Color.black; 

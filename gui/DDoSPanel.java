@@ -234,6 +234,12 @@ public class DDoSPanel extends JPanel implements Runnable
 		    offgraphics.fillRect(lx, ly, 10,10);
 		    offgraphics.setColor(Color.black);
 		    offgraphics.drawString("Attack packets",lx+15, ly+10);
+		    ly+=space;
+		    offgraphics.setFont(fnt);
+		    offgraphics.setColor(Edge.rec_color);
+		    offgraphics.fillRect(lx, ly, 10,10);
+		    offgraphics.setColor(Color.black);
+		    offgraphics.drawString("Reply packets",lx+15, ly+10);
 
 
 		    /* Paint all edges first but only the visible part,
@@ -1281,8 +1287,8 @@ public class DDoSPanel extends JPanel implements Runnable
     {
 	if (active)
 	    {
-		int index = findNode(sender);
-		int dindex = findNode(victim);
+		int index = FindLabel(sender);
+		int dindex = FindLabel(victim);
 		if (index>-1 && dindex>-1)
 		    {
 			nodes[index].flagvictim = victim;
@@ -1299,8 +1305,8 @@ public class DDoSPanel extends JPanel implements Runnable
     {
 	if (active)
 	    {
-		int index = findNode(sender);
-		int dindex = findNode(victim);
+		int index = FindLabel(sender);
+		int dindex = FindLabel(victim);
 		if (index>-1 && dindex>-1)
 		    {
 			nodes[index].rate_limit = rate_limit;
@@ -1321,8 +1327,8 @@ public class DDoSPanel extends JPanel implements Runnable
     {
 	if (active)
 	    {
-		int index = findNode(source);
-		int dindex = findNode(dest);
+		int index = FindLabel(source);
+		int dindex = FindLabel(dest);
 		
 		/* Find the edge in question */
 		int edgeindex = findEdgeTo(source,dest);
@@ -1360,7 +1366,7 @@ public class DDoSPanel extends JPanel implements Runnable
     {
 	if (active)
 	    {
-		int index = findNode(source);
+		int index = FindLabel(source);
 		if (index == -1)
 		    return;
 		else
@@ -1375,8 +1381,8 @@ public class DDoSPanel extends JPanel implements Runnable
 	System.out.println("Node "+sender+" parent of "+child);
 	if (active)
 	    {
-		int index = findNode(sender);
-		int dindex = findNode(child);
+		int index = FindLabel(sender);
+		int dindex = FindLabel(child);
 		System.out.println("Node "+index+" parent of "+dindex);
 		if (index>-1 && dindex>-1) 
 		    {
@@ -1423,8 +1429,8 @@ public class DDoSPanel extends JPanel implements Runnable
     {
 	if (active)
 	    {
-		int index = findNode(source);
-		int vindex = findNode(node);
+		int index = FindLabel(source);
+		int vindex = FindLabel(node);
 
 		if (ratelim>0)
 		    {
@@ -1512,7 +1518,7 @@ public class DDoSPanel extends JPanel implements Runnable
     {
 	if (active)
 	    {
-		int index = findNode(source);
+		int index = FindLabel(source);
 		nodes[index].receivedMulticast(drawingArea.getGraphics(), curtime);
 	    }
     }
@@ -1522,7 +1528,7 @@ public class DDoSPanel extends JPanel implements Runnable
     {
 	if (active)
 	    {
-		int index = findNode(source);
+		int index = FindLabel(source);
 		nodes[index].sentMulticast(drawingArea.getGraphics(), curtime);
 	    }
     }
@@ -1611,8 +1617,8 @@ public class DDoSPanel extends JPanel implements Runnable
     int findEdgeTo(String node1, String node2)
     {
 	unmarkNodes();
-	int from = findNode(node1);
-	int to = findNode(node2);
+	int from = FindLabel(node1);
+	int to = FindLabel(node2);
 	System.out.println("From "+node1+" to "+node2+" index "+from+" to "+to);
 	if ((from == -1) || (to == -1))
 	    return -1;
@@ -1622,14 +1628,14 @@ public class DDoSPanel extends JPanel implements Runnable
     }
     
     /* Add node to the panel */
-    int addNode(IPAddress add, int x, int y,  
+    int addNode(String add, int x, int y,  
 		String type, int id) 
     {
 	Node n = new Node();
 	n.x = x;
 	n.y = y;
-	n.lbl = add.toString();
-	n.address = add.toLong();
+	n.lbl = add;
+	n.address = 0;
 	n.type = type;
 	n.ID = id;
 	n.externalID = nnodes;
@@ -1657,17 +1663,14 @@ public class DDoSPanel extends JPanel implements Runnable
     }
     
     /* Add edge to the panel */
-    void addEdge(long from, long to)
+    void addEdge(String from, String to)
     {
-	int a =  FindAddress((long)from);
-	int b =  FindAddress((long)to);
-	
+	int a = FindLabel(from);
+	int b = FindLabel(to);
 	Edge e = new Edge(nodes[a],nodes[b]);
-	e.fromnode = from;
-	e.tonode = to;
 	e.from = a; 
 	e.to = b; 
-	
+      
 	if ((e.from == -1) || (e.to == -1))
 	    return;
 	/* check to see if edge is already there */
@@ -1713,8 +1716,10 @@ public class DDoSPanel extends JPanel implements Runnable
     } 
 
     /* Add peering relationship to the panel */
-    void addPeer(int from, int to)
+    void addPeer(String froms, String tos)
     {
+	int from = FindLabel(froms);
+	int to = FindLabel(tos);
 	Peer p = new Peer(nodes[from],nodes[to]);
 	p.from = from; 
 	p.to = to; 
@@ -1744,7 +1749,7 @@ public class DDoSPanel extends JPanel implements Runnable
     }
     
     /* Find node given  the label */
-    int findNode(String lbl) 
+    int FindLabel(String lbl) 
     {
 	for (int i = 0 ; i < nnodes ; i++) 
 	    {
