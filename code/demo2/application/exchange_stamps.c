@@ -109,6 +109,10 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
       /* If co-located with D-WARD */
       if (g_peers[g_cur_tab].classifier)
 	{
+	  /* Populate a gui packet payload */
+	  pkt_size = sprintf(gui_pld, "1 %s", ntoa(g_my_ip.s_addr));
+	  pkt_size+=sprintf(gui_pld+pkt_size, " %s\n", ntoa(d.victim));
+	  
 	  printf("Sending attack detected packet to D-WARD:\n%s", gui_pld);
 	  dward_sendpkt(gui_pld, pkt_size, g_loopback);
 	}
