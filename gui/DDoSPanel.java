@@ -5,6 +5,7 @@ import java.awt.event.*;
 import java.awt.geom.*;
 import java.util.*;
 
+
 /* Large panel that fills the main window */
 public class DDoSPanel extends JPanel implements Runnable 
 {
@@ -424,7 +425,8 @@ public class DDoSPanel extends JPanel implements Runnable
 	System.out.println("Starting server");
 	if (!serverStarted)
 	    {
-		animation = new Animation(parent_graph, this, 7777, addresses);
+		animation = new Animation(parent_graph, this, 4444,
+				addresses);
 		serverStarted = true;
 	    }
     }

@@ -117,7 +117,7 @@ int set_my_rl(unsigned int peer, unsigned char * buffer)
 		    d.pppv.bw, g_gui_seqno++);
   
   printf("Sending rate-limit packet to GUI:\n%s\n", gui_pld);
-  defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
+  defcom_sendpkt(gui_pld, pkt_size, g_gui_addr, 1);
 
   /* Send to all children a proportion of your available bandwidth */
   /* For now, wait until every second to do this kind of thing, see
@@ -126,7 +126,7 @@ int set_my_rl(unsigned int peer, unsigned char * buffer)
     if(g_peers[g_cur_tab].peers[i].pppv.relation == CHILD)
       defcom_sendpkt(buffer,
 		     (sizeof(char)+sizeof(unsigned int)+sizeof(int)),
-		     peer_net[i]);
+		     peer_net[i], 0);
   */
 
   /* Tell kernel module that we have a new bandwidth limit */    
@@ -168,7 +168,7 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
 			g_gui_seqno++);
 
       printf("Sending attack detected packet to GUI:\n%s\n", gui_pld);
-      defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
+      defcom_sendpkt(gui_pld, pkt_size, g_gui_addr, 1);
 
       /* Populate a gui packet payload: rate-limit applied */
       pkt_size = sprintf(gui_pld, "2 %d", getid(g_my_ip.s_addr));
@@ -176,7 +176,7 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
 			d.pppv.bw, g_gui_seqno++);
 
       printf("Sending rate-limit packet to GUI:\n%s\n", gui_pld);
-      defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
+      defcom_sendpkt(gui_pld, pkt_size, g_gui_addr, 1);
 
 
       /* If co-located with D-WARD */
@@ -199,7 +199,7 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
 	  {
 	    defcom_sendpkt(buffer,
 			   (sizeof(char)+sizeof(unsigned int)+sizeof(int)),
-			   peer_net[i]);
+			   peer_net[i], 0);
 	    printf("Sending attack alert to peer %s\n",
 		   ntoa(peer_net[i].s_addr));
 	  }
@@ -268,7 +268,7 @@ void tell_children_rl()
 	      to_addr.s_addr = g_peers[g_cur_tab].peers[i].peer;
 	      defcom_sendpkt(buffer,
 			     (sizeof(char)+sizeof(unsigned int)+sizeof(int)),
-			     to_addr);
+			     to_addr, 0);
 	    }
 	}
     }
@@ -405,7 +405,7 @@ void send_to_gui()
   /*
   printf("Sending statistics packet to GUI:\n%s\n", gui_pld);
   */
-  defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
+  defcom_sendpkt(gui_pld, pkt_size, g_gui_addr, 1);
 
   prev = (g_cur_tab+1)%2;
   /* Code that looks through the kernel table data structure looking
@@ -421,13 +421,13 @@ void send_to_gui()
 			      getid(g_peers[g_cur_tab].peers[i].peer),
 			      g_gui_seqno++);
 	  printf("Sending child discovery packet to GUI:\n%s\n", gui_pld);
-	  defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
+	  defcom_sendpkt(gui_pld, pkt_size, g_gui_addr, 1);
 	}
     }
 
   /* The following code demonstrates sending the entire table to the gui: */
   /* strncpy(buffer, (char *) &g_peers[g_cur_tab], sizeof(struct childs));
-     defcom_sendpkt(buffer, sizeof(struct childs), g_gui_addr); */
+     defcom_sendpkt(buffer, sizeof(struct childs), g_gui_addr, 0); */
 }
 
 /**
@@ -541,7 +541,7 @@ int main(int argc, char** argv)
 
       /* Tell our peer neighbor our new stamp */
       for (i=0; i < peer_size; i++)
-	defcom_sendpkt(buffer,(sizeof(legit)+sizeof(monitor)),peer_net[i]);
+	defcom_sendpkt(buffer,(sizeof(legit)+sizeof(monitor)),peer_net[i], 0);
 
       /* Is there an delay or waiting for an acknowledgement here? */
       set_my_stamp(legit, monitor);

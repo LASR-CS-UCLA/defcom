@@ -1,4 +1,4 @@
-JAVAC = /usr/java/j2sdk1.4.0_01/bin/javac 
+JAVAC = /usr/local/java/bin/javac 
 JAVAFLAGS = -deprecation
 
 GCC = gcc
@@ -34,3 +34,6 @@ FORCE:
 depend:
 	makedepend -- $(SRCS) 
 # DO NOT DELETE THIS LINE -- mkdep uses it.	
+
+
+

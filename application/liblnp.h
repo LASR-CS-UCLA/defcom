@@ -51,7 +51,7 @@ defcom_handler_t handler);
 
 extern int defcom_init(int udp_port);
 
-extern int defcom_sendpkt(char* , int, struct in_addr);
+extern int defcom_sendpkt(char* , int, struct in_addr, int);
 extern int dward_sendpkt(char* , int, struct in_addr);
 
 //

@@ -24,6 +24,7 @@
 #define LNPD_ACK_BAD 0x77
 #define MAX_NEIGHBORS 2000
 #define UDP_PORT 7777
+#define GUI_PORT 4444
 #define DWARD_PORT 2222
 
 typedef enum { RCV_WAIT_FIRST, RCV_WAIT_LEN, RCV_WAIT_DATA } rcv_state_t;
@@ -127,13 +128,16 @@ static int receive_byte(unsigned char byte_read) {
 }
 */
 
-int defcom_sendpkt(char* buffer, int buflen, struct in_addr to_addr)
+int defcom_sendpkt(char* buffer, int buflen, struct in_addr to_addr, int guiflag)
 {
   struct sockaddr_in neighbor;
   
   neighbor.sin_family = AF_INET;
   neighbor.sin_addr = to_addr;
-  neighbor.sin_port = htons(UDP_PORT);
+  if (guiflag == 0)
+    neighbor.sin_port = htons(UDP_PORT);
+  else
+    neighbor.sin_port = htons(GUI_PORT);
   
   sendto(socket_fd, buffer, buflen, 0,(struct sockaddr_in *) &neighbor, sizeof(neighbor));
 
