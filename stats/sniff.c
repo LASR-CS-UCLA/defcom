@@ -67,7 +67,8 @@ static int sniff_ioctl(struct inode *inode, struct file *file,
   
   if (copy_from_user(&parms, (struct sniff *)arg, sizeof(struct sniff)))
     return(-EFAULT);
-  return read_buffer(parms.good, parms.bad, parms.rec);
+  return read_buffer(parms.good, parms.bad, parms.rec, 
+		     parms.goodp, parms.badp, parms.recp);
 }
 
 static struct file_operations sniff_fops = {

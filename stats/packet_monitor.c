@@ -50,6 +50,9 @@ extern struct file_operations sniff_fops;
 int good = 0;
 int bad = 0;
 int rec = 0;
+int goodp = 0;
+int badp = 0;
+int recp = 0;
 
 /* Make 32-bit address from dotted notation */
 __u32 addr(char* c)
@@ -78,14 +81,22 @@ __u32 addr(char* c)
   return address;
 }
 
-void read_buffer(int* sgood, int* sbad, int* srec)
+void read_buffer(int* sgood, int* sbad, int* srec,
+		 int* sgoodp, int* sbadp, int* srecp)
 {
   *sgood = good;
   *sbad = bad;
   *srec = rec;
+  *sgoodp = goodp;
+  *sbadp = badp;
+  *srecp = recp;
+
   good = 0;
   bad = 0;
   rec = 0;
+  goodp = 0;
+  badp = 0;
+  recp = 0;
 }
 
 
@@ -99,9 +110,15 @@ static unsigned int nf_output_packet(unsigned int hook, struct sk_buff **pskb,
       if (ip->daddr == vaddr)
 	{
 	  if (ip->tos == 255)
-	    bad += ntohs(ip->tot_len);
+	    {
+	      bad += ntohs(ip->tot_len);
+	      badp++;
+	    }
 	  else
-	    good += ntohs(ip->tot_len);
+	    {
+	      good += ntohs(ip->tot_len);
+	      goodp++;
+	    }
 	}
       return NF_ACCEPT;
 }
@@ -114,7 +131,10 @@ static unsigned int nf_input_packet(unsigned int hook, struct sk_buff **pskb,
 { 
       struct iphdr *ip=(*pskb)->nh.iph;
       if (ip->saddr == vaddr)
-	rec += ntohs(ip->tot_len);
+	{
+	  rec += ntohs(ip->tot_len);
+	  recp++;
+	}
       return NF_ACCEPT;
 }
 
