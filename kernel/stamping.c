@@ -62,6 +62,32 @@ struct childs g_peers;
 extern struct file_operations stampdev_fops;
 extern struct file_operations defcomcdev_fops;
 
+/* Make 32-bit address from dotted notation */
+__u32 addr(char* c)
+{
+  int i, temp = 0;
+  __u32 address = 0;
+  for(i=0;i<17;i++)
+    {
+      /* End of string */
+      if (c[i] == 0)
+	break;
+      if (c[i]!='.')
+	temp = temp*10 + (c[i]-'0');
+      else
+	{
+	  if (temp < 256)
+	    {
+	      address = address * 256 + temp;
+	      temp = 0;
+	    }
+	  else
+	    return 0; 
+	}
+    }
+  address = address * 256 + temp;
+  return address;
+}
 
 /**
  * Filtering function, called whenever a packet is sent out
@@ -175,22 +201,32 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 
   /* Gather statistics on the efficacy of DefCOM */
   pkt_size = ntohs(iph->tot_len);
-  g_peers.score.pkts_rcvd++;
-  g_peers.score.bytes_rcvd += pkt_size;
-  if (returnval == NF_ACCEPT)
+
+  /* Received packets are packets that originate from the victim */
+  /*
+  if (g_peers.victims.vaddr != 0 && iph->saddr == g_peers.victims.vaddr)
+  */
+  /* Demo Hack*/
+  if (ntohl(iph->saddr) == addr(VICTIM_ADDR))
+    {
+      g_peers.score.pkts_rcvd++;
+      g_peers.score.bytes_rcvd += pkt_size;
+    }
+  else if (returnval == NF_ACCEPT)
     {
       /* Jelena's traffic generation tool marks packets in their tos
 	 field as "good" or "bad" for accounting purposes.  */
-      if (iph->tos == GOOD_PKT)
-	{
-	  g_peers.score.good_pkts_sent++;
-	  g_peers.score.good_bytes_sent += pkt_size;
-	}
-      else if (iph->tos == BAD_PKT)
+      if (iph->tos == BAD_PKT)
 	{
 	  g_peers.score.bad_pkts_sent++;
 	  g_peers.score.bad_bytes_sent += pkt_size;
 	}
+      else /* Assume it is a good packet */
+	{
+	  g_peers.score.good_pkts_sent++;
+	  g_peers.score.good_bytes_sent += pkt_size;
+	}
+
       if (iph->id == my_monitor)
 	{
 	  g_peers.score.monitor_pkts_sent++;

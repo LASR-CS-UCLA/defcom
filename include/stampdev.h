@@ -21,7 +21,10 @@
 #define BAD_PKT  2
 
 #define MAX_NEIGHBORS 4
+/* #define GUI_ADDR "131.179.32.219" */
 #define GUI_ADDR "131.179.192.145"
+/* for demo hack */
+#define VICTIM_ADDR "131.179.189.110"
 #define LOOPBACK_ADDR "127.0.0.1"
 
 enum relation_t

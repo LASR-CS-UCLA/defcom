@@ -41,6 +41,7 @@ struct childs g_peers[2];
  * which one is current, and which one was the "last" version. 
  **/
 int g_cur_tab=0;
+int g_gui_seqno=0;
 
 struct in_addr g_my_ip;
 struct in_addr g_gui_addr;
@@ -122,9 +123,10 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
     {
       /* Populate a gui packet payload */
       pkt_size = sprintf(gui_pld, "1 %d", getid(g_my_ip.s_addr));
-      pkt_size+=sprintf(gui_pld+pkt_size, " %d,\n", getid(d.victim));
+      pkt_size+=sprintf(gui_pld+pkt_size, " %d %d,", getid(d.victim),
+			g_gui_seqno++);
 
-      printf("Sending attack detected packet to GUI:\n%s", gui_pld);
+      printf("Sending attack detected packet to GUI:\n%s\n", gui_pld);
       defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
       /* If co-located with D-WARD */
       if (g_peers[g_cur_tab].classifier)
@@ -265,18 +267,19 @@ void send_to_gui()
 
   pkt_size = sprintf(gui_pld, "3 %d ", getid(g_my_ip.s_addr));
   pkt_size += sprintf(gui_pld+pkt_size, 
-		      "%d %d %d %d %d %d %d %d %d %d %d %d %d,\n", 
+		      "%d %d %d %d %d %d %d %d %d %d %d %d %d %d,", 
 		      /*
 		      getid(g_peers[g_cur_tab].victims.vaddr),
 		      */
 		      10,
-		      g_peers[g_cur_tab].score.good_pkts_sent,
-		      g_peers[g_cur_tab].score.bad_pkts_sent,
-		      g_peers[g_cur_tab].score.pkts_rcvd,
 
 		      g_peers[g_cur_tab].score.good_bytes_sent,
 		      g_peers[g_cur_tab].score.bad_bytes_sent,
 		      g_peers[g_cur_tab].score.bytes_rcvd,
+
+		      g_peers[g_cur_tab].score.good_pkts_sent,
+		      g_peers[g_cur_tab].score.bad_pkts_sent,
+		      g_peers[g_cur_tab].score.pkts_rcvd,
 
 		      g_peers[g_cur_tab].score.legit_pkts_sent,
 		      g_peers[g_cur_tab].score.monitor_pkts_sent,
@@ -284,8 +287,10 @@ void send_to_gui()
 
 		      g_peers[g_cur_tab].score.legit_bytes_sent,
 		      g_peers[g_cur_tab].score.monitor_bytes_sent,
-		      g_peers[g_cur_tab].score.unstamp_bytes_sent);
-  printf("Sending statistics packet to GUI:\n%s", gui_pld);
+		      g_peers[g_cur_tab].score.unstamp_bytes_sent,
+
+		      g_gui_seqno++);
+  printf("Sending statistics packet to GUI:\n%s\n", gui_pld);
   defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
 
   prev = (g_cur_tab+1)%2;
@@ -298,9 +303,10 @@ void send_to_gui()
 	  g_peers[prev].peers[i].pppv.relation)
 	{
 	  pkt_size = sprintf(gui_pld, "4 %d ", getid(g_my_ip.s_addr));
-	  pkt_size += sprintf(gui_pld+pkt_size, "%d,\n", 
-			     getid(g_peers[g_cur_tab].peers[i].peer));
-	  printf("Sending child discovery packet to GUI:\n%s", gui_pld);
+	  pkt_size += sprintf(gui_pld+pkt_size, "%d %d,", 
+			      getid(g_peers[g_cur_tab].peers[i].peer),
+			      g_gui_seqno++);
+	  printf("Sending child discovery packet to GUI:\n%s\n", gui_pld);
 	  defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
 	}
     }
