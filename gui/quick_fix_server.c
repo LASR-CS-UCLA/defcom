@@ -31,7 +31,10 @@ int main(int argc, char** argv)
   addr_len = sizeof(struct sockaddr);
 
   tv.tv_sec = 0;
+  tv.tv_usec = 200;
 
+  FD_ZERO(&readfds);
+  FD_SET(gui_sock, &readfds);
   storelen = 0;
 
   while(1)
@@ -43,14 +46,18 @@ int main(int argc, char** argv)
 	  }
 	  printf("Sent %d bytes\n",numbytes);
 
-	  if ((numbytes=recvfrom(gui_sock,storebuf, STORELEN-1, 0,
-			 (struct sockaddr *)&gui, &addr_len)) == -1) {
-	    perror("recvfrom");
-	    exit(1);
-	  }
-	  storebuf[numbytes]=0;
-	  printf("Received buf : %s\n",storebuf);
-	  fflush(stdout);
+	  select(gui_sock+1, &readfds, NULL, NULL, &tv);
+	  if (FD_ISSET(gui_sock,&readfds))
+	    {
+	      if ((numbytes=recvfrom(gui_sock,storebuf, STORELEN-1, 0,
+				     (struct sockaddr *)&gui, &addr_len)) == -1) {
+		perror("recvfrom");
+		exit(1);
+	      }
+	      storebuf[numbytes]=0;
+	      printf("Received buf : %s\n",storebuf);
+	      fflush(stdout);
+	    }
 	  sleep(1);
     }
   close(gui_sock);

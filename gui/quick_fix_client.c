@@ -87,7 +87,9 @@ int main(int argc, char** argv)
 	    perror("recvfrom");
 	    exit(1);
 	  }
-
+	  buf[numbytes]=0;
+	  printf("Received request %s\n",buf);
+	  
 	  if ((numbytes=sendto(rec_sock, storebuf, storelen, 
 		       0, (struct sockaddr *)&their_addr, addr_len)) == -1) {
             perror("sendto");
