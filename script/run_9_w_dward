@@ -4,4 +4,4 @@ sleep 1
 insmod  ~/defcom/kernel/stamp.o dward=1 my_legit=2 alloc_decay=90
 sleep 1
 cd ~/defcom
-./stampex 131.179.187.109 0 0
+./stampex 131.179.187.109 1 131.179.189.110 > /root/stampex_log &

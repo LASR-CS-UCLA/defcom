@@ -166,11 +166,14 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
     }
   if (!known)
     {
+      printk("Got packet with stamp %d\n",incoming_stamp);
       for(i=0; i<g_peers.count; i++)
 	{
+	  printk("Peer legit stamp %d\n",(g_peers.peers[i].legit));
+	  printk("Peer monit stamp %d\n",(g_peers.peers[i].monitor));
 	  if (g_peers.peers[i].legit == incoming_stamp)
 	    {
-	      /* printk("Legit stamp detected: %d\n", incoming_stamp); */
+	      printk("Legit stamp detected: %d\n", incoming_stamp); 
 	      g_peers.peers[i].pppv.leg_pkt_rcvd++;
 	      g_peers.peers[i].pppv.leg_bytes_rcvd+=pkt_size;
 	      g_peers.score.legit_bytes_rcvd+=pkt_size;
@@ -186,7 +189,7 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	    }
 	  if (g_peers.peers[i].monitor == incoming_stamp)
 	    {
-	      /* printk("Monitored stamp detected: %d\n", incoming_stamp); */
+	      printk("Monitored stamp detected: %d\n", incoming_stamp); 
 	      g_peers.peers[i].pppv.mon_pkt_rcvd++;
 	      g_peers.peers[i].pppv.mon_bytes_rcvd+=pkt_size;
 	      g_peers.score.monitor_bytes_rcvd+=pkt_size;
@@ -235,6 +238,12 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	returnval = NF_ACCEPT;
       else
 	returnval = NF_DROP;
+      if (iph->tos != 255)
+	printk("Dropping legitimate packet with stamp %d mm %d ml %d "
+	       "ttbs %d legit alloc %d bw %d\n",
+	       iph->id, my_monitor,my_legit, ttbs, 
+	       g_peers.victims.legit_alloc,
+	        g_peers.victims.bw);
     }
 
   /* Gather statistics on the efficacy of DefCOM */
@@ -265,11 +274,13 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 
       if (iph->id == my_monitor)
 	{
+	  printk("This was monitored packet\n");
 	  g_peers.score.monitor_pkts_sent++;
 	  g_peers.score.monitor_bytes_sent += pkt_size;
 	}
       else if (iph->id == my_legit)
 	{
+	  printk("This was legitimate packet\n");
 	  g_peers.score.legit_pkts_sent++;
 	  g_peers.score.legit_bytes_sent += pkt_size;
 	}

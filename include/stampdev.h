@@ -28,7 +28,7 @@
 /* Set this to 0 to disable all rate-limiting */
 #define DO_RL 1
 /* In bytes per second.  Current demo creates about 1500 legitimate bytes at root */
-#define INIT_RL 6000
+#define INIT_RL 20000
 
 /* Multiplier, applied every second, to increase the allocation for
    legitimate traffic */
