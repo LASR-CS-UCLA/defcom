@@ -1,0 +1,2 @@
+ssh -C 131.179.184.101 "/root/killscript >/dev/null &"
+

@@ -454,7 +454,7 @@ int main(int argc, char** argv)
   char buffer[100];
   struct in_addr to_addr;
   int attack=0;
-  int init_bw=100; /* Initial Bandwidth for victim */
+  int init_bw=INIT_RL; /* Initial Bandwidth for victim */
   /*  unsigned long int netof, lnaof; */
 
   /* Global variables initialization. */
