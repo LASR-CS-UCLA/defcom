@@ -1,0 +1,30 @@
+From vgoudar@ucla.edu Wed Oct 15 09:30:33 2003
+Date: Tue, 14 Oct 2003 23:30:29 PDT
+From: vgoudar@ucla.edu
+To: max@lever.cs.ucla.edu
+Subject: submission
+
+Hi Max,
+
+Here it is.
+
+Thanks
+Vishwa
+
+
+
+
+    [ Part 2: "Attached Text" ]
+
+Progress made - Week 3
+----------------------
+
+Unfortunately I havent got much done this week. After downloading the correct version of APT into /root/apt.rpms on nine and seven, I installed them with the command 'rpm -ivh <name of apt rpm>.rpm'. Then I did a 'apt-get update'. Unfortunately, this didnt update autoconf to a version 2.54 or higher. 
+
+Next, I tried to find the rpm for autoconf 2.54 or higher. The only thing I could get my hands on was a source rpm for autoconf version 2.57.3 for the Red Hat 9 distribution. Although Im not sure if this will work since we have Red Hat version 7.1, I downloaded it into /root/new-rpms anyway. Then I tried to build it but I didnt have the spec file required to build a source rpm. So, I installed the source rom which contained the spec file. Then I located the file and used it to build the source rpm. I did this with the command 'rpm -bb autoconf.spec'. The -bb stands for "build binary with the following spec file".  
+
+
+TO DO:
+------
+
+Figure out how to overcome the version conflict probably by finding the binary rpm for a newer version of autoconf. Then installing libtool 1.5, and automake 1.7.8.

@@ -1,0 +1,53 @@
+From ivchen7@yahoo.com Wed Oct 15 09:29:47 2003
+Date: Tue, 14 Oct 2003 17:56:20 -0700 (PDT)
+From: Ivan Chen <ivchen7@yahoo.com>
+To: max@Lever.cs.ucla.edu
+Cc: ivchen7@yahoo.com
+Subject: weekly
+
+Max,
+
+Getting helloworld to work on nine:
+
+helloworld.i,helloworld.c, and main.java were written
+by me. The rest of the files are swig, gcc, and java
+generated. 
+
+> swig -java helloworld.i
+> gcc -c helloworld.c helloworld_wrap.c
+-I/usr/local/java/include/
+
+the /usr/local/java/include file is included to find
+where the jni.h file is
+
+> gcc -shared helloworld.o helloworld_wrap.o -o
+libhelloworld.so
+
+the -o argument puts the result in libhelloworld.so
+
+> /usr/local/java/bin/javac main.java
+compiles it
+> java main
+runs helloworld for java
+
+The .bashrc exporting allowed the java library to
+figure out where to look for the files and libraries
+it needed.
+# in .bashrc file
+
+alias java='/usr/local/java/bin/java'
+alias javac='/usr/local/java/bin/javac'
+
+export CLASSPATH="/home/ivan" 
+export
+PATH="$PATH:/opt/IBMJava2-131/bin/:/usr/local/java/jre/bin"
+export
+LD_LIBRARY_PATH="${LD_LIBRARY_PATH}:/home/ivan:/usr/local/lib/"
+
+That's it!
+Ivan
+
+__________________________________
+Do you Yahoo!?
+The New Yahoo! Shopping - with improved product search
+http://shopping.yahoo.com
