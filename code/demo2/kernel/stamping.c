@@ -86,29 +86,37 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 				 int (*okfn)(struct sk_buff *)) 
 { 
   struct iphdr *iph;
-  int child_stamp;
+  int incoming_stamp;
   int known=0; /* boolean for unstamped traffic */
   int i;
 
   iph = (*pskb)->nh.iph;
-  child_stamp=iph->tos;
+  incoming_stamp=iph->tos;
   for(i=0; i<g_peers.count; i++)
     {
-      if (g_peers.peers[i].legit == child_stamp)
+      if (g_peers.peers[i].legit == incoming_stamp)
 	{
-	  printk("Legit stamp detected: %d\n", child_stamp);
+	  printk("Legit stamp detected: %d\n", incoming_stamp);
 	  /* restamp with our own stamp */
 	  iph->tos=my_legit;
-	  g_peers.peers[i].child = 1;
+	  /* if the dest of this packet is a DDoS victim */
+	  if (iph->daddr == g_victim)
+	    /* This peer is a child of mine in this victim-rooted
+               traffic tree */
+	    g_peers.peers[i].child = 1;
 	  known = 1;
 	  break;
 	}
-      if (g_peers.peers[i].monitor == child_stamp)
+      if (g_peers.peers[i].monitor == incoming_stamp)
 	{
-	  printk("Monitored stamp detected: %d\n", child_stamp);
+	  printk("Monitored stamp detected: %d\n", incoming_stamp);
 	  /* restamp with our own stamp */
 	  iph->tos=my_monitor;
-	  g_peers.peers[i].child = 1;
+	  /* if the dest of this packet is a DDoS victim */
+	  if (iph->daddr == g_victim)
+	    /* This peer is a child of mine in this victim-rooted
+               traffic tree */
+	    g_peers.peers[i].child = 1;
 	  known = 1;
 	  break;
 	}
@@ -118,9 +126,9 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
      unstamped traffic */
   if (!known)
     {
-      printk("Unstamped traffic detected: %d\n", child_stamp);
+      printk("Unstamped traffic detected: %d\n", incoming_stamp);
       /* Only rate-limit/stamp traffic part of victim-rooted traffic tree */
-      /* Until alert generation propogates */
+      /* Until alert generation propagates */
       /*      if (g_victim != 0 && iph->daddr == g_victim) */
       iph->tos=my_monitor;
     }
@@ -149,10 +157,11 @@ int setvictim(unsigned int victim)
 int setpeerstamp(__u32 peer, int legit, int monitor)
 {
   /* Change entry in list of peers for peer to mark */
-  /* Return index from the list */
-  
+
   int found=0;
   int i;
+  printk("setpeerstamp(peer=%d legit=%d monitor=%d)\n", 
+	 peer, legit, monitor);
   for(i=0; (i<g_peers.count); i++)
     {
       if (g_peers.peers[i].peer == peer)
@@ -165,6 +174,7 @@ int setpeerstamp(__u32 peer, int legit, int monitor)
     }
   if (!found)
     {
+      printk("Adding new peer to table.\n");
       g_peers.peers[g_peers.count].peer = peer;
       g_peers.peers[g_peers.count].monitor = monitor;
       g_peers.peers[g_peers.count].legit = legit;
