@@ -1,2 +1,2 @@
-ssh -C 131.179.188.104 "/root/runcont >/dev/null &"
+ssh -C 131.179.188.104 "/root/runcont $1 >/dev/null &"
 

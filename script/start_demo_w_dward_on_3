@@ -1,0 +1,10 @@
+#!/bin/sh -
+GUI=131.179.187.109
+~root/defcom/script/run_gui_4 $GUI
+~root/defcom/script/run_gui_1 $GUI
+~root/defcom/script/start_leg_traffic_at_4 
+~root/defcom/script/start_leg_traffic_at_1
+~root/defcom/script/run_defcom_w_dward_on_3 &>/root/script_debug
+sleep 10
+~root/defcom/script/start_attack_at_4 100000
+~root/defcom/script/start_attack_at_1 100000
