@@ -14,7 +14,7 @@
 
 int main(int argc, char** argv)
 {
-  int gui_sock, rec_sock, numbytes, addr_len=sizeof(struct sockaddr), storelen;
+  int gui_sock, rec_sock, numbytes, addr_len=sizeof(struct sockaddr), storelen, new_fd;
   struct sockaddr_in gui, my_addr, their_addr;
   struct timeval tv;
   fd_set readfds;
@@ -33,6 +33,36 @@ int main(int argc, char** argv)
   tv.tv_sec = 0;
   tv.tv_usec = 200;
 
+
+  /* Socket for receiving requests from remote machine */
+  rec_sock=socket(AF_INET, SOCK_STREAM, 0);
+  my_addr.sin_family = AF_INET;         // host byte order
+  my_addr.sin_port = htons(MYPORT);     // short, network byte order
+  my_addr.sin_addr.s_addr = INADDR_ANY; // automatically fill with my IP
+  memset(&(my_addr.sin_zero), '\0', 8); // zero the rest of the struct
+
+  if (bind(rec_sock, (struct sockaddr *)&my_addr, sizeof(struct sockaddr))
+      == -1) {
+    perror("bind");
+    exit(1);
+  }
+
+  if (listen(rec_sock,10) == -1) {
+    perror("listen");
+    exit(1);
+  }
+  while(1) {  // main accept() loop
+    int sin_size = sizeof(struct sockaddr_in);
+    if ((new_fd = accept(rec_sock, (struct sockaddr *)&their_addr,
+			 &sin_size)) == -1) {
+      perror("accept");
+      continue;
+    }
+    printf("server: got connection from %s\n",
+	   inet_ntoa(their_addr.sin_addr));
+  }
+
+  /*
   FD_ZERO(&readfds);
   FD_SET(gui_sock, &readfds);
   storelen = 0;
@@ -59,8 +89,8 @@ int main(int argc, char** argv)
 	      fflush(stdout);
 	    }
 	  sleep(1);
-    }
-  close(gui_sock);
+	  }*/
+  close(rec_sock);
   exit(0);
 }
 

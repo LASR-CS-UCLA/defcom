@@ -56,7 +56,7 @@ class Node {
     String flagvictim;
     boolean changed;
     boolean alerted;
-    Popup popup;
+    //Popup popup;
     int rate_limit;
     int bad_percent;
 

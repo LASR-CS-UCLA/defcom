@@ -20,6 +20,7 @@ int main(int argc, char** argv)
   struct timeval tv;
   fd_set readfds;
   char buf[MAXBUFLEN], storebuf[STORELEN];
+  int tcp_sock;
 
   
   /* Socket for listening for GUI packets on local machine */
@@ -36,12 +37,24 @@ int main(int argc, char** argv)
   }
 
   /* Socket for receiving requests from remote machine */
-  rec_sock=socket(AF_INET, SOCK_DGRAM, 0);
+  rec_sock=socket(AF_INET, SOCK_STREAM, 0);
   my_addr.sin_family = AF_INET;         // host byte order
   my_addr.sin_port = htons(MYPORT);     // short, network byte order
   my_addr.sin_addr.s_addr = INADDR_ANY; // automatically fill with my IP
   memset(&(my_addr.sin_zero), '\0', 8); // zero the rest of the struct
 
+  if (connect(rec_sock, (struct sockaddr *)&my_addr,
+	      sizeof(struct sockaddr)) == -1) {
+    perror("connect");
+    exit(1);
+  }
+  else printf("Connected!");
+
+
+  /*  if ((numbytes=recv(sockfd, buf, MAXDATASIZE-1, 0)) == -1) {
+    perror("recv");
+    exit(1);
+  }
   if (bind(rec_sock, (struct sockaddr *)&my_addr,
 	   sizeof(struct sockaddr)) == -1) {
     perror("bind");
@@ -61,7 +74,7 @@ int main(int argc, char** argv)
       // don't care about writefds and exceptfds:
       select(rec_sock+1, &readfds, NULL, NULL, &tv);
 
-      /* If request received read and store it */
+
       if (FD_ISSET(rec_sock,&readfds))
 	{
 	  if ((numbytes=recvfrom(rec_sock,buf, MAXBUFLEN-1, 0,
@@ -83,7 +96,7 @@ int main(int argc, char** argv)
 	  FD_SET(gui_sock, &readfds);
 	  FD_SET(rec_sock, &readfds);
 	}
-      /* If GUI packet received read and store it */
+
       if (FD_ISSET(gui_sock,&readfds))
 	{
 	  if ((numbytes=recvfrom(gui_sock,buf, MAXBUFLEN-1, 0,
@@ -100,7 +113,8 @@ int main(int argc, char** argv)
 	  FD_SET(gui_sock, &readfds);
 	  FD_SET(rec_sock, &readfds);
 	}
-    }
+	}*/
+
   close(gui_sock);
   close(rec_sock);
   exit(0);

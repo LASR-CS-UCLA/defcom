@@ -16,7 +16,7 @@ JAVAC.java = $(JAVAC) $(JAVAFLAGS)
 
 OBJS = $(SRCS:.java=.class)
 
-ALL:	$(OBJS) sendmsg qfc
+ALL:	$(OBJS) sendmsg qfc qfs
 
 sendmsg: FORCE
 	gcc -o sendmsg sendmsg.c

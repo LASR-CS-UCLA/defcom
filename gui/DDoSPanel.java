@@ -296,6 +296,7 @@ public class DDoSPanel extends JPanel implements Runnable
 
 	    if (pick != null && middle == true)
 	      {
+		/*
 		 PopupFactory factory = PopupFactory.getSharedInstance();
 		 JTextArea ta = new JTextArea(5,10);
 		 ta.setFont(new Font("Arial",Font.BOLD,14));
@@ -303,7 +304,7 @@ public class DDoSPanel extends JPanel implements Runnable
 		 ta.append(pick.type+" "+pick.lbl+": Rate limit is "+pick.rate_limit+"\n");
 		 ta.append("Good traffic "+(100-pick.bad_percent)+"%\nBad traffic "+pick.bad_percent+"%");
 		 pick.popup = factory.getPopup((Component)pick.panel, (Component)ta, x, y-70);
-		 pick.popup.show();
+		 pick.popup.show();*/
 	      }
 
 	    if (pick == null || right == true)
@@ -411,7 +412,7 @@ public class DDoSPanel extends JPanel implements Runnable
 		}
 	    if (middle)
 		{
-		    pick.popup.hide();
+		    //pick.popup.hide();
 		    middle = false;
 		}
 	    line = false;
