@@ -1,10 +1,10 @@
 nodes: 4
-victim:909,222,1
-attacker:93,110,2
-classifier:465,416,3
-alertgen:817,245,4
+victim:909,222,10
+attacker:93,110,4
+classifier:465,416,9
+alertgen:817,245,7
 numlinks:3
-link:1,4
-link:4,3
-link:3,2
-peer:3,4
+link:10,7
+link:7,9
+link:9,4
+peer:7,9
