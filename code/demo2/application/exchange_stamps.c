@@ -118,7 +118,7 @@ void get_kernel_info()
 {
   while (TRUE)
     {
-      getinfo();
+      get_info();
       sleep(1);
     }
 }
@@ -128,7 +128,7 @@ void get_kernel_info()
 int main(int argc, char** argv)
 {
   int i, legit, monitor;
-  pthread_t threadp /*, threadgt, threadrt, threadc */;
+  pthread_t threadp, threadgt, threadrt, threadc;
   char buffer[100];
 
   /* Initialize RNG */

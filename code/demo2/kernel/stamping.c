@@ -177,7 +177,7 @@ int setmystamp(int legit, int monitor)
 int get_info(struct childs *app_g_peers)
 {
   printk("Handling app call to get_info()\n");
-  memcpy(app_g_peers, &g_peers, sizeof(g_peers));
+  copy_to_user((void *)app_g_peers,(const void*) &g_peers, sizeof(struct childs));
 
   return 0;
 }
