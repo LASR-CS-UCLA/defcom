@@ -1,11 +1,5 @@
 % Contains text that goes in the DefCOM section
 % 4. DefCOM
-Defensive Cooperative Overlay Mesh (DefCOM) is an example of a
-distributed DDoS defense system designed with the five fundamental
-principles in mind.  We first present the system in Section
-\ref{design-overview} and then follow with a discussion of how
-the principles apply in Sections
-\ref{defcom-dist} to \ref{defcom-adoption}.
 
 DefCOM consists of heterogeneous defense nodes organized into a peer-to-peer network. These nodes communicate to
 achieve dynamic cooperative defense. During the attack they
@@ -39,17 +33,13 @@ types of traffic sources: legitimate clients and attackers.  Some
 traffic sources are behind classifier defense nodes, while others are
 not.
 
-Defense nodes are organized in a peer-to-peer network whose
-topology construction allows approximation of the underlying
-physical network. When a DDoS attack occurs, the victim's alert
+When a DDoS attack occurs, the victim's alert
 generator node detects it and propagates the signal to all nodes
 in the defensive mesh. In Figure \ref{fig-overview}, alert
 generator node 4 detects a DDoS attack on victim \emph{V} and
 informs all other defense nodes through the DefCOM peer network.
 This process is optimized so that those nodes that do not forward
-any traffic to the victim do not propagate the signal further;
-e.g., node 3 will receive the alert but will not send it to its
-neighbors. Those nodes that observe traffic to the victim (1, 2,
+any traffic to the victim do not propagate the signal further. Those nodes that observe traffic to the victim (1, 2,
 4, 5, 6, 7, 8, and 9) are called \emph{active nodes}. They
 cooperate to trace out the topology of the victim-rooted traffic
 tree. Each active defense node picks a \emph{stamp} and
@@ -64,8 +54,7 @@ stamps. A node becomes a parent of a neighbor whose stamped traffic it
 observes.  A parent sends an explicit message to its children to
 inform them of their child status. Once
 the victim-rooted traffic tree is detected, peers adjust their
-forwarding behavior to match the tree. This effect can be
-achieved, for instance, using FLAPPS \cite{flapps}.
+forwarding behavior to match the tree.
 %An example victim-rooted tree is shown in Figure
 %\ref{fig-attack-tree}, which shows the presence of legacy routers,
 %and the two types of traffic sources: legitimate clients and
@@ -100,7 +89,7 @@ reaches \emph{V}.
 Node 9 also rate-limits traffic from legitimate client \emph{C}, if
 necessary. As this client does not have a classifier node to vouch
 for it, it is an unknown source and thus subject to rate-limiting.
-Once the traffic is rate-limited once, it is marked with a stamp
+Once the traffic is rate-limited, it is marked with a stamp
 to protect it from being penalized further by upstream core nodes.
 
 \begin{figure}
@@ -116,15 +105,9 @@ Figure \ref{fig-stamping} illustrates in more detail how preferred
 service for legitimate traffic is achieved using the packet-stamping
 mechanism. This figure is, in fact, a magnified lower branch of
 Figure \ref{fig-overview}. DefCOM divides traffic into three
-types:
-
-\begin{itemize}
-\item Unstamped traffic containing an unknown mix of good or bad traffic
-\item Monitored traffic that has been rate-limited by at least one
-defense node
-\item Legitimate traffic that has been vouched for by a
-classifier defense node
-\end{itemize}
+types: unstamped traffic containing an unknown mix of good or bad traffic, monitored traffic that has been rate-limited by at least one
+defense node, and legitimate traffic that has been vouched for by a
+classifier defense node.
 
 Each defense node maintains two stamps---one to mark 
 legitimate traffic and another one to mark monitored traffic.
