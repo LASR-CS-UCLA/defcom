@@ -2,6 +2,9 @@
 
 \documentclass{acm_proc_article-sp}
 
+% Use after forward slashes ``/'' in URLs:
+\newcommand{\s}{\discretionary{}{}{}}
+
 \begin{document}
 %
 % --- Author Metadata here ---
@@ -23,7 +26,7 @@
 \alignauthor Jelena Mirkovic\\
        \affaddr{University of Delaware}\\
        \affaddr{449 Smith Hall}\\
-       \affaddr{Newark, DE 19716}\\
+       \affaddr{Newark, Delaware 19716}\\
        \email{sunshine@eecis.udel.edu}
 \alignauthor Max Robinson\\
        \affaddr{UCLA}\\
@@ -160,12 +163,13 @@ performed close to the victim, as system must resort to
 inexpensive per packet processing in order to keep up with the
 flow.}
 
-\item{\textbf{Legitimate-looking packets.} Attack packets are
-usually identical to legitimate packets, as the attacker only
-needs volume, not the content, to inflict the damage. Thus, the
-defense system cannot reach decision based on individual packets,
-but must keep a fair amount of statistics to correlate packets and
-detect irregularities.}
+\item{\textbf{Legitimate-looking packets.} Attack packets are usually
+identical to legitimate packets, as the attacker only needs volume,
+not the content, to inflict the damage. Thus, the defense system
+cannot reach decision based \hfill on \hfill individual \hfill
+packets, \hfill but \hfill must \hfill keep \hfill a \hfill fair
+\linebreak amount of statistics to correlate packets and detect
+irregularities.}
 
 \item{\textbf{IP spoofing.} Attackers commonly place a fake address
 in the IP source field of attack packets. This is done mostly to
@@ -204,7 +208,7 @@ all attacks that inflict damage at the victim.}
 \item{\textbf{Effective response.} The system must stop the attack
 flows, regardless of their volume or distribution.}
 \item{\textbf{Selective response.} The system must differentiate
-between legitimate and attack packets, and ensure good service to
+between legitimate and attack packets, and ensure \linebreak good service to
 legitimate traffic during the attack. Namely, collateral damage
 due to the response must be lower than the damage suffered by
 legitimate clients in the absence of the response.}
@@ -326,7 +330,7 @@ and operate in isolation from other defense systems.
 \subsection{Paradigm Shift}
 
 Current research techniques have resulted in excellent defense
-systems, but the generic DDoS threat still remains untackled. The
+systems, but the generic DDoS threat still remains unmitigated. The
 reason lies in failure to extend and benefit from node
 specialization and to provide for wide deployment of defense
 nodes.
