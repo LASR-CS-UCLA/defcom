@@ -122,24 +122,27 @@ void initKernelList(){
  **/
 void send_request_message(struct in_addr dest, struct request_message *msg)
 {
-  char buffer[3000];
+  char buffer[300];
  
   /* Copy the victim's IP address into the datagram packet
      payload */
 
-  printf("ptype_srmode: %s 0, max_depth: %s 16, depth_in_tree: %s 0, 
-reserved: %s 0, expiration_time: %d 10000, status_freq: %d 5000, 
-version: %s 0, msg_type: %s 0, ID: %u %u, source_IP: %u %s, 
-sender_IP: %u %s\n", &msg->ptype_srmode, &msg->max_depth, 
-	 &msg->depth_in_tree, &msg->reserved, 
+  printf("in send req message function\n");
+
+  printf("ptype_srmode: %d 0, max_depth: %d 33, depth_in_tree: %d 0, 
+reserved: %d 0, expiration_time: %d 10000, status_freq: %d 5000, 
+version: %d 0, msg_type: %d 36, ID: %u %u, source_IP: %u %s, 
+sender_IP: %u %s\n", (int) msg->ptype_srmode, (int) msg->max_depth, 
+	 (int) msg->depth_in_tree, (int) msg->reserved, 
 	 msg->expiration_time, msg->status_frequency, 
-	 &msg->req_header.version_ADF,
-	 &msg->req_header.msg_type, msg->req_header.ID, 
+	 (int) msg->req_header.version_ADF,
+	 (int) msg->req_header.msg_type, msg->req_header.ID, 
 	 (unsigned short) ID, msg->req_header.source_IP, 
 	 inet_ntoa(my_neighbors.MY_IP), 
 	 msg->req_header.sender_IP, 
 	 inet_ntoa(my_neighbors.MY_IP));
-
+  
+  printf("char msg: %s\n", (char *) msg);
   strncpy(buffer, (char *) msg, sizeof(struct request_message));
   printf("size of req message being sent: %d\n",
 	 sizeof(struct request_message));
@@ -194,29 +197,31 @@ resandvalsize: %u %u\n", i, my_requests.sig[i].value[0], agg.agg[i].prefix,
     //add remaining field data, these can all be adjusted
     //if(ALARM == 1) set ptype to 1 if malicious, this can be added later
     my_requests.ptype_srmode = (char) 0;
-    my_requests.max_depth = (char) 16;
+    my_requests.max_depth = (char) 33;
     my_requests.depth_in_tree = (char) 0;
     my_requests.reserved = (char) 0;
     my_requests.expiration_time = 10000;//this should be 10 seconds
     my_requests.status_frequency = 5000;//this should be 5 seconds
     my_requests.req_header.version_ADF = (char) 0;
-    my_requests.req_header.msg_type = (char) 0;
+    my_requests.req_header.msg_type = (char) 36;
     my_requests.req_header.ID = (unsigned short) ID++;
     my_requests.req_header.source_IP = my_neighbors.MY_IP.s_addr;
     my_requests.req_header.sender_IP = my_neighbors.MY_IP.s_addr;
 
-    printf("ptype_srmode: %s 0, max_depth: %s 16, depth_in_tree: %s 0, 
-reserved: %s 0, expiration_time: %d 10000, status_freq: %d 5000, 
-version: %s 0, msg_type: %s 0, ID: %u %u, source_IP: %u %s, 
-sender_IP: %u %s\n", &my_requests.ptype_srmode, &my_requests.max_depth, 
-&my_requests.depth_in_tree, &my_requests.reserved, my_requests.expiration_time,
-my_requests.status_frequency, &my_requests.req_header.version_ADF,
-	   &my_requests.req_header.msg_type, my_requests.req_header.ID, 
-	   (unsigned short) ID, my_requests.req_header.source_IP, 
-	   inet_ntoa(my_neighbors.MY_IP), 
+    /*
+printf("ptype_srmode: '%d' 0, max_depth: '%d' 33, depth_in_tree: '%d' 0, 
+reserved: '%d' 0, expiration_time: %d 10000, status_freq: %d 5000, 
+version: '%d' 0, msg_type: '%d' 36, ID: %u %u, source_IP: %u '%s', 
+sender_IP: %u '%s'\n", (int) my_requests.ptype_srmode, (int) my_requests.max_depth, (int) my_requests.depth_in_tree, (int) my_requests.reserved, 
+	   my_requests.expiration_time, my_requests.status_frequency, 
+	   (int) my_requests.req_header.version_ADF, 
+	   (int) my_requests.req_header.msg_type, 
+	   my_requests.req_header.ID, (unsigned short) ID, 
+	   my_requests.req_header.source_IP, inet_ntoa(my_neighbors.MY_IP), 
 	   my_requests.req_header.sender_IP, 
 	   inet_ntoa(my_neighbors.MY_IP));
-    
+    */
+
     // Send requests to neighbors.
     
     printf("sending kernel's request list to:\n");
@@ -224,8 +229,9 @@ my_requests.status_frequency, &my_requests.req_header.version_ADF,
       
       out.s_addr = my_neighbors.neighbors[i].s_addr;
       //store destination IP in s_addr
-      printf("%u with max depth: %d and my depth: %d\n", 
-	     out.s_addr, my_requests.max_depth, my_requests.depth_in_tree); 
+      printf("%s with max depth: %d and my depth: %d\n", 
+	     inet_ntoa(out), (int) my_requests.max_depth, 
+	     (int) my_requests.depth_in_tree); 
       send_request_message(out, &my_requests);
       
     }//end for
@@ -309,7 +315,7 @@ void receive_request_message(struct request_message *msg){
   struct AggList newAggs; //to be passed to kernel to add to rate lim agg list
   struct request_message my_requests;
  
-  printf("received request function %d\n", (int) msg->max_depth);
+  printf("receive request function '%d'\n", (int) msg->max_depth);
   
   /* Some initializations */
   my_requests.cong_sig_size = 0;
@@ -318,7 +324,7 @@ void receive_request_message(struct request_message *msg){
   PType = (msg->ptype_srmode & pmask) >> 4;//get most sig 4 bits of ptype field
   SRMode = (msg->ptype_srmode & srmask);   //get least sig 4 bits of srmode 
   printf("ptype_srmode: %d  PType: %d  SRMode: %d  maxd: %d  depth: %d\n",
-	 msg->ptype_srmode, PType, SRMode, maxd, msg->depth_in_tree);
+	 msg->ptype_srmode, PType, SRMode, maxd, (int) msg->depth_in_tree);
 
   //conditions of propagation
   if((maxd == 255) || 
@@ -526,7 +532,7 @@ void handle_message(const unsigned char* buffer, int buflen,
   struct request_message *msg;
 
   ch = (struct common_header* ) buffer;
-  printf("%d\n", (int) ch->msg_type);
+  printf("msg type: %d\n", (int) ch->msg_type);
   switch(ch->msg_type){
   case (char) 0:
       msg = (struct request_message* ) buffer;     
