@@ -20,7 +20,11 @@ public class main {
 	 */	
 	System.loadLibrary("kernel_comm");
 	kernel_comm.init();	
-	kernel_comm.get_kernel_info();
+
+	childs		child_info;
+
+	child_info = new childs();
+	kernel_comm.get_kernel_info(child_info);
 	/*
 	 * a while loop that continually sleeps in a try-catch expression and 
 	 * then calls the two_rand_stamps_to_kernel() function
