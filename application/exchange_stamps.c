@@ -31,24 +31,31 @@ FILE* log_fs;
 int peer_size;
 struct in_addr peer_net[MAX_NEIGHBORS];
 
-/* Global table of peers and known stamps, known children */
+/**
+ * Global table of peers and known stamps, known children 
+ **/
 struct childs g_peers[2];
-/* In the alteration between g_peers[0] and g_peers[1] this tells us
-   which one is current, and which one was the "last" version. */
+
+/**
+ * In the alteration between g_peers[0] and g_peers[1] this tells us
+ * which one is current, and which one was the "last" version. 
+ **/
 int g_cur_tab=0;
 
 struct in_addr g_my_ip;
 struct in_addr g_gui_addr;
 struct in_addr g_loopback;
 
-/* This should eventually be an array or dynamic data structure.  Yes,
+/**
+ * This should eventually be an array or dynamic data structure.  Yes,
  * this information should be stored in
  * g_peers[g_cur_tab].victims.vaddr.  But that data is really stored
  * in the kernel table.  The kernel table is read by this application
  * once per second.  In order to prevent attack alert alarms from
  * looping in the peer overlay network, we need to know about victims
  * for whom we've received an alarm right away, not within the next
- * second.  */
+ * second.  
+ **/
 struct in_addr g_victim;
 
 char* ntoa(__u32 address)
@@ -59,12 +66,14 @@ char* ntoa(__u32 address)
 }
 
 
-/* Tells the kernel module to update it's table entry for the legit
+/**
+ * Tells the kernel module to update it's table entry for the legit
  * and monitored stamps for a particular neighbor peer.  The stamps
  * are pulled out of the control packet payload, which is passed to
  * this function as buffer
  *
- * Corresponds to function we have in kernel, setpeermark */
+ * Corresponds to function we have in kernel, setpeermark 
+ **/
 int set_peer_stamp(unsigned int peer, unsigned char * buffer)
 {
   struct stampdev d;
@@ -74,9 +83,11 @@ int set_peer_stamp(unsigned int peer, unsigned char * buffer)
   return ioctl(stamp_fd, DIO_SETPEERMARK, &d);
 }
 
-/* if an attack signal is received, send messages out to children in victim-
-   rooted traffic tree. If no children, start rate-limiting of suspicious 
-   traffic. */
+/**
+ * If an attack signal is received, send messages out to children in
+ * victim- rooted traffic tree. If no children, start rate-limiting of
+ * suspicious traffic. 
+ **/
 int signal_attack(unsigned int peer, unsigned char * buffer)
 {
   struct stampdev d;
@@ -156,7 +167,9 @@ void handle_signal(int signal)
   exit(0);
 }
 
-/* Gets current stamp number sent by neighbor over UDP */
+/**
+ * Gets current stamp number sent by neighbor over UDP 
+ **/
 void handle_stamp(const unsigned char* buffer, int buflen, 
 		  struct sockaddr_in *neigh_addr)
 {
@@ -235,11 +248,11 @@ void send_to_gui()
 {
   int i=0;
   /* Assuming 4 bytes per int, and MAX_PEERS=4, I estimate that the
-     childs struct is 136 bytes long right now.  Note this is obsolete. */
+     childs struct is 136 bytes long right now.  Note this estimate is
+     obsolete. */
   char gui_pld[200];
   int pkt_size;
   int prev;
-
 
   prev = (g_cur_tab+1)%2;
   /* Code that looks through the kernel table data structure looking
@@ -258,14 +271,14 @@ void send_to_gui()
 	}
     }
 
-  
-
   /* The following code demonstrates sending the entire table to the gui: */
   /* strncpy(buffer, (char *) &g_peers[g_cur_tab], sizeof(struct childs));
      defcom_sendpkt(buffer, sizeof(struct childs), g_gui_addr); */
 }
 
-/* Read the kernel's peer table with current stamps and packet statistics */
+/**
+ * Read the kernel's peer table with current stamps and packet statistics 
+ **/
 void get_kernel_info()
 {
   while (TRUE)
