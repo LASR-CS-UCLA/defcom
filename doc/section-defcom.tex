@@ -166,4 +166,70 @@ allocated proportionally to monitored traffic requests. Similarly,
 only if there is any bandwidth resource left over will unstamped
 traffic get any service.
 
+\SubSection{Security from External and Internal Threats}
+
+DefCOM's control messages that manage the system's actions and
+response deployment use strong encryption and authentication.  
+
+If an attacker can intercept and steal a legitimate stamp, an attacker
+may attempt to inject attack traffic falsely bearing the legitimate
+stamp.  To limit the amount of time and locality in the network that
+this attack is effective, every pair of node neighbors uses stamps
+unique to them, and changes the packet stamps on a frequent basis,
+using the secured confidential communication channel.
+
+Enemies may attempt to destroy or subvert DefCOM using a bad node.
+They may attempt to get the DefCOM peer network to accept a join
+request from their bad node.  To prevent this, a new peer must
+adequately convince its neighboring peers and the human system
+administrators that it is trustworthy before it can successfully
+participate in the DEFCOM overlay peer network.  Existing members of
+the defensive mesh perform real-world credential checking before
+signing a certificate for a new defense node.  The requirement of
+human intervention stops one kind of DoS attack directed at DefCOM:
+high-volume bogus join requests.  Current member nodes can extend
+invitations to approved new neighbors, rather than set up a server
+that listens and is subject to DoS.  A new candidate peer may also
+have to go through a central certification authority.  The
+introduction of PKI or similar infrastructure opens up attacks
+directed at the PKI itself, which remains to be investigated.
+
+Even if bad joins are prevented, an existing member of DefCOM could
+turn from good to bad if attackers compromise the node, via an
+exploit, or social engineering.  DefCOM's design assumes that a subset
+(less than a third) of nodes is malicious.  Peers monitor each other's
+behavior during attack alert propagation and response deployment and
+coordination, applying Byzantine fault detection.  Peers that
+obviously don't play by the rules will be cryptographically revoked
+from the defensive mesh.  For example, a compromised classifier node
+that fails to obey its assigned rate limits will be revoked.  A
+tougher research problem is the bad node that plays by the rules as
+far as its peers can observe, but covertly breaks the rules.  For
+example, a peer that obeys bandwidth constraints (appearing to play by
+the rules), could falsely give attack traffic a legitimate stamp.  At
+a minimum, the amount of damage such peers can cause is constrained.
+Since the bad node must obey the bandwidth constraints, the amount of
+damage the peer can cause with the attack traffic is limited.  We will
+determine the limits of damage that a clever malicious node can cause.
+The example simple rate-limit deployment algorithm is vulnerable to a
+greedy child that requests more and more bandwidth from its parents,
+gradually getting its requests and squeezing out its siblings.  This
+issue remains to be investigated.
+
+The introduction of Byzantine fault detection introduces defamation
+attacks whereby bad nodes attempt to make good nodes look bad and get
+the good nodes revoked.  This issue remains to be investigated.
+
+An attacker may attempt to spam DefCOM with an great number of fake
+attack alerts.  This DoS attack directly targets DefCOM.  To prevent
+this attack, DefCOM only accepts alarms from registered and
+authenticated alert generator nodes.  Alert generator nodes require
+the advance permission of a victim before they may issue attack
+alerts.  Thus, each alert generator node may only raise alerts for a
+particular set of victims, with whom the alert generator node has some
+sort of relationship.  DefCOM as a whole will detect and revoke alert
+generator nodes who have provably violated these conditions.  This
+policy implies that a node attempting to spam with false alerts could
+only harm itself or its likely friends or business associates.
+
 % LocalWords:  DefCOM
