@@ -1,0 +1,8 @@
+#!/bin/sh
+
+LOCAL_DIR=edu/ucla/cs/defcom/stamping_thread
+JAVA=/usr/bin/java
+
+env LD_LIBRARY_PATH=${LOCAL_DIR}:${LD_LIBRARY_PATH} \
+  ${JAVA} -classpath DefCOM_FLAPPS.jar:FLAPPS.jar:.  \
+    edu.ucla.cs.defcom.stamping_thread.Test_rate_limit
