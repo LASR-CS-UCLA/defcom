@@ -1,6 +1,6 @@
 %\documentclass[twocolumn]{article}
 
-\documentclass[12pt,onecolumn]{article}
+\documentclass[10pt,twocolumn]{article}
 
 \usepackage{times}
 
@@ -30,8 +30,8 @@
 %\setlength{\textwidth}{6.5in}
 
 %\setlength{\marginparsep}{0in} \setlength{\marginparwidth}{0in}
-%\setlength{\marginparpush}{0in}
-\linespread{1.6}
+%\setength{\marginparpush}{0in}
+%\linespread{1.6}
 
 \usepackage{wrapfig}
 
@@ -63,7 +63,7 @@
 \newcommand{\figSep}{-0.07in}
 
 
-% Use this for system and software names.  In general, anything that
+% Useik this for system and software names.  In general, anything that
 % should be emphasized should be put in this one.
 %\newcommand{\name}[1]{\emph{#1}}
 
@@ -106,16 +106,17 @@ are not effective unless widely deployed. Infrastructural
 approaches are promising, but will face tremendous challenges in
 popular acceptance and deployment.
 
-We argue that solutions to the DDoS problem must be carefully designed
-to meet certain fundamental principles of security and system
-design. These principles include using distributed solutions to solve
-distributed problems, avoiding security solutions that harm legitimate
-activities, securing a defense system from external and internal
-threats, having a practical strategy for adoption, and completeness.
-We show how violations of these principles lead to limitations and
-weaknesses in existing approaches.  We then present an example DDoS
-defense system that adheres to these principles, the Defensive
-Cooperative Overlay Mesh (DefCOM).
+We argue that solutions to the DDoS problem must be carefully
+designed to meet certain fundamental principles of security and
+system design. These principles include using distributed
+solutions to solve distributed problems, avoiding security
+solutions that harm legitimate activities, securing a defense
+system from external and internal threats, having a practical
+strategy for adoption and completeness. We show how violations of
+these principles lead to limitations and weaknesses in existing
+approaches.  We then present an example DDoS defense system that
+adheres to these principles---the Defensive Cooperative Overlay
+Mesh (DefCOM).
 
 \end{abstract}
 \Section{Introduction} DDoS attacks are an immense threat to
@@ -125,50 +126,47 @@ the victim. Design of an effective DDoS defense system faces many
 challenges. The large number of attacking machines and use of
 source-address spoofing prevent identification of malicious
 streams and their originators. Thus filtering and traceback of the
-attack traffic is extremely hard. Additionally, the availability
-of vast numbers of insecure machines connected to the Internet
-provides fertile ground on which to acquire new attack zombies
-using automated infection tools. Securing every machine on the
-Internet is impossible. Therefore we need effective defense
+attack traffic is extremely difficult. Additionally, the
+availability of vast numbers of insecure machines connected to the
+Internet provides fertile ground on which to acquire new attack
+zombies using automated infection tools. Since securing every
+machine on the Internet is impossible, we need effective defense
 mechanisms that can detect attacks and withstand or respond to
 them. Similarities between attack and legitimate traffic hinders
 early attack detection (before denial-of-service is achieved) and
 %separation
-classification of malicious flows.
-Many defense systems thus take non-discriminating actions,
-blocking or limiting all traffic, legitimate and attack alike, to
-the victim. While this stops the attack and relieves the victim,
-it inflicts collateral damage and denies service to some
-legitimate clients. The Internet was initially designed with a goal of
-providing continued service
+classification of malicious flows. Many defense systems thus take
+indiscriminate actions, blocking or limiting all traffic,
+legitimate and attack alike, to the victim. While this stops the
+attack and relieves the victim, it inflicts collateral damage and
+denies service to some legitimate clients. The Internet was
+initially designed with the goal of providing continued service
 %in face of external attack leading to
-after nuclear attack, and
-multiple physical node failures \cite{baran}. At the time, there
-were a few participants; it was assumed that they were all
-well-behaved and would not misuse the network. The last thirty
-years changed things dramatically: the Internet has grown to
-hundreds of millions of machines, many of which can be subverted and
-in concert attack network operation. While designing DDoS
-defenses to prevent these disturbances, we must still keep in mind
-the original goal: to guarantee continued communication between
-well-behaved participants in the
+after nuclear attack and multiple physical node failures
+\cite{baran}. At the time, there were a few participants; it was
+assumed that they were all well-behaved and would not misuse the
+network. The last thirty years changed things dramatically: the
+Internet has grown to hundreds of millions of machines, many of
+which can be subverted and in concert attack network operation.
+While designing DDoS defenses to prevent these disturbances, we
+must still keep in mind the original goal: to guarantee continued
+communication between well-behaved participants in the
 %face of threats
 presence of attacks.
 
-The DDoS problem requires one or more solutions. We argue that
-such solutions must be carefully designed to meet certain
-fundamental principles of security and system design. We offer
-guidelines for design of a DDoS defense system that meets these
-principles and illustrate them by presenting the
-Defensive Cooperative Overlay Mesh (DefCOM), a distributed
-cooperative defense system.
+The DDoS problem requires a solution. We argue that such solutions
+must be carefully designed to meet certain fundamental principles
+of security and system design. We offer guidelines for the design
+of a DDoS defense system that meets these principles and
+illustrate them by presenting the Defensive Cooperative Overlay
+Mesh (DefCOM), a distributed cooperative defense system.
 
-In Section \ref{principles} we discuss fundamental principles that
-need to be followed in design of effective and practical DDoS
-defense system. In Section \ref{survey} we survey the existing
-DDoS defense approaches, and in Section \ref{defcom} we describe
-how DefCOM was designed with these principles in mind and we
-conclude the paper in Section \ref{conclusion}.
+In Section \ref{principles} we discuss five fundamental principles
+that need to be followed in the design of an effective and
+practical DDoS defense system. In Section \ref{survey} we survey
+the existing DDoS defense approaches, and in Section \ref{defcom}
+we describe how DefCOM was designed with the five principles in
+mind. We conclude the paper in Section \ref{conclusion}.
 
 \Section{Principles} \label{principles}
 
@@ -179,7 +177,7 @@ using distributed solutions to solve distributed problems, (2)
 avoiding security solutions that harm legitimate activities, (3)
 securing a defense system from external and internal threats, (4)
 designing a practical system that has a viable adoption strategy
-and (5) starting from small building blocks but designing with a
+and (5) starting with small building blocks but designing with a
 vision of the complete solution incorporating these blocks.
 
 \SubSection{Distributed Cooperative Solution}
@@ -195,8 +193,8 @@ that unwittingly host attack machines, several \emph{intermediate
 networks} that forward attack traffic to the victim, and the
 \emph{victim network} that hosts the target. Each of the involved
 networks (source, intermediate, or victim) can host DDoS defense
-systems. We now observe the level of defense that an autonomous
-system deployed only at one of these points can provide.
+systems. We now observe the level of defense that can be provided
+by an autonomous system deployed at only one of these points.
 
 A DDoS defense system positioned at the \textbf{victim network}
 facilitates easy detection because it can closely observe the
@@ -207,9 +205,9 @@ frequently under-provisioned and is not in a position to mitigate
 large-volume attacks. Also, the attacks performed through
 legitimate-like packets force the victim-end defense system into
 restrictive responses that inflict collateral damage on legitimate
-traffic. The differentiation of legitimate from the attack streams
-is complex at this point, since they have been heavily aggregated
-by the time they reach the victim network.
+traffic. The differentiation of legitimate streams from attack
+streams is complex at this point, since they have been heavily
+aggregated by the time they reach the victim network.
 
 A DDoS defense system in the \textbf{intermediate network},
 usually installed at a core router, detects the attack through
@@ -220,19 +218,19 @@ at a core router and thus are not detectable at the intermediate
 network. Those attacks that are detected can be effectively
 constrained, since a core router has sufficient capacity to filter
 or rate-limit high-volume attacks. However, processing and storage
-is scarce at core routers and they can not perform sophisticated
+is scarce at core routers, and they cannot perform sophisticated
 traffic profiling. Thus they cannot differentiate between
-legitimate and attack streams and are likely to inflict collateral
-damage.
+legitimate streams and attack streams, and are likely to inflict
+collateral damage.
 
-As DDoS attacks can be highly distributed, a DDoS system at the
-\textbf{source network} may observe too little of the attack to
-perform successful detection. On the other hand, response is most
-effective at the source, since attack flows can be stopped before
-they enter the Internet core and consume shared resources. The
-source network usually does not relay high traffic volume. Since
-there is not a high aggregation of traffic at this point,
-differentiation of legitimate from the attack streams can be
+Because DDoS attacks can be highly distributed, a DDoS system at
+the \textbf{source network} may observe too little of the attack
+to perform successful detection. On the other hand, response is
+most effective at the source, since attack flows can be stopped
+before they enter the Internet core and consume shared resources.
+The source network usually does not relay high traffic volume.
+Since there is not a high aggregation of traffic at this point,
+differentiation of legitimate streams from attack streams can be
 performed, as shown by D-WARD \cite{dward}. Thus, source network
 defense is likely to provide good service to legitimate traffic
 during an attack.
@@ -241,9 +239,9 @@ Evidently, there is not a single deployment point where an
 autonomous DDoS defense can be achieved. Therefore, the DDoS
 problem must be solved by a \textit{distributed} solution.
 Moreover, it follows that the solution needs to be
-\textit{coordinated}: as various deployment points bring different
+\textit{coordinated}. As various deployment points bring different
 benefits, by combining their strengths and coordinating their
-actions a distributed system can achieve successful defense.
+actions a distributed system can achieve a successful defense.
 Attack detection is best performed at the victim, while response
 is most effective and collateral damage is minimal at the source.
 We can thus envision a defense system in which the attack is
@@ -253,25 +251,26 @@ networks then act to constrain malicious flows, and profile and
 preferentially serve legitimate flows. As no solution can be
 deployed globally, a mechanism is needed to constrain attack flows
 from legacy or uncooperative source networks. Intermediate network
-nodes are ideally suited to perform this function, as wide
+nodes are ideally suited to perform this function, as a wide
 coverage of attack paths can be achieved with few deployment
 points, due to the highly interconnected core topology.
 Route-based filtering \cite{park} provides a ready example---the
 deployment of route-based filters at only 18\% of autonomous
-systems provides almost perfect prevention of IP spoofing. Further
-benefit of engaging the intermediate network in DDoS defense is a
-reduction in communication overhead for coordination, as core
-defense nodes can organize into a hierarchy and propagate the
-attack detection signal efficiently to numerous source networks.
+systems provides almost perfect prevention of IP spoofing. A
+further benefit of engaging the intermediate network in DDoS
+defense is a reduction in communication overhead for coordination,
+as core defense nodes can organize into a hierarchy and propagate
+the attack detection signal efficiently to numerous source
+networks.
 
 \SubSection{No Damage to Legitimate Activities}
 %
 In an ideal world, security systems prevent unauthorized
-activities from occurring while at the same time ensuring that
+activities from occurring, while at the same time ensuring that
 legitimate actions are always permitted.  In contrast, today's
 security systems tend to be obstructionist.  They focus on
 blocking or denying service, thus often interrupting or
-interfering with the legitimate activities.
+interfering with legitimate activities.
 %
 %If this happens too often to a security service, it will be disabled
 %so that work can get done.
@@ -282,12 +281,12 @@ obstructing legitimate activities on the other.
 
 Most approaches to DDoS defense cause collateral damage to
 legitimate traffic destined for the victim that the system is
-trying to protect---this traffic is often being filtered or
-limited along with the attack streams. Thus, while the victim is
-no longer facing overwhelming traffic flow, it will likely be in
-no better position to continue offering service to legitimate
-clients.  In some cases, the collateral damage may extend to other
-destination nodes that are only receiving legitimate traffic.
+trying to protect. This traffic is often filtered or limited along
+with the attack streams. Thus, while the victim no longer faces an
+overwhelming traffic flow, it will likely not be in a better
+position to continue offering service to legitimate clients.  In
+some cases, the collateral damage may extend to other destination
+nodes that are only receiving legitimate traffic.
 
 A successful DDoS defense must \textit{identify, protect, and
 avoid applying countermeasures to legitimate traffic}.
@@ -296,8 +295,8 @@ avoid applying countermeasures to legitimate traffic}.
 %denial-of-service on the victim.
 %
 In many cases it may be necessary for a DDoS defense mechanism to
-go one step further: it should \textit{give preferential treatment to
-legitimate traffic}.
+go one step further---it should \textit{give preferential
+treatment to legitimate traffic}.
 %
 The reasoning is as follows: most legitimate traffic will be
 well-behaved TCP/IP traffic obeying congestion control.  DDoS
@@ -317,7 +316,7 @@ preferential service.
 Security systems can have spectacular failures.
 %
 If some small component malfunctions, they may, by misfortune, bad
-luck, poor design, or perhaps even planned intention, end up
+luck, poor design, or perhaps even planned intention---end up
 interrupting all legitimate activities.
 %
 Bruce Schneier's classic example is airport security\cite{schneier}.
@@ -335,7 +334,7 @@ and types of failure.
 %
 The relevance and importance to DDoS defense is obvious.
 %
-A DDoS defense system must \textit{have ductile security}. All its
+A DDoS defense system must have \textit{ductile security}. All its
 failure modes need to be analyzed.
 %
 If it can fail and block all traffic, or large blocks of traffic
