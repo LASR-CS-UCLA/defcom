@@ -1,0 +1,17 @@
+Protocol to talk to the DefCOM GUI:
+
+attack detected:
+        1 myIP victimIP
+
+rate limit:
+        2 myIP victimIP rate-limit-in-Bps
+
+flow: 
+
+3 myIP victimIP good-packets-sent bad-packets-sent packets-received
+good-bytes-sent bad-bytes-sent bytes-received 
+legit-packets-sent monitor-packets-sent unstamp-packets-sent 
+legit-bytes-sent monitor-bytes-sent unstamp-bytes-sent
+
+child detected:
+        4 myIP childIP
