@@ -278,7 +278,7 @@ Otherwise it may only be adding another, additional kind of
 denial-of-service on the victim.
 %
 In many cases it may be necessary for a DDoS defense mechanism to go
-one step further: give preferrential treatment to legitimate traffic.
+one step further: give preferential treatment to legitimate traffic.
 %
 This is because most legitimate traffic will be well-behaved,
 congestion-controlled TCP/IP traffic.
@@ -337,6 +337,56 @@ activity, without DDoS attacks.
 \SubSection{Security from External and Internal
 Threats}
 
+The purpose of a DDoS defense system is to prevent attackers from
+perpetrating successful DDoS attacks.  In order to achieve this end,
+such a system must be able to control and limit traffic flows within
+the network.  A global system that can rate limit or drop traffic is a
+very attractive target to attackers.  It is therefore imperative that
+any DDoS defense system be secured against both internal and external
+threats.  
+
+Attackers have two incentives for attacking a DDoS defense system.
+The first is being able to control a system that can be directly used
+to suppress traffic flows.  The second is the ability to disable the
+protection afforded by a DDoS defense system.  
+
+In order to secure the defense system against external threats, it
+is necessary to provide secure channels of communication between nodes
+participating in the defense system.  Nodes must have a cryptographic
+method of authenticating their peers within the system.  Also,
+messages between nodes must be checked for integrity to detect
+tampering.  Lastly, in order to conceal the inner workings of the
+system, it may be appropriate to ensure the confidentiality of
+messages between nodes.  
+
+Internal threats also pose a serious security challenge to a DDoS
+defense system.  When designing such a system, one must address the
+case in which a node participating in the defense system is or becomes
+malicious.  
+
+Malicious participants within the defense system might manifest
+themselves in one of two ways: obvious and subtle.  Obviously
+malicious behavior is malicious behavior that can easily be detected.
+\fixme{Example?}
+
+Subtle malicious behavior poses a much more serious problem.  The
+design of the defense system must carefully consider all subtle
+manipulations to which an inside attacker might subject it.  It is
+essential that the system be resilient in the face of malicious member
+nodes.  That is to say, the subset of nodes that are well-behaved
+should be able to continue to provide a functional services despite
+the presence of malicious nodes.  
+
+In order to mitigate the danger presented by malicious nodes, a DDoS
+defense system must have the ability to detect the presence of
+misbehaving nodes.  It must be able to determine the identities of the
+malicious nodes, isolate them, and revoke their membership in the
+system.  
+
+Lastly, the system must be robust against denial of service attacks
+against itself.  An attack must not be able to occupy the system with
+decrypting bogus messages or repeated peering attempts.  
+
 \SubSection{Possibility of Adoption}
 
 Internet has an immense number of participants and is managed in a
@@ -379,3 +429,4 @@ those parties that do benefit from it.
 \bibliography{defcom}
 \end{flushleft}
 \end{document}
+% LocalWords:  DEFCOM Schneier's defcom
