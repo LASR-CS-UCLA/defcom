@@ -39,10 +39,8 @@
 * The %include with kernel_comm.h makes the kernel_functions from 
 * kernel_comm.c into java usable functions
 */
-%javaconst(1);
-
 %include "arrays_java.i"
-
+%javaconst(1);
 
 %include "../include/stampdev.h"
 
