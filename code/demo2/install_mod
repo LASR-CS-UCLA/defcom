@@ -1,0 +1,2 @@
+#!/bin/sh -
+insmod kernel/stamp.o my_legit=2
