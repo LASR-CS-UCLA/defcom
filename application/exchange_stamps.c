@@ -31,6 +31,8 @@ FILE* log_fs;
 int peer_size;
 struct in_addr peer_net[MAX_NEIGHBORS];
 
+void stamp_client();
+
 /**
  * Global table of peers and known stamps, known children 
  **/
@@ -175,12 +177,14 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
       if (g_peers[g_cur_tab].classifier)
 	{
 	  /* Populate a dward packet payload */
-	  pkt_size = sprintf(gui_pld, "1 %d", getid(g_my_ip.s_addr));
-	  pkt_size+=sprintf(gui_pld+pkt_size, " %d\n", getid(d.victim));
+	  pkt_size = sprintf(gui_pld, "1 %s", ntoa(g_my_ip.s_addr));
+	  pkt_size+=sprintf(gui_pld+pkt_size, " %s\n", ntoa(d.victim));
 	  
 	  printf("Sending attack detected packet to D-WARD:\n%s", gui_pld);
 	  dward_sendpkt(gui_pld, pkt_size, g_loopback);
 	}
+      else
+	printf("Not runnign with D-WARD\n");
 
       /* send all peers, except the peer who sent you the message, an
        * attack signal with victim IP address */
@@ -201,7 +205,7 @@ int set_my_stamp(int legit, int monitor)
   struct stampdev d;
   d.legit = legit;
   d.monitor = monitor;
-  /* printf("My legit: %d My monitor: %d\n", d.legit, d.monitor); */
+  printf("My legit: %d My monitor: %d\n", d.legit, d.monitor);
   fflush(stdout);
   return ioctl(stamp_fd, DIO_SETMYMARK, &d);
 }
@@ -260,18 +264,12 @@ void handle_stamp(const unsigned char* buffer, int buflen,
 		   (unsigned char *) buffer);
     }
   else
-    printf("Packet not from known peer dropped!\n");
-}
-
-void stamp_client()
-{
-  defcom_set_handler(0, handle_stamp);
-
-  signal(SIGINT, handle_signal);
-
-  while(TRUE){
-    sleep(0xff);
-  }
+    {
+      struct in_addr in;
+      in.s_addr = neigh_addr->sin_addr.s_addr;
+    printf("Packet not from known peer dropped! %s\n",
+	   inet_ntoa(in));
+    }
 }
 
 void log_peer_table()
@@ -379,6 +377,7 @@ void get_kernel_info()
       get_info();
       send_to_gui();
       log_peer_table();
+      printf("Finished\n");
       sleep(1);
     }
 }

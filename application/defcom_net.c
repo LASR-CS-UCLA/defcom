@@ -53,13 +53,6 @@ void unblock_rcv(void)
 	sigprocmask(SIG_UNBLOCK,&newset,NULL);
 }
 
-void defcom_set_handler(unsigned char udp_port, defcom_handler_t handler)
-{
-	block_rcv();
-	addressing_handler[0] = handler;
-	unblock_rcv();
-}
-
 void defcom_shutdown(void)
 {
     struct sigaction saction;
@@ -160,21 +153,33 @@ int dward_sendpkt(char* buffer, int buflen, struct in_addr to_addr)
   return 1;
 }
   
-
-static void rcv_handler(int signo)
+void stamp_client()
 {
-    unsigned char buffer[MAX_STAMP_PACKET];
-    struct sockaddr_in neigh_addr;
-    int i, length;
-    socklen_t len;
+  unsigned char buffer[MAX_STAMP_PACKET];
+  struct sockaddr_in neigh_addr;
+  int i, length;
+  socklen_t len;
+  fd_set readfds;
 
-    // read to buffer
-    length = recvfrom(socket_fd, buffer, sizeof(buffer), 0, 
-		      (struct sockaddr_in *) &neigh_addr, &len);
-
-    addressing_handler[0]((char *)&buffer, sizeof(buffer), 
-					    (struct sockaddr_in*) &neigh_addr);
-
+  FD_CLR(socket_fd, &readfds);
+  FD_SET(socket_fd, &readfds);
+  while (1)
+    {
+      if (select(socket_fd+1, &readfds, NULL, NULL, NULL) == -1) 
+	{
+	  perror("select");
+	  exit(1);
+	}
+      if (FD_ISSET(socket_fd,&readfds))
+	{
+	  // read to buffer
+	  length = recvfrom(socket_fd, buffer, sizeof(buffer), 0, 
+			    (struct sockaddr_in *) &neigh_addr, &len);
+	  
+	  handle_stamp((char *)&buffer, sizeof(buffer), 
+		       (struct sockaddr_in*) &neigh_addr);
+	}
+    }
 }
 
 int defcom_init (int udp_port)
@@ -182,7 +187,7 @@ int defcom_init (int udp_port)
 	struct hostent* hostentry;
 	struct in_addr hostaddress;
 	struct linger opt_nolinger = { 0 , 0 };
-	struct sockaddr_in server_address;
+	struct sockaddr_in server_address, my_address;
         struct sigaction saction;
 	
 	defcom_shutdown();
@@ -193,16 +198,10 @@ int defcom_init (int udp_port)
 
 	setsockopt( socket_fd, SOL_SOCKET, SO_LINGER, &opt_nolinger, 
 		    sizeof(opt_nolinger) );
- 	
-	block_rcv();
+
 		
 	connected = 1;
 	
-	// setup signal handler
-	saction.sa_handler = rcv_handler;
-	sigemptyset(&saction.sa_mask);
-	saction.sa_flags = 0;
-	sigaction(SIG_RCV,&saction,NULL);
 
 	// connect
 	server_address.sin_family = AF_INET;
@@ -215,16 +214,5 @@ int defcom_init (int udp_port)
 		return -1;
 	}
 
-    if
-    (
-    	fcntl(socket_fd,F_SETFL,O_ASYNC | O_NONBLOCK) ||
-    	fcntl(socket_fd,F_SETOWN,getpid()) ||
-	    fcntl(socket_fd,F_SETSIG,SIG_RCV)
-	)
-	{
-		return -1;
-	}
-	
-	unblock_rcv();
 	return 1;
 }
