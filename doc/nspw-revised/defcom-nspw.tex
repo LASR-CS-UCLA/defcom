@@ -1,6 +1,7 @@
 % This is defcom-nspw.tex
 
 \documentclass{acm_proc_article-sp}
+%\documentclass{janice}
 
 % Use after forward slashes ``/'' in URLs:
 \newcommand{\s}{\discretionary{}{}{}}
@@ -561,7 +562,10 @@ topology construction allows approximation of the underlying
 routing topology.\footnote{Nodes can either start off by carefully
 constructing a peer network topology to resemble the routing
 topology, or converge to it through reconfiguration guided by
-traffic observation.} During the attack they discover the
+traffic observation.  The latter can be accomplished by detecting the
+presence of intermediate nodes between two nodes (that were assumed to
+be neighbors) using a tool like traceroute, or observing BGP updates.}
+During the attack they discover the
 \emph{victim-rooted traffic tree} thus identifying
 up\-stream-down\-stream relationships between peers; devise the
 appropriate rate limits to restrain the attack traffic, and place

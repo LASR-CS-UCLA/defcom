@@ -1388,4 +1388,4 @@
 {\confname{\the\conf}} \the\confinfo\par \the\copyrightetc}
 % End of ACM_PROC_ARTICLE-SP.CLS -- V2.6SP - 10/02/2002 --
 % Gerry Murray -- October 2nd. 2002
-\linespread{2.0}
+\linespread{2.2}
