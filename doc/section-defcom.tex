@@ -1,8 +1,17 @@
-% Contains text that goes in the DefCOM section 
+% Contains text that goes in the DefCOM section
 %
-Defensive Cooperative Overlay Mesh (DefCOM) is our distributed DDoS
-defense system research project that meets the principles we have
-outlined.
+DefCOM is a peer-to-peer network of defense nodes that communicate
+to achieve dynamic cooperative defense. Defense nodes are divided
+into \emph{alert generator} nodes that detect the attack and
+deliver its signature to the peer network, \emph{core} nodes that
+rate limit traffic matching the signature, and \emph{classifier
+nodes} that differentiate between legitimate and attack flows and
+cooperate with core nodes to ensure preferential service for
+legitimate traffic.
+
+Defensive Cooperative Overlay Mesh (DefCOM) is our distributed
+DDoS defense system research project that meets the principles we
+have outlined.
 %
 A pre-established, peer-to-peer overlay network provides us with a
 distributed solution. It also increases the possibility of adoption as
@@ -89,7 +98,7 @@ types.
 \begin{itemize}
 \item Unstamped traffic containing an unknown mix of good or bad traffic
 \item Monitored traffic that has been rate-limited by at least one
-defense node 
+defense node
 \item Legitimate traffic that has been vouched for by a
 classifier defense node
 \end{itemize}
@@ -169,128 +178,97 @@ traffic get any service.
 \SubSection{DefCOM's Security from External and Internal Threats}
 
 DefCOM's control messages that manage the system's actions and
-response deployment use strong encryption and authentication.  
+response deployment use strong encryption and authentication. Each
+node signs its messages, peers of the node use this signature to
+verify authenticity and integrity of messages. Each node need only
+record public keys of his immediate neighbors, thus the
+communication protocol scales well to a large number of nodes.
 
-If an attacker can intercept and steal a legitimate stamp, an attacker
-may attempt to inject attack traffic falsely bearing the legitimate
-stamp.  To limit the amount of time and locality in the network that
-this attack is effective, every pair of node neighbors uses stamps
-unique to them, and changes the packet stamps on a frequent basis,
-using the secured confidential communication channel.
+To protect packet stamping mechanism from misuse, every pair of
+neighboring nodes uses stamps unique to them, and changes the
+packet stamps on a frequent basis, using the secured confidential
+communication channel.
 
-Enemies may attempt to destroy or subvert DefCOM using a bad node.
-They may attempt to get the DefCOM peer network to accept a join
-request from their bad node.  To prevent this, a new peer must
-adequately convince its neighboring peers and the human system
-administrators that it is trustworthy before it can successfully
-participate in the DefCOM overlay peer network.  Existing members of
-the defensive mesh perform real-world credential checking before
-signing a certificate for a new defense node.  The requirement of
-human intervention stops one kind of DoS attack directed at DefCOM:
-high-volume bogus join requests.  Current member nodes can extend
-invitations to approved new neighbors, rather than set up a server
-that listens and is subject to DoS.  A new candidate peer may also
-have to go through a central certification authority.  The
-introduction of PKI or similar infrastructure opens up attacks
-directed at the PKI itself.  This issue remains to be investigated.
+To detect and discard false alert messages, DefCOM only accepts
+alarms from registered and authenticated alert generator nodes.
+Alert generator nodes require the advance permission of a victim
+before they may issue attack alerts.  Thus, each alert generator
+node may only raise alerts for a particular set of victims, with
+whom the alert generator node has established trusted
+relationship.
 
-Even if bad joins are prevented, an existing member of DefCOM could
-turn from good to bad if attackers compromise the node, via an
-exploit, or social engineering.  DefCOM's design assumes that a subset
-(less than a third) of nodes is malicious.  Peers monitor each other's
-behavior during attack alert propagation and response deployment and
-coordination, applying Byzantine fault detection.  Peers that
-obviously don't play by the rules will be cryptographically revoked
-from the defensive mesh.  For example, a compromised classifier node
-that fails to obey its assigned rate limits will be revoked.  A
-tougher research problem is the bad node that plays by the rules as
-far as its peers can observe, but covertly breaks the rules.  For
-example, a peer that obeys bandwidth constraints (appearing to play by
-the rules), could falsely give attack traffic a legitimate stamp.  At
-a minimum, the amount of damage such peers can cause is constrained.
-Since the bad node must obey the bandwidth constraints, the amount of
-damage the peer can cause with the attack traffic is limited.  We will
-determine the limits of damage that a clever malicious node can cause.
-The example simple rate-limit deployment algorithm is vulnerable to a
-greedy child that requests more and more bandwidth from its parents,
-gradually getting its requests and squeezing out its siblings.  This
-issue remains to be investigated.
+Enemies may attempt to destroy or subvert DefCOM using a
+compromised internal node. DefCOM needs to prevent malicious nodes
+from joining the group and it must be able to revoke membership of
+subverted nodes. This functionality could be achieved, for
+example, using group Diffie-Hellman for exchange of session keys
+within a cluster of peers and requiring Byzantine agreement of
+cluster members for join and revocation. This issue remains to be
+investigated.
 
-The introduction of Byzantine fault detection introduces defamation
-attacks whereby bad nodes attempt to make good nodes look bad and get
-the good nodes revoked.  This issue remains to be investigated.
+To detect malicious behavior peers monitor each other's behavior
+during attack alert propagation and response deployment and
+coordination, applying Byzantine fault detection. Obvious
+misbehavior, such as disobeying the rate limit requests, will be
+quickly detected and node membership revoked. Subtle misbehavior,
+such as obeying the rate limit but passing the attack traffic,
+stamping it as legitimate, will be more difficult to detect and
+will be resolved in future work. The introduction of Byzantine
+fault detection introduces defamation attacks whereby malicious
+nodes attempt to destroy reputation of a legitimate node and have
+his membership revoked. This issue also remains to be
+investigated.
 
-An attacker may attempt to spam DefCOM with an great number of fake
-attack alerts.  This DoS attack directly targets DefCOM.  To prevent
-this attack, DefCOM only accepts alarms from registered and
-authenticated alert generator nodes.  Alert generator nodes require
-the advance permission of a victim before they may issue attack
-alerts.  Thus, each alert generator node may only raise alerts for a
-particular set of victims, with whom the alert generator node has some
-sort of relationship.  DefCOM as a whole will detect and revoke alert
-generator nodes who have provably violated these conditions.  This
-policy implies that a node attempting to spam with false alerts could
-only harm itself or its likely friends or business associates.
+DefCOM's control messages are expected to be of low frequency and
+thus cryptographic overhead for their processing can be endured.
+Attacker might attempt to overload some defense nodes with bogus
+encrypted messages. Nodes can limit the input rate of messages
+they are willing to process thus defending from this attack. In
+the case of a successful attack DefCOM will "fail open". Affected
+nodes will not hear messages from their peers and will gradually
+expire established rate limit rules and behave as legacy nodes.
 
-\SubSection{DefCOM's Plausible Strategy for Adoption}
+\SubSection{DefCOM's Practical Strategy for Adoption}
 
 The use of a peer-to-peer overlay network of the defense nodes and
 secure packet stamping supports partial, incremental, and
-non-contiguous deployment.  The overlay peer network supports
+non-contiguous deployment.  The overlay peer network facilitates
 cooperation between nodes separated by legacy routers.  Packet
-stamping supports DDoS attack tree topology discovery and rate limit
-deployment passing through legacy routers.
+stamping supports DDoS attack tree topology discovery and rate
+limit deployment passing through legacy routers.
 
-DefCOM offers incremental benefit with incremental deployment.
-Without DefCOM, a server provides no service to any legitimate clients
-during a DDoS attack.  At the minimum, a server in a victim network
-protected by a defense node will continue to provide service during a
-DDoS attack to clients in source networks policed by classifier
-defense nodes.  The economic incentive for deployment in the victim
-network is for servers to at least be able to serve clients in policed
-networks.  The economic incentive for deployment in the source network
-is for clients to be able to access protected servers during DDoS
-attacks.  Organizations that deploy classifier defense nodes may
-reduce their liability exposure since they will have made good efforts
-to prevent attacks from originating from their networks.  Perhaps they
-will also experience fewer attempts by hackers to break into and
-compromise their machines, since they now will be undesirable points
-from which to launch DDoS attacks.
+DefCOM offers incremental benefit with incremental deployment. The
+deployment pattern we envision is that participating end networks
+would deploy alert generator nodes for their own protection and
+classifier nodes to ensure good service to their legitimate
+traffic in the case of the attack. Participating core routers
+would deploy core node functionality to provide infrastructural
+service to the victim, for which they could charge additional
+cost. A few core nodes could protect several edge networks
+deploying alert generator functionality. This protection would be
+similar to pushback \cite{pushback1}, but would operate under
+non-contiguous deployment. Additional deployment of classifier
+functionality would provide edge networks with preferential
+service during the attack. Organizations that deploy classifier
+defense nodes may also reduce their liability exposure since they
+will have made good efforts to prevent outgoing attacks from their
+networks. This should lead to fewer attempts by hackers to break
+into and compromise their machines, since these machines cannot be
+used to launch DDoS attacks. Larger population of DefCOM peer
+network leads to better service to all participants since more
+detailed flow tracking can be done and more attack topologies can
+be covered.
 
-The economic incentive for deployment in the intermediate network
-depends upon the existence of previous deployment in source and victim
-networks.  Once a DDos defense system is in place and providing
-benefit, there could be demand to improve upon the defense service
-with wider coverage of attack paths gained through intermediate
-deployment.
+Even legitimate traffic from legacy networks benefits from DefCOM
+operation. As stated earlier, in fair competition for limited
+resources, legitimate traffic flows obeying congestion control
+yield and lose to aggressive attack flows. As attack flows from
+compromised networks are limited by the defensive mesh, legitimate
+traffic has improved chances to win the limited bandwidth.
 
-Does good traffic that does not have the benefit of originating in a
-policed source network experience better service under DefCOM?  We
-propose the following hypothesis.  As stated earlier, in fair
-competition for limited resources, good traffic flows obeying
-congestion control yield and lose to most attack flows. Therefore we
-suspect that monitored flows will generally be either all attack
-traffic (if attack sources are in the contributing network) or all
-good traffic (if no attack sources are in the contributing networks).
-An all-good monitored traffic flow has intermediate priority while
-passing through the defensive mesh.  It is protected against
-competition with other (attack) flows passing through the defensive
-mesh, because attack flows are monitored and rate-limited as they pass
-through the defensive mesh. Thus, clients from unpoliced source
-networks may still be able to obtain service from a victim during a
-DDoS attack.  This is an interesting topic for investigation.
-
-DefCOM appears to have promising scalability properties.  The state
-requirements per defense node are the packet stamping state, and the
-rate limit and bandwidth requests state.  The state requirements for
-packet stamping increases linearly with the number of adjacent peer
-defense nodes and the number of concurrent local DDoS attack trees
-currently seen and being traced by a defense node.  Similarly, the
-state requirements for passing rate limit and bandwidth request
-messages increases linearly with the number of concurrent local DDoS
-attack trees currently seen by a defense node.  We intend to explore
-merging DDoS attack trees, and characterize the resulting scaling
-benefits. Thus, we intend to prove or disprove that this system and
-its algorithms scale well for large environments.
-
+DefCOM has promising scalability properties, as state requirements
+per node scale with number of their intermediate neighbors and
+number of tracked attack trees. We intend to explore merging of
+the DDoS attack trees, to further improve scalability of the
+system.
 % LocalWords:  DefCOM
