@@ -44,24 +44,19 @@
 #define Link_BW 10    //the set link bandwidth
 //the previous parameters have values defined in appendix C of paper 1
 
-#define MaxListOldSize 20 //optional for max size of List_old
-#define MaxRateLimit 20   //Max number of rate limited aggregates
+#define MaxRateLimit 20 //should equal MAXAGGLISTSIZE from acc.h
 //must be greater than or equal to MaxSessions
 
 /* Command line initialization parameter */
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(2,2,0)
-MODULE_PARM(my_legit, "i");
-MODULE_PARM(dward, "i");
-MODULE_PARM(alloc_decay, "i");
-MODULE_PARM(snort, "i");
 /*
 MODULE_PARM(LOCAL_ADDRESS, "s");
 MODULE_PARM(LOCAL_MASK, "s");
 */
 #endif
 
-extern struct file_operations stampdev_fops;
-extern struct file_operations defcomcdev_fops;
+extern struct file_operations accdev_fops; //********should these be changed?
+extern struct file_operations accread_dev_fops;
 
 struct AggList RateLimit;  //this list contains the limited aggregates
 
@@ -412,6 +407,49 @@ void identify_aggregate(struct AggList *Clusters){
 
 static struct nf_hook_ops forward_chain = { { NULL, NULL }, nf_packet_passing, PF_INET, NF_IP_FORWARD, 0 }; 
 
+/* Initialization function, called when a module is loaded */
+int init_module() 
+{
+  int i;
+
+  /****Initialize RateLimit AggList****/
+
+  RateLimit.size = 0;
+
+  for(i = 0; i < MaxRateLimit; i++){
+
+    RateLimit.agg[i].prefix = 0;
+    RateLimit.agg[i].prefix_size = 0;
+    RateLimit.agg[i].agg_arr = 0;  
+    RateLimit.agg[i].count = 0;
+    RateLimit.agg[i].limit = 0;
+
+  }//end for
+
+
+  /*
+  nf_register_hook(&output_chain);  
+  nf_register_hook(&input_chain);  
+  */
+  nf_register_hook(&forward_chain);  
+
+  /* Open /dev/accdev device
+   * This device is for the app to tell kernel current stamps for neighbors */
+  if (devfs_register_chrdev (ACCDEV_MAJOR, "accdev", &accdev_fops)) {
+    printk ("accdev: unable to get major %d\n", ACCDEV_MAJOR);
+    return -EIO;
+  }
+
+  /* Open /dev/accread_dev device 
+   * This device is for the application to read about discovered children */
+  if (devfs_register_chrdev (ACCREAD_DEV_MAJOR, "accread_dev", 
+			     &accread_dev_fops)) {
+    printk ("accread_dev: unable to get major %d\n", ACCREAD_DEV_MAJOR);
+    return -EIO;
+  }
+
+  return 0;
+}
 
 /* Restore function, called when a module is unloaded */
 void cleanup_module()
