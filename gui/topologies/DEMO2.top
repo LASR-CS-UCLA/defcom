@@ -1,0 +1,10 @@
+nodes: 4
+victim:909,222,131.179.189.110
+attacker:93,110,131.179.188.104
+classifier:465,416,131.179.187.109
+alertgen:817,245,131.179.188.107
+numlinks:3
+link:0,3
+link:3,2
+link:2,1
+peer:2,3
