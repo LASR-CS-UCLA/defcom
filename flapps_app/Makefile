@@ -28,7 +28,9 @@ ALL:	$(TARGET)
 
 #gets rid of all extraneous generated files
 clean: FORCE
-	$(RM) *.o *.so *.class generated_java/*.java generated_code/*.c *~
+	$(RM) *.o *.so *.class *~
+	$(RM) generated_java/*.java generated_java/*.class
+	$(RM) generated_code/*.c generated_code/*.o
 
 
 # now OBJS changes the .c to .o files if the target or library is changed
