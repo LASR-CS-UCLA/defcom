@@ -41,14 +41,15 @@ College, email: {\texttt{geoff@cs.hmc.edu}}).}
 \date{12 September 2003}
 \maketitle
 \begin{abstract}
-There is currently no effective defense against distributed
-denial-of-service (DDoS) attacks. While there exist numerous DDoS
-defense systems that offer excellent protection from specific attack
-types and scenarios, they can frequently be defeated by a stealthy
-attacker.  A necessary requirement for successful DDoS defense is wide
-deployment, but none of these systems can guarantee wide deployment
-simply because deployment depends more on market and social laws than
-on the technical performance of the system.
+There is currently no effective defense against \emph{large scale}
+distributed denial-of-service (DDoS) attacks. While there exist
+numerous DDoS defense systems that offer excellent protection from
+specific attack types and scenarios, they can frequently be defeated
+by \emph{an attacker aware of their weaknesses}.  A necessary
+requirement for successful DDoS defense is wide deployment, but none
+of these systems can guarantee wide deployment simply because
+deployment depends more on market and social laws than on the
+technical performance of the system.
 
 In order to successfully handle the DDoS threat we must abandon the
 current paradigm\discretionary{}{}{}---\discretionary{}{}{}the design
@@ -169,10 +170,10 @@ detect irregularities.}
 \item{\textbf{IP spoofing.} Attackers commonly place a fake address
 in the IP source field of attack packets. This is done mostly to
 disguise agent machines, but it can also be used as means to
-perpetrate \textit{reflector attacks}\footnote{During a reflector
+perpetrate \textit{reflector attacks}.\footnote{During a reflector
 attack, the attacker spoofs the address of the victim requesting a
 service from several distributed servers. Those servers send
-replies to the victim, overwhelming its resources.}. Spoofing
+replies to the victim, overwhelming its resources.} Spoofing
 greatly hinders attempts to locate agent machines or to perform
 fair allocation of resources to each client.}
 \end{itemize}
@@ -198,15 +199,15 @@ Response approaches detect the attack and respond by cutting off
 attack streams. In order to be successful in meeting DDoS defense
 goal, response approaches must meet following requirements:
 \begin{itemize}
-\item{\textbf{Accurate detection.} System must be able to detect
+\item{\textbf{Accurate detection.} The system must be able to detect
 all attacks that inflict damage at the victim.}
-\item{\textbf{Effective response.} System must stop the attack
+\item{\textbf{Effective response.} The system must stop the attack
 flows, regardless of their volume or distribution.}
-\item{\textbf{Selective response.} System must differentiate
+\item{\textbf{Selective response.} The system must differentiate
 between legitimate and attack packets, and ensure good service to
 legitimate traffic during the attack. Namely, collateral damage
-due to response must be lower than the damage suffered by
-legitimate clients in absence of response.}
+due to the response must be lower than the damage suffered by
+legitimate clients in the absence of the response.}
 \end{itemize}
 
 % ************************************************************
@@ -221,15 +222,15 @@ homogeneous nodes that perform cooperative defense. In the
 following we examine how this approach leads to poor performance
 and then describe the needed paradigm shift and transition
 methodology. Along with this discussion we give an overview of
-related work in DDoS defense field.
+related work in the DDoS defense field.
 
 \subsection{Current Paradigm}
 
-Current DDoS defense systems can be divided into auto\-n\-omous
+The current DDoS defense systems can be divided into auto\-n\-omous
 (single-point) and distributed systems. Autonomous systems consist
 of a single defense node that observes the attack and applies the
 response. Distributed systems consist of multiple defense nodes
-(frequently with same functionality) that are deployed at various
+(frequently with the same functionality) that are deployed at various
 locations and organized into a network. Nodes communicate through
 the network and coordinate their actions to achieve better overall
 defense.
@@ -250,7 +251,7 @@ of these points.
 
 A DDoS defense system positioned at the \textbf{victim network}
 facilitates easy detection because it can closely observe the
-victim and notice anomalous behavior. However, range of response
+victim and notice anomalous behavior. However, the range of response
 is limited: large-volume attacks can overwhelm the defense and
 attacks deploying legitimate-like packets force the defense system
 to inflict collateral damage during response. The differentiation
@@ -278,7 +279,7 @@ dedicate memory or processor cycles to traffic profiling. Local
 aggregate-Based Congestion Control (ACC) \cite{pushback1} is one
 example of intermediate network defense system. ACC augments
 routers in the intermediate network to detect congestion caused by
-DDoS attack and respond to it by rate-limiting high-bandwidth
+a DDoS attack and respond to it by rate-limiting high-bandwidth
 aggregates. Adjacent ACC routers can cooperate, turning this
 approach into distributed solution: the congested router that
 cannot handle the aggregate itself, issues a rate-limit request
@@ -406,7 +407,7 @@ design.
 
 \subsection{Framework Architecture}
 
-We envision peer to peer paradigm as a logical choice for
+We envision the peer to peer paradigm as a logical choice for a
 framework architecture. Peer to peer network can easily scale to a
 large number of nodes. Further, leaving the hierarchy out of the
 architecture makes the system more resilient to the attacks ---
@@ -439,8 +440,8 @@ following messages:
 generator nodes to the rest of the peer network in secure and
 authenticated fashion}
 
-\item {Rate limit requests --- each node should be able to
-communicate rate limit requests to its upstream neighbors, thus
+\item {Rate-limit requests --- each node should be able to
+communicate rate-limit requests to its upstream neighbors, thus
 controlling its incoming traffic. Upstream nodes can grant or deny
 the request and requesting node can then police the incoming
 traffic from these peers according to their behavior.}
@@ -465,7 +466,7 @@ Many networks today deploy nodes that provide alert generator
 functionality such as firewalls, intrusion detection and
 monitoring systems. Those networks could support the transition by
 simply deploying a communication layer enabling the defense system
-to deliver authenticated alerts to peer network. Core routers
+to deliver authenticated alerts to the peer network. Core routers
 already provide rate-limit and differentiated services
 functionality, and support remote installation of services through
 SNMP messages. For transition, this functionality should be
@@ -474,7 +475,7 @@ secure and authenticated fashion. Classifier functionality is not
 currently provided by a large number of networks, although it is
 offered by source-end defense systems such as
 \cite{dward,mananet}. The motivation for deployment of classifier
-nodes will be increased once framework is deployed, as networks
+nodes will be increased once the framework is deployed, as networks
 with classifier nodes will be able to offer service guarantees to
 their clients in spite of the attacks.
 
@@ -553,8 +554,8 @@ protection of legitimate traffic and (4) transparent operation
 through legacy routers. Each active defense node picks a
 \emph{stamp} and communicates it securely to its neighbors. The
 node places this stamp in the header of packets it forwards to the
-victim\footnote{For instance, the stamp could be place in IPv4
-identifier field, or in IPv6 flow identifier field.}. It also
+victim.\footnote{For instance, the stamp could be place in IPv4
+identifier field, or in IPv6 flow identifier field.} It also
 observes packets it receives from its neighbors, looking for their
 stamps. A node becomes a parent of a neighbor whose stamped
 traffic it observes. A parent sends an explicit message to its
@@ -574,7 +575,7 @@ children to inform them of their child status.
 
 To protect the packet stamping mechanism from misuse, every pair
 of neighboring nodes uses stamps unique to them, and changes the
-packet stamps on a frequent basis, using the secured
+packet stamps on a frequent basis, using a secured
 communication channel.
 
 To detect and discard false alert messages, DefCOM network only
@@ -596,14 +597,14 @@ victim-root. In Figure \ref{fig-overview}, core defense nodes 1,
 2, and 6 deploy rate-limits to stop or reduce attack traffic from
 attack nodes \emph{X}, \emph{Y} and \emph{Z} to \emph{V}.
 
-Rate limit is initially propagated from the root of the tree (node
+The rate-limit is initially propagated from the root of the tree (node
 that has no parents) downstream. Each node assigns an equal share
-of rate limit to its children and communicates this through
-\textit{rate limit requests}. The resource division created
-through this initial rate limit process can be modified through
+of its rate-limit to its children and communicates this through
+\textit{rate-limit requests}. The resource division created
+through this initial rate-limit process can be modified through
 \textit{resource requests} issued by the node to its parents.
 
-Resource request functionality must be provided by the system, as
+The resource request functionality must be provided by the system, as
 some children of a node may have greater number of legitimate
 clients upstream than other children. On the other hand, resource
 request process is particularly vulnerable to manipulation by
@@ -627,23 +628,23 @@ Defense nodes use secure packet stamping to provide different
 service levels, ensuring that the policed traffic has priority in
 resource allocation.
 
-Each defense node maintains a \textit{legitimate stamp} and a
+Each defense node maintains a \textit{approved stamp} and a
 \textit{monitored stamp}. Classifier defense nodes profile the
 traffic originating from their networks, and securely mark those
-packets that are deemed legitimate with a legitimate stamp. The
+packets that are deemed legitimate with a approved stamp. The
 rest of limited resources will be filled with suspicious traffic,
 carrying the monitored stamp. In the Figure \ref{fig-overview},
 classifier nodes 1, 5 and 7 vouch for traffic from legitimate
 clients \emph{C}. Node 9 also rate-limits traffic from legitimate
 client \emph{C}, if necessary. As this client does not have a
 classifier node to vouch for it, it is an unknown source and thus
-subject to rate-limiting. The traffic that passes a rate limit in
+subject to rate-limiting. The traffic that passes a rate-limit in
 the core node will bear monitored mark, informing downstream nodes
 that it has been policed.
 
 The rate-limit algorithm in core nodes should provide preferential
 service to marked traffic by apportioning its allowed resources
-first to legitimate traffic (that has passed through a classifier
+first to approved traffic (that has passed through a classifier
 node), then to monitored traffic (that has passed through a core
 node and has been policed) and lastly to unstamped traffic
 (containing an unknown mix of legitimate and attack traffic).
@@ -664,9 +665,9 @@ flow classification.}} \label{fig-stamping}
 A legitimate traffic flow originating in the 192 subnet is shown
 passing through defense node 5 in Figure \ref{fig-stamping}.
 Originally unstamped, it leaves defense node 5 bearing stamp 222,
-classified as legitimate traffic. Upon reaching defense node 6, it
+classified as approved traffic. Upon reaching defense node 6, it
 is restamped with stamp 012. Upon reaching defense node 8, it is
-aggregated with another incoming legitimate traffic flow (bearing
+aggregated with another incoming approved traffic flow (bearing
 stamp 002), and both flows leave this node 8 bearing stamp 101 and
 continue toward the victim. In contrast, attack traffic from the
 126 subnet is rate-limited by defense node 6, and becomes a
@@ -677,14 +678,14 @@ traffic from a legitimate client enters, is rate-limited, and
 aggregated with the 999 flow. This example shows how two stamps
 must be maintained between any two defense nodes. At this snapshot
 in time, for defense node 8 and 9, the 999 stamp defines monitored
-traffic, and the 101 stamp defines legitimate traffic.
+traffic, and the 101 stamp defines approved traffic.
 
 % ************************************************************
 \section{Conclusion}
 % ************************************************************
 \label{conclusion}
 
-Distributed denial-of-service are a major threat that cannot be
+Distributed denial-of-service is a major threat that cannot be
 addressed through isolated action of scarcely deployed defense
 nodes. Instead, various defense systems must organize into a
 framework and interoperate, exchanging information and service,
