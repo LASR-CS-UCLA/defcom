@@ -1,5 +1,8 @@
 #!/bin/sh -
-~/defcom/script/install_mod
+rmmod stamp
+sync; sync; sync
+sleep 2
+insmod ~/defcom/kernel/stamp.o my_legit=2 alloc_decay=90
 sleep 1
 cd ~/defcom
 ./stampex 131.179.187.109 0 0

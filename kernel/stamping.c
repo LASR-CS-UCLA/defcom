@@ -41,6 +41,7 @@
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(2,2,0)
 MODULE_PARM(my_legit, "i");
 MODULE_PARM(dward, "i");
+MODULE_PARM(alloc_decay, "i");
 /*
 MODULE_PARM(LOCAL_ADDRESS, "s");
 MODULE_PARM(LOCAL_MASK, "s");
@@ -52,6 +53,7 @@ int my_legit=255;
 int my_monitor=128;
 int dward=0; /* By default, do not assume DWARD is co-located */
 /* int g_victim=0; Phaseout, use variable in g_peers */
+int alloc_decay=100; /* By default, assume no decay */
 int g_rate_limit=0;
 
 unsigned int g_legit_src=1790620547; /* "131.179.186.106" */
@@ -397,13 +399,15 @@ int get_info(struct childs *app_g_peers)
     g_peers.victims.legit_alloc = g_peers.score.legit_bytes_rcvd * 
       ALLOC_GROWTH;
   /* However, no matter what, gradually decay the legit allocation: */
-  g_peers.victims.legit_alloc *= LEGIT_ALLOC_DECAY;
+  g_peers.victims.legit_alloc = (int)
+    (((float) alloc_decay) * ((float) g_peers.victims.legit_alloc) / 100.0);
 
   /* As above, for monitored traffic */
   if (g_peers.score.monitor_bytes_rcvd > g_peers.victims.monitor_alloc)
     g_peers.victims.monitor_alloc = g_peers.score.monitor_bytes_rcvd *
       ALLOC_GROWTH;
-  g_peers.victims.monitor_alloc *= MONITOR_ALLOC_DECAY;
+  g_peers.victims.monitor_alloc = (int) 
+    (((float) alloc_decay) * ((float) g_peers.victims.monitor_alloc) / 100.0);
 
   g_peers.score.good_pkts_sent = 0;
   g_peers.score.bad_pkts_sent = 0;

@@ -30,10 +30,8 @@
 /* In bytes per second.  Current demo creates about 1500 legitimate bytes at root */
 #define INIT_RL 6000
 
-/* Multiplier, applied every second, to reduce the allocation for
+/* Multiplier, applied every second, to increase the allocation for
    legitimate traffic */
-#define LEGIT_ALLOC_DECAY 0.9
-#define MONITOR_ALLOC_DECAY 0.9
 #define ALLOC_GROWTH 1
 
 enum relation_t
