@@ -1,0 +1,52 @@
+7/29/03
+
+sshl
+
+Demo is located in 
+~/mordred/flapps-jni/stage/i386-unknown-freebsd4.8/share/local_demo3.sh
+
+Request -> Directive -> Broadcast forwarding
+Service -> Add Resource > x.y.z
+
+Question: how to send a broadcast message?
+1) Service -> Add resource, some resource (doesn't matter what name is, example "a.2")
+2) Service -> Add static route
+
+----------------------------------------------------------------------
+
+cp ~scottm/play/flapps-jni/stage/i386-unknown-freebsd4.8/share/*.props .
+
+Request -> Directive -> Broadcast forwarding
+
+env CC="gcc296" ./configure --with-swig=/usr/local/bin/swig --enable-expand-templates --with-java-install=/opt/IBMJava2-131 --with-java-platform=""
+
+Also, noted that if configure runs correctly, there are no error-like
+messages.  
+
+
+To learn about configure options to eliminate errors:
+
+./configure --help
+
+To update without recursing into subdirectories:
+cvs up -l
+
+Look at "configure" file for other clues.
+
+To rerun configure, for real:
+
+rm aclocal.m4
+rm configure
+... and then cvs up to get an unmodified version of configure
+
+To determine where the executable java is:
+
+which java
+
+Compiler version needed: gcc296
+gcc -v
+
+Also try tab completing gcc2
+
+Here's what works on Mordred:
+./configure --with-swig=/work/scottm/play/i386-unknown-freebsd4/bin/swig --enable-expand-templates
