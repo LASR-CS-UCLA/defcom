@@ -98,7 +98,7 @@
 \begin{abstract}
 
 Distributed denial-of-service (DDoS) attacks present an Internet-wide
-threat.  It seems unlikely that \awk{nearly} every machine on the Internet
+threat.  It seems unlikely that every machine on the Internet
 can be completely secured.  Proposals to add defensive mechanisms to
 the fundamental Internet infrastructure will face tremendous
 challenges to actually work and be popularly accepted and deployed.
@@ -126,20 +126,20 @@ difficult due to the following reasons.
 Large number of attacking
 machines and use of source address spoofing prevents
 identification of malicious streams and their originators.}
-Additionally, the \awk{ready} availability of
-vast numbers of insecure machines connected to the Internet is \fixme{(provides?)} fertile
-ground on which to \awk{recruit} \fixme{(acquire?)} new attack zombies with automated infection
+Additionally, the availability of
+vast numbers of insecure machines connected to the Internet provides fertile
+ground on which to acquire new attack zombies with automated infection
 tools. This situation is not likely to change any time soon.
 Similarity between attack and legitimate traffic hinders early
 attack detection (before denial-of-service is achieved) and
 separation of malicious flows. Many defense
-systems thus take non-selective actions, blocking all traffic to the
-victim, legitimate and attack alike. While this stops the attack,
+systems thus take non-discriminating actions, blocking all traffic to the
+victim, legitimate and attack traffic alike. While this stops the attack,
 it inflicts collateral damage and denies service to legitimate clients
 sharing the attack path to the victim.
 
 The DDoS problem requires a solution. In this paper we argue that this solution must
-be carefully designed to meet certain time-honored principles of security and system design.
+be carefully designed to meet certain fundamental principles of security and system design.
 These principles include using distributed solutions to solve
 distributed problems, avoiding security solutions that harm legitimate
 activities, securing a defense system from external and internal threats, \awk{having a
@@ -166,10 +166,10 @@ numerous subverted machines to generate packet streams targeting a
 single host or set of hosts. A successful DDoS defense system needs to meet
 the following goals:
 \begin{enumerate}
-\item{\textbf{Accurate detection.} It detects all attacks that lead to denial-of-service to
+\item{\textbf{Accurate detection.} It detects all attacks that lead to volume-based denial-of-service to
 victim's legitimate clients. \fixme{I don't think this accurately captures what we mean. -Matt}}
 
-\item{\textbf{Effective response.} It constrains a sufficient amount of DDoS attack streams to
+\item{\textbf{Effective response.} It filters and limits a sufficient amount of DDoS attack streams to
 alleviate the denial-of-service, regardless of the attack rate or
 distribution or number of attack machines.}
 
@@ -249,52 +249,49 @@ source networks.
 
 \SubSection{No Damage to Legitimate Activities}
 %
-Security systems, by their very nature, tend to be obstructionist.
-They block or deny service.
+In an ideal world, security systems prevent unauthorized activities
+from occurring while at the same time ensuring that legitimate actions
+are always protected.  In contrast, today's security systems tend to
+be obstructionist.  They focus on blocking or denying service.  Though
+these systems can be very successful in preventing unauthorized
+access, they often do so at the risk of interrupting or interfering
+with the legitimate activities.
 %
-Thus if poorly designed or managed, they may interrupt or interfere
-with the operation of normal activities.
+%If this happens too often to a security service, it will be disabled
+%so that work can get done.
 %
-If this happens too often to a security service, it will be disabled
-so that work can get done.
-%
-In order to do its job properly, a security system must maintain a
+In order to provide true security, a security system must maintain a
 fine balance between providing security on one hand, and not
 obstructing legitimate activities on the other.
 
-Surprisingly, this concept has rarely been applied in the field of
-DDoS defense mechanisms, where the importance is even more obvious.
-%
-Most approaches cause collateral damage to legitimate traffic inbound
-on the victim of a DDoS attack.
-%
-The good traffic may get filtered or blocked along with the bad
-traffic.
-%
+Surprisingly, this concept can rarely been seen in play in the field
+of DDoS defense mechanisms.  Most approaches to DDoS defense cause
+collateral damage to legitimate traffic destined for the victim that
+the system is trying to protect.  Good traffic often has a high
+probability of being filtered or blocked along with the bad traffic.
+Thus, while the victim is no longer facing overwhelming traffic flows,
+it will likely be in no better position to continue offering service
+to legitimate clients.
+
 A successful DDoS defense must identify, protect, and avoid applying
-countermeasures to legitimate traffic.
+countermeasures to legitimate traffic.  
 %
-Otherwise it may only be adding another, additional kind of
-denial-of-service on the victim.
+%Otherwise it may only be adding another, additional kind of
+%denial-of-service on the victim.
 %
 In many cases it may be necessary for a DDoS defense mechanism to go
 one step further: give preferential treatment to legitimate traffic.
 %
-This is because most legitimate traffic will be well-behaved,
-congestion-controlled TCP/IP traffic.
-%
-Attacking traffic, whether it be UDP, TCP SYN, is quite likely to be
-misbehaving, TCP-unfriendly traffic that will hog all available
-resources.
-%
-In a fair competition for finite bandwidth or router buffer space, the
-legitimate traffic, obeying congestion-control, is likely to yield to
-the attack traffic.
+The reasoning is as follows: most legitimate traffic will be
+well-behaved, congestion-controlled TCP/IP traffic.  DDoS traffic, on
+the other hand, is quite likely to be TCP-unfriendly traffic.  In a
+fair competition for bandwidth, the legitimate traffic, obeying
+congestion-control, is likely to yield to the attack traffic.
 %
 Thus, attack traffic may have an unfair advantage.
 %
-A successful DDoS defense mechanism may need to counter that by giving
-identified legitimate traffic an unfair advantage.
+A successful DDoS defense mechanism should counter this effect by giving
+identified legitimate traffic an preferential handling.
 
 Security systems can have spectacular failures.
 %
@@ -316,7 +313,7 @@ between providing security on the one hand, while allowing service for
 legitimate activities on the other, during different conditions and
 types of failure.
 %
-Again, the relevance and importance to DDoS defense is obvious.
+The relevance and importance to DDoS defense is obvious.
 %
 A DDoS defense system must have all its failure modes analyzed.
 %
@@ -383,11 +380,14 @@ misbehaving nodes.  It must be able to determine the identities of the
 malicious nodes, isolate them, and revoke their membership in the
 system.  
 
-Lastly, the system must be robust against denial of service attacks
+Lastly, the system must be robust in the face of denial of service attacks
 against itself.  An attack must not be able to occupy the system with
-decrypting bogus messages or repeated peering attempts.  
+decrypting bogus messages or repeated peering attempts.  It must not be
+possible for an attacker to first DoS the defense system and then
+proceed to launch DDoS attacks while the defense system lies
+helpless.  
 
-\SubSection{Possibility of Adoption}
+\SubSection{Plausible Strategy for Adoption}
 
 Internet has an immense number of participants and is managed in a
 distributed manner. This means that no particular deployment
