@@ -1,3 +1,5 @@
+# Warning: Make sure that the current directory (".") is in your CLASSPATH
+# environment variable
 JAVAC = /usr/bin/javac 
 JAVAFLAGS = -deprecation
 
