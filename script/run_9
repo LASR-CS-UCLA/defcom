@@ -2,7 +2,7 @@
 rmmod stamp
 sync; sync; sync
 sleep 2
-insmod ~/defcom/kernel/stamp.o my_legit=2 alloc_decay=90
+insmod ~/defcom/kernel/stamp.o my_legit=2 alloc_decay=`cat ~/defcom/.alloc-decay` snort=`cat ~/defcom/.snort`
 sleep 1
 cd ~/defcom
 ./stampex 131.179.187.109 0 0

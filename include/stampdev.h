@@ -143,6 +143,11 @@ struct childs
    * with D-WARD
    */
   int classifier; 
+  /**
+   * True (1) if this defense node is also running an inline snort for
+   * more fancy packet filtering
+   **/
+  int inline_snort;
 };
 
 #endif

@@ -42,6 +42,7 @@
 MODULE_PARM(my_legit, "i");
 MODULE_PARM(dward, "i");
 MODULE_PARM(alloc_decay, "i");
+MODULE_PARM(snort, "i");
 /*
 MODULE_PARM(LOCAL_ADDRESS, "s");
 MODULE_PARM(LOCAL_MASK, "s");
@@ -52,7 +53,7 @@ MODULE_PARM(LOCAL_MASK, "s");
 int my_legit=255;
 int my_monitor=128;
 int dward=0; /* By default, do not assume DWARD is co-located */
-/* int g_victim=0; Phaseout, use variable in g_peers */
+int snort=0; /* By default, don't run packets through inline_snort */
 int alloc_decay=100; /* By default, assume no decay */
 int g_rate_limit=0;
 
@@ -111,7 +112,15 @@ static unsigned int nf_packet_out(unsigned int hook, struct sk_buff **pskb,
     iph->id = my_legit;
 
   iph->check = ip_fast_csum((unsigned char *)iph, iph->ihl);
-  return NF_ACCEPT;
+
+  /* If inline_snort is running on this machine and we wish to run all
+     packets through this advanced packet filter, queue the packets to
+     a user-level queue */
+  if (snort)
+    return NF_QUEUE;
+  /* Otherwise, forward the packet */
+  else
+    return NF_ACCEPT;
 }
 
 /**
@@ -126,8 +135,7 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
   int incoming_stamp;
   int known=0; /* boolean for unstamped traffic */
   int i;
-  int returnval = NF_ACCEPT;
-  int pkt_size;
+  int returnval = NF_ACCEPT;  int pkt_size;
   int ttbs; /* Total (bytes) to be sent if this packet goes through */
 
   iph = (*pskb)->nh.iph;
@@ -455,6 +463,7 @@ int init_module()
   /* Initialize data structures */
   g_peers.count = 0;
   g_peers.classifier = dward; /* Module load command-line parameter */
+  g_peers.inline_snort = snort; /* Module load command-line parameter */
 
   g_peers.victims.vaddr = 0;
   g_peers.victims.bw = 0;
