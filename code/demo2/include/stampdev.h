@@ -1,11 +1,19 @@
 #ifndef __STAMPDEV_H
 #define __STAMPDEV_H
 
+/* Major device number */
+#define STAMPDEV_MAJOR 147
+#define DEFCOMC_MAJOR  146
+
 #define	DIO_SETPEERMARK	     0
 #define	DIO_SETMYMARK	     1
 #define DIO_CHILD_DISCOVERED 2
 #define DIO_SETVICTIM        3
 #define DIO_READ             4
+
+/* Stamps DWARD uses to communicate with DefCOM */
+#define DWARD_LEGIT   123
+#define DWARD_MONITOR 321
 
 #define MAX_NEIGHBORS 4
 
@@ -34,7 +42,4 @@ struct childs
   struct stampdev peers[MAX_NEIGHBORS];
 };
 
-/* Major device number */
-#define STAMPDEV_MAJOR 147
-#define DEFCOMC_MAJOR  146
 #endif

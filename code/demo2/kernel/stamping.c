@@ -40,8 +40,8 @@
 /* Command line initialization parameter */
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(2,2,0)
 MODULE_PARM(my_legit, "i");
+MODULE_PARM(dward, "i");
 /*
-MODULE_PARM(drop, "i");
 MODULE_PARM(LOCAL_ADDRESS, "s");
 MODULE_PARM(LOCAL_MASK, "s");
 */
@@ -50,11 +50,11 @@ MODULE_PARM(LOCAL_MASK, "s");
 /* stamps kernel module uses for this defense node, forwarding traffic */
 int my_legit=255;
 int my_monitor=128;
+int dward=0; /* By default, do not assume DWARD is co-located */
 int g_victim=0;
 int g_rate_limit=0;
 
-/* "131.179.186.106" */
-unsigned int g_legit_src=1790620547;
+unsigned int g_legit_src=1790620547; /* "131.179.186.106" */
 
 /* Global table of peers and known stamps, known children */
 struct childs g_peers;
@@ -96,6 +96,20 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 
   iph = (*pskb)->nh.iph;
   incoming_stamp=iph->tos;
+  if (dward)
+    {
+      if (incoming_stamp == DWARD_LEGIT)
+	{
+	  iph->tos = my_legit;
+	  known = 1;
+	}
+      else
+	if (incoming_stamp == DWARD_MONITOR)
+	  {
+	    iph->tos = my_monitor;
+	    known = 1;
+	  }
+    }
   for(i=0; i<g_peers.count; i++)
     {
       if (g_peers.peers[i].legit == incoming_stamp)
@@ -128,8 +142,6 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	}
     } 
   /* Unstamped packets are rate limited and stamped as monitored */
-  /* Eventually for this version we will *only* apply rate limits to 
-     unstamped traffic */
   if (!known)
     {
       /* printk("Unstamped traffic detected: %d\n", incoming_stamp); */
@@ -145,6 +157,8 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	  else
 	    {
 	      iph->tos=my_monitor;
+	      /* For this version we will *only* apply rate limits to
+		 unstamped traffic.  This is a simple 50% drop. */
 	      g_rate_limit = !g_rate_limit;
 	      if (g_rate_limit)
 		{
