@@ -1,0 +1,11 @@
+ifconfig eth0 131.179.185.103 netmask 255.255.255.0 broadcast 131.179.185.255
+ifconfig eth0 up
+ifconfig eth1 131.179.184.103 netmask 255.255.255.0 broadcast 131.179.184.255
+ifconfig eth1 up
+route add -net 131.179.185.0/24 eth0
+route add -net 131.179.187.0/24 gw seven eth0
+route add -net 131.179.188.0/24 gw seven eth0
+route add -net 131.179.186.0/24 gw seven eth0	
+route add -net 131.179.184.0/24 gw seven eth1
+ip route add 0.0.0.0/0 gw seven eth0
+echo 1 >> /proc/sys/net/ipv4/ip_forward
