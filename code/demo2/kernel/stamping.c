@@ -75,7 +75,7 @@ static unsigned int nf_packet_out(unsigned int hook, struct sk_buff **pskb,
   iph->check = 0;
 
   /* if a packet originates from this host, stamp it legit */
-  if (iph->tos == 0)
+  if (g_victim != 0 && iph->daddr == g_victim && iph->tos == 0)
     iph->tos = my_legit;
 
   iph->check = ip_fast_csum((unsigned char *)iph, iph->ihl);
@@ -132,13 +132,18 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
       printk("Unstamped traffic detected: %d\n", incoming_stamp);
       /* Only rate-limit/stamp traffic part of victim-rooted traffic tree */
       /* Until alert generation propagates */
-      /*      if (g_victim != 0 && iph->daddr == g_victim) */
-      /* To simulate the integration with DWARD, assume traffic with
-         source addr == to machine 8 is a legitimate source */
-      if (iph->saddr == g_legit_src)
-	iph->tos=my_legit;
-      else
-	iph->tos=my_monitor;
+      if (g_victim != 0 && iph->daddr == g_victim)
+	{
+	  /* To simulate the integration with DWARD, assume traffic with
+	     source addr == to machine 8 is a legitimate source */
+	  if (iph->saddr == g_legit_src)
+	    iph->tos=my_legit;
+	  else
+	    {
+	      iph->tos=my_monitor;
+	      return NF_DROP;
+	    }
+	}
     }
 
   return NF_ACCEPT;
@@ -149,7 +154,8 @@ static unsigned int nf_packet_passing(unsigned int hook, struct sk_buff **pskb,
 				      const struct net_device *outdev, 
 				      int (*okfn)(struct sk_buff *)) 
 { 
-  nf_packet_in(hook, pskb, indev, outdev, okfn);
+  if (nf_packet_in(hook, pskb, indev, outdev, okfn) == NF_DROP)
+    return NF_DROP;
   return nf_packet_out(hook, pskb, indev, outdev, okfn);
 }
 
@@ -182,11 +188,11 @@ int setpeerstamp(__u32 peer, int legit, int monitor)
     }
   if (!found)
     {
-      printk("Adding new peer to table.\n");
       g_peers.peers[g_peers.count].peer = peer;
       g_peers.peers[g_peers.count].monitor = monitor;
       g_peers.peers[g_peers.count].legit = legit;
       g_peers.count++;
+      printk("Adding new peer to table.  Count=%d\n", g_peers.count);
     }
 
   return 1;
@@ -262,6 +268,7 @@ int init_module()
 void cleanup_module()
 {
   devfs_unregister_chrdev(STAMPDEV_MAJOR, "stamp");
+  devfs_unregister_chrdev(DEFCOMC_MAJOR, "defcomc");
   nf_unregister_hook(&forward_chain); 
   /*
   nf_unregister_hook(&output_chain); 

@@ -64,13 +64,14 @@ static int defcomcdev_ioctl(struct inode *inode, struct file *file,
 			    unsigned int cmd, unsigned long arg)
 {
   struct childs parms;
-
+  /*
   if (copy_from_user(&parms, (struct childs *)arg, sizeof(struct childs)))
     return(-EFAULT);
+  */
   printk("App queried kernal for table info\n");
   switch (cmd) {
   case DIO_READ:
-    return get_info(parms);
+    return get_info((struct childs *)arg);
   default:
     return -2;
   }

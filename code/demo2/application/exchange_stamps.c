@@ -117,12 +117,12 @@ void log_peer_table()
 
   fprintf(log_fs, "Count: %d\n", g_peers.count);
   if (g_peers.count > 0)
-    fprintf(log_fs, "            Peer   Legit Monitor   Child\n");
+    fprintf(log_fs, "            Peer    Legit  Monitor    Child\n");
   for (i=0; i < g_peers.count; i++)
     {
       /* 131.131.132.132 */
       p.s_addr = g_peers.peers[i].peer;
-      fprintf(log_fs, "%16s %8d %8d %8d\n", 
+      fprintf(log_fs, "%16s %8x %8x %8d\n", 
 	      inet_ntoa(p), 
 	      g_peers.peers[i].legit, 
 	      g_peers.peers[i].monitor, 
@@ -163,11 +163,11 @@ int main(int argc, char** argv)
       return -1;
     }
 
-  if(atoi(argv[1])==1)
+  if(atoi(argv[1])!=0)
     {
       inet_aton(argv[2], &to_addr);
       printf("Victim: %s\n",inet_ntoa(to_addr));
-      attack=1;
+      attack=atoi(argv[1]);
     }
 
   stamp_fd = open("/dev/stamp",O_RDONLY);
@@ -220,11 +220,9 @@ int main(int argc, char** argv)
 
   while(TRUE)
     {
-      printf("Enter Legit Stamp: ");
-      scanf("%d",&legit);
-      printf("Enter Monitored Stamp: ");
-      scanf("%d",&monitor);
-      printf("Legit is %d\nMonitor is %d\n",legit,monitor);
+      legit = rand()%100;
+      monitor = rand()%200+100;
+      printf("Legit is %d      Monitor is %d\n",legit,monitor);
       buffer[0] = STMPPKT;
       strncpy(buffer+1, &legit, sizeof(legit));
       strncpy(buffer+sizeof(legit)+1, &monitor, sizeof(monitor));
@@ -246,6 +244,8 @@ int main(int argc, char** argv)
 	  signal_attack(0, buffer);
 	  attack = 0;
 	}
+      else if(attack>0)
+	attack--;
     }
   return 0;
 }
