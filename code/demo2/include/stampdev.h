@@ -16,6 +16,10 @@
 #define DWARD_LEGIT   123
 #define DWARD_MONITOR 321
 
+/* Used by the oracle, or perfect-knowledge */
+#define GOOD_PKT 1
+#define BAD_PKT  2
+
 #define MAX_NEIGHBORS 4
 #define GUI_ADDR "131.179.192.145"
 
@@ -74,6 +78,17 @@ struct stampdev
   unsigned int victim;
 };
 
+struct score_t
+{
+  int good_pkts_sent;
+  int bad_pkts_sent;
+  int pkts_rcvd;
+
+  int good_bytes_sent;
+  int bad_bytes_sent;
+  int bytes_rcvd;
+};
+
 struct childs
 {
   /* Est. size: 8 bytes */
@@ -81,6 +96,7 @@ struct childs
 
   int count;                /* Number of defined peers, <= MAX_NEIGHBORS */
   struct stampdev peers[MAX_NEIGHBORS]; /* Est. size: */
+  struct score_t score;
 };
 
 #endif

@@ -39,7 +39,6 @@ int g_cur_tab=0;
 struct in_addr g_my_ip;
 struct in_addr g_gui_addr;
 
-
 /* Tells the kernel module to update it's table entry for the legit
  * and monitored stamps for a particular neighbor peer.  The stamps
  * are pulled out of the control packet payload, which is passed to
@@ -67,7 +66,7 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
   int pkt_size;
 
   /* Populate a gui packet payload */
-  pkt_size = sprintf(gui_pld, "1 %d %d\n", g_my_ip.s_addr, d.victim);
+  pkt_size = sprintf(gui_pld, "1 %d %d,\n", g_my_ip.s_addr, d.victim);
   printf("Sending attack detected packet to GUI:\n%s", gui_pld);
   defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
 
@@ -137,7 +136,6 @@ void stamp_client()
   }
 }
 
-
 void log_peer_table()
 {
   int i;
@@ -186,7 +184,7 @@ void send_to_gui()
 	  g_peers[g_cur_tab].peers[i].pppv.relation !=
 	  g_peers[prev].peers[i].pppv.relation)
 	{
-	  pkt_size = sprintf(gui_pld, "4 %d %d\n", g_my_ip.s_addr, 
+	  pkt_size = sprintf(gui_pld, "4 %d %d,\n", g_my_ip.s_addr, 
 			     g_peers[g_cur_tab].peers[i].peer);
 	  printf("Sending child discovery packet to GUI:\n%s", gui_pld);
 	  defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);

@@ -95,6 +95,8 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
   int known=0; /* boolean for unstamped traffic */
   int i;
 
+  g_peers.score.pkts_rcvd++;
+
   iph = (*pskb)->nh.iph;
   incoming_stamp=iph->id;
   if (dward)
@@ -246,6 +248,13 @@ int get_info(struct childs *app_g_peers)
 	       sizeof(struct childs));
 
   /* Reset packet statistics */
+  g_peers.score.good_pkts_sent = 0;
+  g_peers.score.bad_pkts_sent = 0;
+  g_peers.score.pkts_rcvd = 0;
+  g_peers.score.good_bytes_sent = 0;
+  g_peers.score.bad_bytes_sent = 0;
+  g_peers.score.bytes_rcvd = 0;
+
   g_peers.victims.unstamp_pkt = 0;
   for (i=0; i<g_peers.count; i++)
     {
@@ -272,6 +281,14 @@ int init_module()
   g_peers.victims.vaddr = 0;
   g_peers.victims.unstamp_pkt = 0;
   g_peers.count = 0;
+
+  g_peers.score.good_pkts_sent = 0;
+  g_peers.score.bad_pkts_sent = 0;
+  g_peers.score.pkts_rcvd = 0;
+  g_peers.score.good_bytes_sent = 0;
+  g_peers.score.bad_bytes_sent = 0;
+  g_peers.score.bytes_rcvd = 0;
+
   for (i=0; i<MAX_NEIGHBORS; i++)
     {
       g_peers.peers[i].peer = 0;
