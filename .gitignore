@@ -27,5 +27,7 @@ _$*
 core
 # CVS default ignores end
 .peer
+.gui
+*.class
 stampex
 log
