@@ -57,9 +57,11 @@ struct AggList{
   struct Aggregate agg[MAXAGGLISTSIZE];
 };
 
+//external function declarations
 extern void identify_aggregate(struct AggList *);
-extern struct AggList* refresh();
-extern struct AggList* HighDropProp(struct AggList *);
+extern void refresh(struct AggList *);
+extern void HighDropProp(struct AggList *);
 extern void AlwaysProp(struct AggList *);
+extern void addaggregate(struct AggList *);
 
 #endif

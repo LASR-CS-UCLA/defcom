@@ -93,6 +93,9 @@ void simple_net_client()
   socklen_t len;
   fd_set readfds;
 
+  sleep(2);
+
+  printf("simple net client called\n");
   FD_CLR(socket_fd, &readfds);
   FD_SET(socket_fd, &readfds);
   while (1)
@@ -105,9 +108,12 @@ void simple_net_client()
       if (FD_ISSET(socket_fd,&readfds))
 	{
 	  // read to buffer
+	  printf("reading from socket\n");
 	  length = recvfrom(socket_fd, buffer, sizeof(buffer), 0, 
 			    (struct sockaddr_in *) &neigh_addr, &len);
-	  
+	  printf("length = %d\n", length);
+
+	  printf("calling handle message\n");
 	  handle_message((char *)&buffer, sizeof(buffer), 
 			 (struct sockaddr_in*) &neigh_addr);
 	}

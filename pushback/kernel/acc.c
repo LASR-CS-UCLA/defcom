@@ -63,11 +63,13 @@ double LowerBound;        //hold arrival rate of largest non rate limited agg
  *
  * @param AggList* HighDropProp
  **/
-struct AggList* HighDropProp(struct AggList* agg){
+void HighDropProp(struct AggList* app_agg){
 
-  agg = &RateLimit;
-  return agg;
-
+  printk("HDP called\n");
+  //copy RateLimit into application memory
+  copy_to_user((void *)app_agg, (const void*) &RateLimit, 
+	       sizeof(struct AggList));
+ 
 }//end HighDropProp
 
 
@@ -79,6 +81,7 @@ struct AggList* HighDropProp(struct AggList* agg){
  **/
 double minimum(double a, double b){ 
 
+  printk("minimum called. a: %f  b: %f\n", a, b);
   if(a <= b) return a;
   else return b;
 
@@ -91,13 +94,13 @@ double minimum(double a, double b){
  * if they should be removed from the RateLimit list or not.  If they are not
  * removed, then the L is updated and time_in_list is incremented by T_REFRESH
  */
-struct AggList* refresh(){
+void refresh(struct AggList* app_agg){
   double Limit_total = 0, Arrival_total = 0, R_in, R_excess;
   double L;
   int i;
 
-  pshreq.size = 0;
-
+  printk("refresh called\n");
+  
   //calculate total limit and arrival rates
   for(i = 0; i < RateLimit.size; i++){
 
@@ -151,6 +154,7 @@ struct AggList* refresh(){
       if(RateLimit.agg[i].time_in_list > 2*T_REFRESH){
 	
 	//copy the aggregate to the pushback request agglist we will return
+	printk("adding prefix: %u to pshreq\n", RateLimit.agg[i].prefix);
 	pshreq.agg[pshreq.size].prefix = RateLimit.agg[i].prefix;
 	pshreq.agg[pshreq.size].prefix_size = RateLimit.agg[i].prefix_size;
 	pshreq.agg[pshreq.size].limit = RateLimit.agg[i].limit;
@@ -165,7 +169,9 @@ struct AggList* refresh(){
 
   }//end for
   
-  return &pshreq;
+  //copy pshreq into application memory
+  copy_to_user((void *)app_agg, (const void*) &pshreq, 
+	       sizeof(struct AggList));
 
 }//end refresh function
 
@@ -282,7 +288,8 @@ void addaggregate(struct AggList *agg){
 	  RateLimit.agg[RateLimit.size].count = agg->agg[j].count;
 	  RateLimit.agg[RateLimit.size].limit = agg->agg[j].limit;
 	  RateLimit.agg[RateLimit.size].time_in_list = 0;
-	  printk("prefix %d %u\n", j, RateLimit.agg[RateLimit.size].prefix);
+	  printk("prefix %d %u added to RateLimit\n", j, 
+		 RateLimit.agg[RateLimit.size].prefix);
 	  RateLimit.size++;
 	  j++;
 
@@ -294,7 +301,7 @@ void addaggregate(struct AggList *agg){
 
   }//end else
 
-}
+}//end addaggregate function
 
 
 /**
@@ -307,6 +314,7 @@ void addaggregate(struct AggList *agg){
  **/
 void AlwaysProp(struct AggList* agg){
 
+  printk("AP called\n");
   addaggregate(agg);
 
 }//end AlwaysProp
@@ -331,6 +339,7 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
   int temp_size;                        //size of temp array
   struct Aggregate t;			//a temp variable used for swapping
 
+  printk("limit function called. L = %f\n", L);
   for(i = 0; i < List_new_size; i++){
 
     j = 0;
@@ -466,6 +475,7 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
   while(i < j){
     //go till i equals min of MAXSESSIONS and temp_size
     
+    printk("RateLimit gets prefix %u from temp\n", temp[temp_size-1-i].prefix);
     RateLimit.agg[i].prefix = temp[temp_size-1-i].prefix;
     RateLimit.agg[i].prefix_size = temp[temp_size-1-i].prefix_size;
     RateLimit.agg[i].agg_arr = temp[temp_size-1-i].agg_arr;
@@ -517,6 +527,7 @@ void identify_aggregate(struct AggList *Clusters){
   double R_excess,    //will hold value of excess arrival rate
     L = 0;	              //will hold rate limit for an aggregate
 
+  printk("identify aggregate called\n");
   //total up number of drops
   for(i = 0; i < Clusters->size; i++) total_drops += Clusters->agg[i].count;
   
@@ -609,6 +620,7 @@ int init_module()
 /** Restore function, called when a module is unloaded **/
 void cleanup_module()
 {
+  printk("cleaning up\n");
   devfs_unregister_chrdev(ACCDEV_MAJOR, "accdev");
   devfs_unregister_chrdev(ACCREAD_DEV_MAJOR, "accread_dev");
   nf_unregister_hook(&forward_chain); 

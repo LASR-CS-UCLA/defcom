@@ -136,55 +136,65 @@ void send_request_message(struct in_addr dest, struct request_message *msg)
  **/
 void timer_call(){
 
-  struct AggList* agg;
+  struct AggList agg;
   struct request_message my_requests;
   struct in_addr out;
   int i;
 
+  sleep(3);//allow for setup time in kernel
+
   while(1){
 
+    printf("timer call called\n");
     pthread_mutex_lock(&mutey);
-    agg = (struct AggList*) ioctl(accdev_fd, DIO_PUSHBACKTIMER, agg);
+    ioctl(accdev_fd, DIO_PUSHBACKTIMER, &agg);
     pthread_mutex_unlock(&mutey);
     
-    my_requests.cong_sig_size = agg->size; //set the number of signatures
-    //add signatures we want to send to our neighbors to a pushback req msg
-    for(i = 0; i < agg->size; i++){
+    printf("Made kernel call to get pshreq aggregates\n");
 
-      my_requests.sig[i].value[0] = agg->agg[i].prefix;
-      my_requests.sig[i].type = 1;
-      my_requests.sig[i].length = 32;
-      my_requests.sig[i].reserved_and_valuesize = agg->agg[i].prefix_size;
+    my_requests.cong_sig_size = agg.size; //set the number of signatures
+    //add signatures we want to send to our neighbors to a pushback req msg
+    for(i = 0; i < agg.size; i++){
+
+      my_requests.sig[i].value[0] = agg.agg[i].prefix;
+      my_requests.sig[i].type = (char) 1;
+      my_requests.sig[i].length = (char) 32;
+      my_requests.sig[i].reserved_and_valuesize = 
+	(unsigned short) agg.agg[i].prefix_size;
 	
     }//end for
       
     //add remaining field data, these can all be adjusted
     //if(ALARM == 1) set ptype to 1 if malicious, this can be added later
-    my_requests.ptype_srmode = 0;
-    my_requests.max_depth = 16;
-    my_requests.depth_in_tree = 0;
-    my_requests.reserved = 0;
+    my_requests.ptype_srmode = (char) 0;
+    my_requests.max_depth = (char) 16;
+    my_requests.depth_in_tree = (char) 0;
+    my_requests.reserved = (char) 0;
     my_requests.expiration_time = 10000;//this should be 10 seconds
     my_requests.status_frequency = 5000;//this should be 5 seconds
-    my_requests.req_header.version_ADF = 0;
-    my_requests.req_header.msg_type = 0;
-    my_requests.req_header.ID = ID++;
+    my_requests.req_header.version_ADF = (char) 0;
+    my_requests.req_header.msg_type = (char) 0;
+    my_requests.req_header.ID = (unsigned short) ID++;
     my_requests.req_header.source_IP = MY_IP;
     my_requests.req_header.sender_IP = MY_IP;
     
     // Send requests to neighbors.
     
+    printf("sending kernel's request list to:\n");
     for(i = 0; i < my_neighbors.size; i++){//send to the neighbors
       
       out.s_addr = my_neighbors.neighbors[i];//store destination IP in s_addr
+      printf("%u with max depth: %d and my depth: %d\n", 
+	     out.s_addr, my_requests.max_depth, my_requests.depth_in_tree); 
       send_request_message(out, &my_requests);
       
-    }
+    }//end for
+       
     sleep(T_REFRESH);
-    
-  }
+ 
+  }//end while
 
-}
+}//end timer call function
 
 /**
  * This function is used to initialize the application threads that will
@@ -211,18 +221,19 @@ void initApplication(){
     printf("ERROR READING MY_IP\n");
     exit(1);
 
-  }
+  }//end if
 
   inet_aton(buffer, &in); //set MY_IP to be the first line of neighbors.txt
   MY_IP = in.s_addr;
+  printf("My IP: %u\n", MY_IP);
 
   //read from file and fill neighbors list
   while((fgets(buffer, 80, neigh) != NULL) && 
 	(my_neighbors.size < MAXNEIGHBORS)){ 
     
-    printf("IP: %s", buffer);
     inet_aton(buffer, &in);//place converted IP into in_addr
     my_neighbors.neighbors[my_neighbors.size] = in.s_addr; 
+    printf("neighbors IP: %u\n", my_neighbors.neighbors[my_neighbors.size]);
     //copy from s_addr to neighbors array
     
     my_neighbors.size++; //increase count of aggregates
@@ -254,7 +265,7 @@ void receive_request_message(struct request_message *msg){
   int i, j, match = 0, maxd = (int) msg->max_depth;
   unsigned int psize;
   struct in_addr out;
-  struct AggList* RLcopy;
+  struct AggList RLcopy, temp;
   struct AggList newAggs; //to be passed to kernel to add to rate lim agg list
   struct request_message my_requests;
  
@@ -266,7 +277,8 @@ void receive_request_message(struct request_message *msg){
   newAggs.size = 0;
   PType = (msg->ptype_srmode & pmask) >> 4;//get most sig 4 bits of ptype field
   SRMode = (msg->ptype_srmode & srmask);   //get least sig 4 bits of srmode 
-  printf("PType: %d  SRMode: %d\n", PType, SRMode);
+  printf("ptype_srmode: %d  PType: %d  SRMode: %d  maxd: %d  depth: %d\n",
+	 msg->ptype_srmode, PType, SRMode, maxd, msg->depth_in_tree);
 
   //conditions of propagation
   if((maxd == 255) || 
@@ -285,8 +297,12 @@ void receive_request_message(struct request_message *msg){
     case 0: //HI_DROP_PROP, rate limiting, normal mode
       //figure out who to propagate to and if necessary
       
+      printf("HI_DROP_PROP req message received\n");
+
       pthread_mutex_lock(&mutey);
-      RLcopy = (struct AggList*) ioctl(accdev_fd, DIO_PUSHBACKHDP, &RLcopy);
+      ioctl(accdev_fd, DIO_PUSHBACKHDP, &RLcopy);
+      
+      temp.size = 0;
       for(i = 0; i < msg->cong_sig_size; i++){
 	
 	psize = 255 & msg->sig[i].reserved_and_valuesize; 
@@ -294,10 +310,10 @@ void receive_request_message(struct request_message *msg){
 
 	match = 0;
 	
-	for(j = 0; j < RLcopy->size; j++){
+	for(j = 0; j < RLcopy.size; j++){
 	  
 	 //check if sig prefix matches RateLimit prefix masked to size of sig's
-	  if(msg->sig[i].value[0] == (RLcopy->agg[j].prefix &((2^psize) - 1))){
+	  if(msg->sig[i].value[0] == (RLcopy.agg[j].prefix &((2^psize) - 1))){
 	    
 	    //add this prefix to the propagate list
 	    my_requests.sig[my_requests.cong_sig_size].value[0] = 
@@ -310,16 +326,16 @@ void receive_request_message(struct request_message *msg){
 	      msg->sig[i].reserved_and_valuesize;	    
 	   
 	   //find minimum of two limits for aggregate and add to BW_limit field
-	    if(msg->BW_limit/msg->cong_sig_size < RLcopy->agg[j].limit){
+	    if(msg->BW_limit/msg->cong_sig_size < RLcopy.agg[j].limit){
 
 	      my_requests.BW_limit = my_requests.BW_limit + 
 		msg->BW_limit/msg->cong_sig_size;
-	      RLcopy->agg[j].limit = msg->BW_limit/msg->cong_sig_size;
+	      RLcopy.agg[j].limit = msg->BW_limit/msg->cong_sig_size;
 	      //adjust RL's limit
 
 	    }//end if
 	    else my_requests.BW_limit = my_requests.BW_limit +
-		   RLcopy->agg[j].limit;
+		   RLcopy.agg[j].limit;
 	    
 	    my_requests.cong_sig_size++; //increase size count
 	    
@@ -329,19 +345,21 @@ void receive_request_message(struct request_message *msg){
 	}//end for
 	
 	//if no match is found, then add aggregate to RateLimit list
-	if((match == 0) && (RLcopy->size + 1 < MAXAGGLISTSIZE)){
+	if((match == 0) && (RLcopy.size + temp.size < MAXAGGLISTSIZE)){
 	  
-	  RLcopy->agg[RLcopy->size].prefix = msg->sig[i].value[0];
-	  RLcopy->agg[RLcopy->size].prefix_size = psize;
-	  RLcopy->agg[RLcopy->size].limit = msg->BW_limit/msg->cong_sig_size;
-	  RLcopy->agg[RLcopy->size].count = 0;
-	  RLcopy->agg[RLcopy->size].agg_arr = 0;
-	  RLcopy->agg[RLcopy->size].time_in_list = 0;
-	  RLcopy->size++;
+	  temp.agg[temp.size].prefix = msg->sig[i].value[0];
+	  temp.agg[temp.size].prefix_size = psize;
+	  temp.agg[temp.size].limit = msg->BW_limit/msg->cong_sig_size;
+	  temp.agg[temp.size].count = 0;
+	  temp.agg[temp.size].agg_arr = 0;
+	  temp.agg[temp.size].time_in_list = 0;
+	  temp.size++;
 
 	}//end if
 
       }//end for
+
+      ioctl(accdev_fd, DIO_PUSHBACKADD, &temp);//add temp to RateLimit list
       pthread_mutex_unlock(&mutey);
     
       //add remaining field data
@@ -366,9 +384,12 @@ void receive_request_message(struct request_message *msg){
        * which IP traffic to this router by viewing the drop log of this router
        * and associating the dropped packets with their source router.
        */
+      printf("propagating hi drop prop list to:\n");
       for(i = 0; i < my_neighbors.size; i++){//send to the neighbors
 
 	out.s_addr = my_neighbors.neighbors[i];//store destination IP in s_addr
+	printf("%u with max depth: %d and my depth: %d\n",
+	       out.s_addr, my_requests.max_depth, my_requests.depth_in_tree);
 	send_request_message(out, &my_requests);
 
       }//end for
@@ -377,6 +398,8 @@ void receive_request_message(struct request_message *msg){
     case 1: //ALWAYS_PROP, rate limiting, usually knowledge of malice indicated
       //figure out who to propagate to
      
+      printf("ALWAYS_PROP req message received\n");
+
       msg->depth_in_tree++; //set a couple fields
       msg->req_header.sender_IP = MY_IP;
 
@@ -398,10 +421,13 @@ void receive_request_message(struct request_message *msg){
       //add new aggs direct to kernel
       pthread_mutex_unlock(&mutey);
 
+      printf("propagating always prop list to:\n");
       //send message propagated directly to neighbors
       for(i = 0; i < my_neighbors.size; i++){//send to the neighbors
 
 	out.s_addr = my_neighbors.neighbors[i];//store destination IP in s_addr
+	printf("%u with max depth: %d and my depth: %d\n",
+	       out.s_addr, my_requests.max_depth, my_requests.depth_in_tree);
 	send_request_message(out, msg);
 
       }//end for
@@ -410,15 +436,20 @@ void receive_request_message(struct request_message *msg){
     case 2: //DUMMY_PROP, no rate limiting
       //figure out who to propagate to and go to MaxDepth
       
+      printf("DUMMY_PROP req message received\n");
+
       msg->depth_in_tree++; //set a couple fields
       msg->req_header.sender_IP = MY_IP;
 
       /* Add status returning info that is sent to the source of the request */
 
+      printf("propagating dummy prop list to:\n");
       //send message propagated directly to neighbors
       for(i = 0; i < my_neighbors.size; i++){//send to the neighbors
 
 	out.s_addr = my_neighbors.neighbors[i];//store destination IP in s_addr
+	printf("%u with max depth: %d and my depth: %d\n",
+	       out.s_addr, my_requests.max_depth, my_requests.depth_in_tree);
 	send_request_message(out, msg);
 
       }//end for
@@ -474,12 +505,14 @@ void handle_message(const unsigned char* buffer, int buflen,
 /* Main program */
 int main(int argc, char** argv)
 { 
-  
-  initApplication();
 
   set_agglist();
   initKernelList();
-
+  initApplication();  
+  
+  printf("sleeping\n");
+  sleep(17);
+  printf("about to close\n");
   close(accdev_fd);
   return 0;
 }

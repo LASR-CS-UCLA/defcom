@@ -70,19 +70,33 @@ static int accdev_ioctl(struct inode *inode, struct file *file,
     return(-EFAULT);
   printk("Got from app aggregates\n");
   switch (cmd) {
-  case DIO_PUSHBACKADD: //add the cluster list to the kernel's rate limit list
+  case DIO_PUSHBACKID: //add the cluster list to the kernel's rate limit list
+    printk("ident agg kernel call\n");
     identify_aggregate(&parms);
+    return 1;
+    break;
   case DIO_PUSHBACKTIMER://review rate limits
-    return (int) refresh();
+    printk("Timer call to kernel\n");
+    refresh(&parms);
+    return 1;
   case DIO_PUSHBACKHDP://HI_DROP_PROP
-    return (int) HighDropProp(&parms);
+    printk("HDP call to kernel\n");
+    HighDropProp(&parms);
+    return 1;
   case DIO_PUSHBACKAP://ALWAYS_PROP
+    printk("AP call to kernel\n");
     AlwaysProp(&parms);
+    break;
     // case DIO_PUSHBACKDP://DUMMY_PROP
-    //DummyProp();  
+    //DummyProp(); 
+  case DIO_PUSHBACKADD://Add direct to RateLimit
+    printk("AP call to kernel\n");
+    addaggregate(&parms);
+    break; 
   default:
     return -2;
   }
+  return -3;
 }
 
 static struct file_operations accdev_fops = {
