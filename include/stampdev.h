@@ -20,9 +20,10 @@
 #define BAD_PKT  255
 
 #define MAX_NEIGHBORS 4
-#define GUI_ADDR "216.86.210.153" 
-/*
-#define GUI_ADDR "131.179.32.219" 
+/*#define GUI_ADDR "216.86.210.153"*/ 
+
+#define GUI_ADDR "131.179.32.219"
+/* 
 #define GUI_ADDR "131.179.192.145"
 */
 
