@@ -14,7 +14,7 @@
 
   <property name="src" location="./edu/ucla/cs/defcom/stamping_thread"/>
   <property name="build.dir" location="generated_java"/>
-  <property name="package.name" value="edu/ucla/cs/defcom/stamping_thread"/>
+  <property name="package.name" value="edu/ucla/cs/defcom"/>
 
   <!-- Jikes Java compiler flags (if used) -->
   <property name="build.compiler.emacs" value="true"/>
@@ -58,7 +58,7 @@
     <javac destdir="${build.dir}"
 	   deprecation="off"
 	   debug="${java.debug}">
-      <src path="edu/ucla/cs/defcom/defcom_flapps/"/>
+      <src path="edu/ucla/cs/defcom/"/>
     </javac>
 
 <!-- 

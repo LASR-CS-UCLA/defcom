@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+
+<!--
+  A "default" FLAPPS BEEP listener peer configuration, 
+-->
+
+<peer listen="20543">
+  <!--
+    Add BEEP's TLS tuning profile.
+
+    N.B.: This is OPTIONAL. This will allow FLAPPS peers initiating a
+    session with this listening peer to use TLS. However, if it's not
+    specified, then no harm's done.
+
+    The FLAPPS routing channel and request channel profiles are
+    automagically registered and do not need to be specified here.
+  -->
+
+  <profile uri="http://iana.org/beep/TLS"
+           class="org.beepcore.beep.profile.tls.jsse.TLSProfileJSSE"/>
+
+  <!--
+    Initiate a session with another FLAPPS BEEP-capable peer
+  -->
+
+  <initiate host="localhost" port="20544"/>
+</peer>
