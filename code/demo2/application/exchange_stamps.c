@@ -49,7 +49,7 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
 {
   struct stampdev d;
   int i;
-  d.victim = (unsigned int) *(buffer+1);
+  d.victim = *((in_addr_t *) (buffer+1));
 
   /* send all peers, except the peer who sent you the message, an attack
      signal with victim IP address (currently can be propagated forever 
