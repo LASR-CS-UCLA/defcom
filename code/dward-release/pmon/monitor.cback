@@ -1,0 +1,83 @@
+#include <stdio.h>
+#include <math.h>
+#include <asm/types.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <time.h>
+#include <unistd.h>
+#include <sys/timex.h>
+#include <sys/timeb.h>
+
+#include "prefix.config"
+#include "flow_stats.h"
+#include "conn_stats.h"
+#include "ID.h"
+
+int monmemory = 0;
+
+
+/* Debug file for monitor statistics */
+FILE* mondebug;
+
+/* Debug flag */
+extern int DEBUG;
+
+/* Threads that will update hash tables */
+
+/* Observes every packet that libpcap utility detected and uses
+   it to update statistics */
+void report_monitor(double curtime, char* source, int sport, 
+		    char* destination, int dport, int length, int id)
+{
+  __u32 temp;
+   temp = ((__u32)(~0)) << (__u32)(LOCAL_MASK);
+  if (((ntohl(inet_addr(destination)) & temp) 
+       != (ntohl(inet_addr(LOCAL_ADDRESS)) & temp))
+      && ((ntohl(inet_addr(source)) & temp) 
+	  == (ntohl(inet_addr(LOCAL_ADDRESS)) & temp)))
+        {  
+	  /* outgoing packet, source is local address and destination
+	     is foreign address */
+	  if (TRUE)//find_id(source,sport,destination,dport,id) == NOT_FOUND)
+	    {
+	      update_flow(destination,OUT,length);
+	      update_conn(source,destination,sport,dport,OUT,length,TCP);
+	      insert_id(source,sport,destination,dport,id,curtime);
+	      if (DEBUG > 1)
+		{
+		  fprintf(mondebug,
+			  "\n%ld %f Packet from %s %d to %s %d length %d\n",
+			  time(0), curtime, source, sport, destination, dport, length);
+		  fflush(mondebug);
+		}
+
+	    }
+	}
+  else if 
+    (((ntohl(inet_addr(destination)) & temp) 
+      == (ntohl(inet_addr(LOCAL_ADDRESS)) & temp))
+      && ((ntohl(inet_addr(source)) & temp) 
+	  != (ntohl(inet_addr(LOCAL_ADDRESS)) & temp)))
+        {  
+	  /* incoming packet, source is foreing address and destination
+	     is local address */
+	  if (TRUE)//find_id(destination,dport,source,sport,id) == NOT_FOUND)
+	    {
+	      update_flow(source,IN,length);
+	      update_conn(destination,source,dport,sport,IN,length,TCP);
+	      insert_id(destination,dport,source,sport,id, curtime);
+	      if (DEBUG > 1)
+		{
+		  fprintf(mondebug,
+			  "\n%ld %f Packet from %s %d to %s %d length %d\n",
+			  time(0), curtime, source, sport, destination, dport, length);
+		  fflush(mondebug);
+		}
+
+	    } 
+	}
+}
+
+
+

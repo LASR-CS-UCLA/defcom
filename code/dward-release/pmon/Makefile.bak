@@ -1,0 +1,95 @@
+# Top level hierarchy
+prefix = /usr/local
+exec_prefix = ${prefix}
+# Pathname of directory to install the binary
+sbindir = ${exec_prefix}/sbin
+# Pathname of directory to install the man page
+mandir = ${prefix}/man
+
+# VPATH
+srcdir = .
+
+#
+# You shouldn't need to edit anything below here.
+#
+
+CC = gcc
+PROG = libmon.a
+CCOPT = -O2 -Wall
+INCLS = -I.  -I$(srcdir)/missing -I/usr/include -I../include/pmon -I../include/shared -I../include/application -I../configure
+DEFS = -DHAVE_CONFIG_H
+RANLIB = ranlib
+# Standard CFLAGS
+CFLAGS = $(CCOPT) $(DEFS) $(INCLS) 
+
+# Explicitly define compilation rule since SunOS 4's make doesn't like gcc.
+# Also, gcc does not remove the .o before forking 'as', which can be a
+# problem if you don't own the file but can write to the directory.
+
+.c.o:
+	@rm -f $@
+	$(CC) $(CFLAGS) -c $(srcdir)/$*.c
+
+CSRC =	addrtoname.c gmt2local.c machdep.c parsenfsfh.c \
+	monitor.c print-ah.c \
+	print-atalk.c \
+	print-esp.c print-ether.c \
+	print-ip.c print-ipcomp.c \
+	print-nfs.c \
+	print-sctp.c print-sll.c print-sunrpc.c print-tcp.c \
+	print-udp.c \
+	tcpdump.c util.c 
+
+LIBOBJS =  strlcat.o strlcpy.o
+
+SRC =	$(CSRC)
+
+# We would like to say "OBJ = $(SRC:.c=.o)" but Ultrix's make cannot
+# hack the extra indirection
+OBJ =	$(CSRC:.c=.o) $(LIBOBJS)
+
+CLEANFILES = $(PROG) $(OBJ) 
+
+all: $(PROG)
+
+libmon.a: $(OBJ) 
+	@rm -f $@
+	ar rc $@ $(OBJ) 
+	$(RANLIB) $@
+	cp libmon.a /usr/lib
+
+getnameinfo.o: $(srcdir)/missing/getnameinfo.c
+	$(CC) $(CFLAGS) -o $@ -c $(srcdir)/missing/getnameinfo.c
+getaddrinfo.o: $(srcdir)/missing/getaddrinfo.c
+	$(CC) $(CFLAGS) -o $@ -c $(srcdir)/missing/getaddrinfo.c
+inet_pton.o: $(srcdir)/missing/inet_pton.c
+	$(CC) $(CFLAGS) -o $@ -c $(srcdir)/missing/inet_pton.c
+inet_ntop.o: $(srcdir)/missing/inet_ntop.c
+	$(CC) $(CFLAGS) -o $@ -c $(srcdir)/missing/inet_ntop.c
+inet_aton.o: $(srcdir)/missing/inet_aton.c
+	$(CC) $(CFLAGS) -o $@ -c $(srcdir)/missing/inet_aton.c
+snprintf.o: $(srcdir)/missing/snprintf.c
+	$(CC) $(CFLAGS) -o $@ -c $(srcdir)/missing/snprintf.c
+strlcat.o: $(srcdir)/missing/strlcat.c
+	$(CC) $(CFLAGS) -o $@ -c $(srcdir)/missing/strlcat.c
+strlcpy.o: $(srcdir)/missing/strlcpy.c
+	$(CC) $(CFLAGS) -o $@ -c $(srcdir)/missing/strlcpy.c
+
+version.o: version.c
+	$(CC) $(CFLAGS) -c version.c
+
+version.c: $(srcdir)/VERSION
+	@rm -f $@
+	sed -e 's/.*/char version[] = "&";/' $(srcdir)/VERSION > $@
+
+clean:
+	rm -f $(CLEANFILES)
+
+depend: 
+	makedepend -- $(CFLAGS) $(DEFS) $(INCLS) $(SRC)
+
+
+
+# DO NOT DELETE
+
+

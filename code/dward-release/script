@@ -1,0 +1,34 @@
+echo $1
+ssh -C root@131.179.187.103 "/root/demo/cleo/cleo M STOP -F /root/demo/cleo/slaves.txt -T 131.179.189.110 > /root/dummy &"
+ssh -C root@131.179.187.106 "/root/demo/sshclean &"
+pkill -9 dward > /root/dummy &
+rmmod rl > /root/dummy &
+insmod /root/dward_release/kernel/rl.o drop=1
+/root/dward_release/dward -abs -rt red_team_stats -s -tt -n -i eth1 host not 131.179.189.107 and host not 131.179.187.107  > /root/dw &
+sleep 13
+echo "Starting the legitimate transfer from client to victim"
+ssh -C root@131.179.187.106 "/root/test > /root/dummy1 &"
+sleep 15
+echo "Starting attack with rate " $1
+ssh -C root@131.179.187.103 "/root/demo/cleo/cleo M -t TCP -d ON -r $1 -s SUBNET 131.179.187.0 24 -F /root/demo/cleo/slaves.txt -T 131.179.189.110 > /root/dummy &"
+sleep 30
+ssh -C root@131.179.187.106 "/root/test > /root/dummy1 &"
+sleep 15
+echo "Stopping the attack"
+ssh -C root@131.179.187.103 "/root/demo/cleo/cleo M STOP -F /root/demo/cleo/slaves.txt -T 131.179.189.110 > /root/dummy &"
+sleep 50 
+ssh -C root@131.179.187.103 "/root/demo/cleo/cleo M STOP -F /root/demo/cleo/slaves.txt -T 131.179.189.110 > /root/dummy &"
+ssh -C root@131.179.187.106 "/root/demo/sshclean &"
+pkill -9 dward > /root/dummy &
+rmmod rl > /root/dummy &
+
+
+
+
+
+
+
+
+
+
+
