@@ -2,6 +2,7 @@ import java.net.*;
 import java.io.*;
 
 class UDPMessenger {
+    public static String destStr = new String("127.0.0.1");
     public static InetAddress guiAddr;
     public static int guiPort = 4444;
     public static DatagramSocket ds;
@@ -14,7 +15,7 @@ class UDPMessenger {
 	BufferedReader br = 
 	    new BufferedReader(new InputStreamReader (System.in));
 	try {
-	    guiAddr = InetAddress.getByName("131.179.192.158");
+	    guiAddr = InetAddress.getByName(destStr);
 	} catch (Exception e) {}
 	ds = new DatagramSocket (4451);
 
