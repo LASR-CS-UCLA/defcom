@@ -61,24 +61,6 @@ int main(int argc, char** argv)
       // don't care about writefds and exceptfds:
       select(rec_sock+1, &readfds, NULL, NULL, &tv);
 
-      /* If GUI packet received read and store it */
-      if (FD_ISSET(gui_sock,&readfds))
-	{
-	  if ((numbytes=recvfrom(gui_sock,buf, MAXBUFLEN-1, 0,
-			 (struct sockaddr *)&their_addr, &addr_len)) == -1) {
-	    perror("recvfrom");
-	    exit(1);
-	  }
-	  buf[numbytes]=0;
-	  strcat(storebuf+storelen,buf);
-	  storelen+=numbytes;
-	  printf("Buf now : %s storelen %d\n",storebuf, storelen);
-	  fflush(stdout);
-	  FD_ZERO(&readfds);
-	  FD_SET(gui_sock, &readfds);
-	  FD_SET(rec_sock, &readfds);
-	}
-      else
       /* If request received read and store it */
       if (FD_ISSET(rec_sock,&readfds))
 	{
@@ -97,6 +79,23 @@ int main(int argc, char** argv)
 	  }
 	  printf("Sent %d bytes\n",numbytes);
 	  storelen = 0;
+	  FD_ZERO(&readfds);
+	  FD_SET(gui_sock, &readfds);
+	  FD_SET(rec_sock, &readfds);
+	}
+      /* If GUI packet received read and store it */
+      if (FD_ISSET(gui_sock,&readfds))
+	{
+	  if ((numbytes=recvfrom(gui_sock,buf, MAXBUFLEN-1, 0,
+			 (struct sockaddr *)&their_addr, &addr_len)) == -1) {
+	    perror("recvfrom");
+	    exit(1);
+	  }
+	  buf[numbytes]=0;
+	  strcat(storebuf+storelen,buf);
+	  storelen+=numbytes;
+	  printf("Buf now : %s storelen %d\n",storebuf, storelen);
+	  fflush(stdout);
 	  FD_ZERO(&readfds);
 	  FD_SET(gui_sock, &readfds);
 	  FD_SET(rec_sock, &readfds);

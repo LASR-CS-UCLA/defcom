@@ -27,6 +27,12 @@ int main(int argc, char** argv)
   gui.sin_port = htons(PORT);
   gui.sin_addr.s_addr = inet_addr(argv[1]);
   memset(&(gui.sin_zero), '\0', 8); 
+
+  if (bind(gui_sock, (struct sockaddr *)&gui,
+	   sizeof(struct sockaddr)) == -1) {
+    perror("bind");
+    exit(1);
+  }
  
   addr_len = sizeof(struct sockaddr);
 

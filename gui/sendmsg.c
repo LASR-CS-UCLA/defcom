@@ -8,7 +8,7 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 
-#define PORT 7777
+#define PORT 1111
 
 int main(int argc, char** argv)
 {
