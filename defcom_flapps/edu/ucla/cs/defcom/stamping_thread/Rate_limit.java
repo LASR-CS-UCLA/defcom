@@ -57,33 +57,42 @@ public class Rate_limit
 
 	int N;
 	N = child_info.getCount();
+	System.out.println("The number of peers: ");
+	System.out.println(N);
 	
 	Needed_info the_info[] =  new Needed_info[MAXPEERS]; 
 
+
+
 	int i;
+	int relation[] =  new int[5];
+	int new_bandwidth[] =  new int[5];
+	
 	for ( i=0; i < N;i++) {
 	
 	    /*
 	     * puts the relation and bandwidth information into the_info
 	     * data structure of type Needed_info, declared in this class
 	     */
-	    the_info[i].relation = child_info.getPeers()[i].getPppv().getRelation();
-	    bandwidth = child_info.getPeers()[i].getPppv().getBw(); //untested
+	    
+	    relation[i] = child_info.getPeers()[i].getPppv().getRelation();
+	    bandwidth = child_info.getPeers()[i].getPppv().getBw(); 
 	    bandwidth/=N;
-	    the_info[i].bandwidth = bandwidth;
-
+	    
 	    /* print out the information
 	     *
 	     */
 	    
-	    System.out.println("\nRelation[");
-	    System.out.println(i);
-	    System.out.println("]: ");
-	    System.out.println(the_info[i].relation);
-	    System.out.println("\nBandwidth[");
-	    System.out.println(i);
-	    System.out.println("]: ");
-	    System.out.println(the_info[i].bandwidth);
+	    System.out.print("\nRelation[");
+	    System.out.print(i);
+	    System.out.print("]: ");
+	    System.out.println(relation[i]);
+	    
+	    System.out.print("\nBandwidth[");
+	    System.out.print(i);
+	    System.out.print("]: ");
+	    System.out.println(new_bandwidth[i]);
+	    
 	    //System.out.println("\n");
 
 	    /* send rate limit request to 
