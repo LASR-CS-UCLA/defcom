@@ -143,7 +143,7 @@ int main(int argc, char** argv)
      
    */
   pthread_create(&threadp, NULL, (void*)stampclient, NULL); 	
-  pthread_join(threadp,NULL);
+  // pthread_join(threadp,NULL);
 
   while(TRUE)
     {
