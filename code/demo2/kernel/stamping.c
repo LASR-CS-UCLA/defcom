@@ -156,10 +156,12 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	{
 	  /* To simulate the integration with DWARD, assume traffic with
 	     source addr == to machine 8 is a legitimate source */
+	  /*
 	  if (iph->saddr == g_legit_src)
 	    iph->id=my_legit;
 	  else
 	    {
+	  */
 	      iph->id=my_monitor;
 	      /* For this version we will *only* apply rate limits to
 		 unstamped traffic.  This is a simple 50% drop. */
@@ -168,7 +170,9 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 		{
 		  return NF_DROP;
 		}
+	      /*
 	    }
+	      */
 	}
     }
 

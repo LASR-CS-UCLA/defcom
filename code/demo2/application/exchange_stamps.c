@@ -29,8 +29,16 @@ FILE* peer_fs;
 FILE* log_fs;
 struct in_addr peer_net[MAX_NEIGHBORS];
 int peer_size;
+
 /* Global table of peers and known stamps, known children */
-struct childs g_peers;
+struct childs g_peers[2];
+/* In the alteration between g_peers[0] and g_peers[1] this tells us
+   which one is current, and which one was the "last" version. */
+int g_cur_tab=0;
+
+struct in_addr g_my_ip;
+struct in_addr g_gui_addr;
+
 
 /* Tells the kernel module to update it's table entry for the legit
  * and monitored stamps for a particular neighbor peer.  The stamps
@@ -55,6 +63,13 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
   struct stampdev d;
   int i;
   d.victim = *((in_addr_t *) (buffer+1));
+  char gui_pld[100];
+  int pkt_size;
+
+  /* Populate a gui packet payload */
+  pkt_size = sprintf(gui_pld, "1 %d %d\n", g_my_ip.s_addr, d.victim);
+  printf("Sending attack detected packet to GUI:\n%s", gui_pld);
+  defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
 
   /* send all peers, except the peer who sent you the message, an attack
      signal with victim IP address (currently can be propagated forever 
@@ -74,7 +89,7 @@ int set_my_stamp(int legit, int monitor)
   struct stampdev d;
   d.legit = legit;
   d.monitor = monitor;
-  printf("My legit: %d My monitor: %d\n", d.legit, d.monitor);
+  /* printf("My legit: %d My monitor: %d\n", d.legit, d.monitor); */
   fflush(stdout);
   return ioctl(stamp_fd, DIO_SETMYMARK, &d);
 }
@@ -82,8 +97,10 @@ int set_my_stamp(int legit, int monitor)
 
 int get_info()
 {
+  /* Switch to the new table entry. */
+  g_cur_tab = (g_cur_tab + 1) % 2;
   /* This actually will populate the entire table */
-  ioctl(defcomc_fd, DIO_READ, &g_peers);
+  ioctl(defcomc_fd, DIO_READ, &g_peers[g_cur_tab]);
   /* error check? */
 
   return 0; /* no error */
@@ -98,7 +115,9 @@ void handle_signal(int signal)
 void handle_stamp(const unsigned char* buffer, int buflen, 
 		  struct sockaddr_in *neigh_addr)
 {
-  printf("%s : %s\n", inet_ntoa(neigh_addr->sin_addr), buffer);
+  if (buffer[0] != STMPPKT)
+    printf("Pkt rcvd from: %s type: %d\n", 
+	   inet_ntoa(neigh_addr->sin_addr), buffer[0]);
   if(buffer[0] == STMPPKT)
     set_peer_stamp((unsigned int) neigh_addr->sin_addr.s_addr,
 		   (unsigned char *) (buffer+1));
@@ -124,38 +143,61 @@ void log_peer_table()
   int i;
   struct in_addr p, v;
 
-  fprintf(log_fs, "Number of peers  : %d\n", g_peers.count);
-  fprintf(log_fs, "Unstamped packets: %d\n", g_peers.victims.unstamp_pkt);
-  v.s_addr = g_peers.victims.vaddr;
+  fprintf(log_fs, "Number of peers  : %d\n", g_peers[g_cur_tab].count);
+  fprintf(log_fs, "Unstamped packets: %d\n", 
+	  g_peers[g_cur_tab].victims.unstamp_pkt);
+  v.s_addr = g_peers[g_cur_tab].victims.vaddr;
   fprintf(log_fs, "Victim address   : %s\n", inet_ntoa(v));
-  if (g_peers.count > 0)
+  if (g_peers[g_cur_tab].count > 0)
     fprintf(log_fs, 
 	    "         Address  LStamp  MStamp   Relat  LCount MCount\n");
-  for (i=0; i < g_peers.count; i++)
+  for (i=0; i < g_peers[g_cur_tab].count; i++)
     {
       /* 131.131.132.132 */
-      p.s_addr = g_peers.peers[i].peer;
+      p.s_addr = g_peers[g_cur_tab].peers[i].peer;
       fprintf(log_fs, "%16s %7d %7d %7x %7x %6d\n", 
 	      inet_ntoa(p),
-	      g_peers.peers[i].legit,
-	      g_peers.peers[i].monitor,
+	      g_peers[g_cur_tab].peers[i].legit,
+	      g_peers[g_cur_tab].peers[i].monitor,
 
-	      g_peers.peers[i].pppv.relation,
-	      g_peers.peers[i].pppv.leg_pkt,
-	      g_peers.peers[i].pppv.mon_pkt);
+	      g_peers[g_cur_tab].peers[i].pppv.relation,
+	      g_peers[g_cur_tab].peers[i].pppv.leg_pkt,
+	      g_peers[g_cur_tab].peers[i].pppv.mon_pkt);
     }
   fflush(log_fs);
 }
 
 void send_to_gui()
 {
+  int i=0;
   /* Assuming 4 bytes per int, and MAX_PEERS=4, I estimate that the
      childs struct is 136 bytes long right now.  Note this is obsolete. */
-  char buffer[200];
-  struct in_addr gui_addr;
-  strncpy(buffer, (char *) &g_peers, sizeof(struct childs));
-  inet_aton(GUI_ADDR, &gui_addr);
-  defcom_sendpkt(buffer, sizeof(struct childs), gui_addr);
+  char gui_pld[200];
+  int pkt_size;
+  int prev;
+
+
+  prev = (g_cur_tab+1)%2;
+  /* Code that looks through the kernel table data structure looking
+     for declarations of child status, but only the first time. */
+  for(i=0; (i < g_peers[g_cur_tab].count); i++)
+    {
+      if (g_peers[g_cur_tab].peers[i].pppv.relation == CHILD &&
+	  g_peers[g_cur_tab].peers[i].pppv.relation !=
+	  g_peers[prev].peers[i].pppv.relation)
+	{
+	  pkt_size = sprintf(gui_pld, "4 %d %d\n", g_my_ip.s_addr, 
+			     g_peers[g_cur_tab].peers[i].peer);
+	  printf("Sending child discovery packet to GUI:\n%s", gui_pld);
+	  defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
+	}
+    }
+
+  
+
+  /* The following code demonstrates sending the entire table to the gui: */
+  /* strncpy(buffer, (char *) &g_peers[g_cur_tab], sizeof(struct childs));
+     defcom_sendpkt(buffer, sizeof(struct childs), g_gui_addr); */
 }
 
 /* Read the kernel's peer table with current stamps and packet statistics */
@@ -181,22 +223,28 @@ int main(int argc, char** argv)
   int attack=0;
   /*  unsigned long int netof, lnaof; */
 
+  inet_aton(GUI_ADDR, &g_gui_addr);
+
   /* Initialize RNG */
   srand(time(0));
 
-  if (argc <= 2)
+  if (argc <= 3)
     {
-      printf("Incorrect usage: ./exchange_stamps ip_addr\n");
+      printf("Usage: stampex my_ip [0 | alert_time] [0 | victim_ip]\n");
       return -1;
     }
 
-  if(atoi(argv[1])!=0)
+  inet_aton(argv[1], &g_my_ip);
+  printf("My IP: %s\n", inet_ntoa(g_my_ip));
+
+  if(atoi(argv[2]) != 0)
     {
-      inet_aton(argv[2], &to_addr);
-      printf("Victim: %s\n",inet_ntoa(to_addr));
-      attack=atoi(argv[1]);
+      inet_aton(argv[3], &to_addr);
+      printf("Victim: %s\n", inet_ntoa(to_addr));
+      attack=atoi(argv[2]);
     }
 
+  /* Open devices for communication with kernel */
   stamp_fd = open("/dev/stamp",O_RDONLY);
   if (stamp_fd < 0) {
      fprintf(stderr,"Could not open stamp device\n");

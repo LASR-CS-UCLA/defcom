@@ -17,7 +17,7 @@
 #define DWARD_MONITOR 321
 
 #define MAX_NEIGHBORS 4
-#define GUI_ADDR "131.179.192.158"
+#define GUI_ADDR "131.179.192.145"
 
 enum relation_t
 {
