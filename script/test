@@ -1,2 +1,0 @@
-#!/bin/sh -
-tcpdump -n host 131.179.187.104

@@ -1,3 +1,0 @@
-#!/bin/sh -
-mknod /dev/stamp c 150 0
-mknod /dev/defcomc c 151 0
