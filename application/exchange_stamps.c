@@ -89,6 +89,7 @@ int getid(__u32 address)
 int set_peer_stamp(unsigned int peer, unsigned char * buffer)
 {
   struct stampdev d;
+
   d.peer = peer;
   d.legit = (int) *buffer;
   d.monitor = (int) *(buffer+sizeof(d.legit));
@@ -99,7 +100,7 @@ int set_peer_stamp(unsigned int peer, unsigned char * buffer)
  * Called when you receive a control message from your parent that you
  * need to reset your bandwidth
  **/
-int rate_limit(unsigned int peer, unsigned char * buffer)
+int set_my_rl(unsigned int peer, unsigned char * buffer)
 {
   struct stampdev d;
   d.victim = *((in_addr_t *) (buffer+1));
@@ -117,12 +118,15 @@ int rate_limit(unsigned int peer, unsigned char * buffer)
   defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
 
   /* Send to all children a proportion of your available bandwidth */
+  /* For now, wait until every second to do this kind of thing, see
+   * tell_children_rl()
   for(i=0; i<peer_size; i++)
     if(g_peers[g_cur_tab].peers[i].pppv.relation == CHILD)
       defcom_sendpkt(buffer,
 		     (sizeof(char)+sizeof(unsigned int)+sizeof(int)),
 		     peer_net[i]);
-  
+  */
+
   /* Tell kernel module that we have a new bandwidth limit */    
   return ioctl(stamp_fd, DIO_SETVICTIM, &d);
 }
@@ -225,6 +229,41 @@ int get_info()
   return 0; /* no error */
 }
 
+/**
+ * Inform children of their rate-limits
+ **/
+void tell_children_rl()
+{
+  char buffer[100];
+  struct in_addr to_addr;
+  int i;
+
+  /* Send a packet to each child telling it its bandwidth limitation. */
+  if (g_peers[g_cur_tab].victims.child_count > 0)
+    {
+      for (i=0; i<g_peers[g_cur_tab].count; i++)
+	{
+	  if (g_peers[g_cur_tab].peers[i].pppv.relation == CHILD)
+	    {
+	      buffer[0]=RLPKT;
+	      /* Copy the victim's IP address into the datagram packet
+		 payload */
+	      to_addr.s_addr = g_peers[g_cur_tab].victims.vaddr;
+	      strncpy(buffer+1, (char *) &(to_addr.s_addr), 
+		      sizeof(in_addr_t));
+	      /* Copy the rate-limit for that victim into the payload. */
+	      strncpy(buffer+1+sizeof(unsigned int), 
+		      (char *) &g_peers[g_cur_tab].peers[i].pppv.bw, 
+		      sizeof(int));
+	      defcom_sendpkt(buffer,
+			     (sizeof(char)+sizeof(unsigned int)+sizeof(int)),
+			     g_peers[g_cur_tab].peers[i].peer);
+	    }
+	}
+    }
+
+}
+
 void handle_signal(int signal)
 {
   exit(0);
@@ -263,8 +302,10 @@ void handle_stamp(const unsigned char* buffer, int buflen,
 	signal_attack((unsigned int) neigh_addr->sin_addr.s_addr,
 		      (unsigned char *) buffer);
       else if(buffer[0] == RLPKT)
-	rate_limit((unsigned int) neigh_addr->sin_addr.s_addr,
+	/* Tell kernel we have a new parent & bandwidth maximum */
+	set_my_rl((unsigned int) neigh_addr->sin_addr.s_addr,
 		   (unsigned char *) buffer);
+      */
     }
   else
     {
@@ -378,9 +419,9 @@ void get_kernel_info()
   while (TRUE)
     {
       get_info();
+      tell_children_rl();
       send_to_gui();
       log_peer_table();
-      printf("Finished\n");
       sleep(1);
     }
 }

@@ -315,6 +315,14 @@ int setmystamp(int legit, int monitor)
   return 0;
 }
 
+/** 
+ * About once per second, the application calls this function.  This
+ * copies a large data structure stored in the kernel up to the
+ * application where it can be logged to a file.
+ *
+ * We also recalculate bandwidth limitations here, and reset packet
+ * statistics, generally to zero, to resume counting.
+ **/
 int get_info(struct childs *app_g_peers)
 {
   int i;
