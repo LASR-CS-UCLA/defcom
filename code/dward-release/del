@@ -1,0 +1,14 @@
+rm -f *~ *# *.bak
+rm -f configure/*~ configure/*# configure/*.bak
+rm -f include/*~ include/*# include/*.bak
+rm -f include/kernel/*~ include/kernel/*# include/kernel/*.bak
+rm -f include/shared/*~ include/shared/#* include/shared/*.bak
+rm -f include/pmon/*~ include/pmon/*# include/pmon/*.bak
+rm -f include/application/*~ include/application/*# include/application/*.bak
+rm -f shared/*~ shared/*# shared/*.bak
+rm -f kernel/*~ kernel/*# kernel/*.bak
+rm -f kernel/module/*~ kernel/module/*# kernel/module/*.bak
+rm -f pmon/*~ pmon/*# pmon/*.bak
+rm -f application/*~ application/*# application/*.bak
+rm -f gui/*~ gui/*# gui/*.bak	
+rm -f pseudocode/*~ pseudocode/*# pseudocode/*.bak	

@@ -1,0 +1,22 @@
+#!/bin/bash
+  j='1';
+  max='10';
+  incr='1';
+  while [ $j -le $max ] ; do
+	rep='1';
+	i='50000';
+  	iinc='50000';
+  	maxi='2000000';
+ 	while [ $i -le $maxi ] ; do
+		./script $i 
+		mv stats/stats.txt paper/stats$rep-$j
+		mv stats/time.txt paper/time$rep-$j
+        echo "Done for $i"
+	let rep=rep+1;
+	let i=i+iinc;
+  done
+  let j=j+incr;
+  done
+exit 0
+
+
