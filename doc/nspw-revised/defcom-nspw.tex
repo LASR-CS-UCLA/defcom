@@ -29,7 +29,7 @@
        \affaddr{449 Smith Hall}\\
        \affaddr{Newark, Delaware 19716}\\
        \email{sunshine@eecis.udel.edu}
-\alignauthor Max Robinson\titlenote{This research partially supported
+\alignauthor Max Robinson\titlenote{Max Robinson was partially supported
        by The Aerospace Corporation}\\
        \affaddr{UCLA}\\
        \affaddr{3564 Boelter Hall}\\
@@ -42,7 +42,7 @@
        \email{reiher@cs.ucla.edu}
 }
 \additionalauthors{Additional author: Geoff Kuenning (Harvey Mudd
-College, email: {\texttt{geoff@cs.hmc.edu}}).}
+College, 1250 N. Dartmouth Ave., Claremont, CA 91711, email: {\texttt{geoff@cs.hmc.edu}}).}
 \date{12 September 2003}
 \maketitle
 \begin{abstract}
@@ -97,26 +97,25 @@ functionalities necessary for a successful defense: accurate attack
 detection, effective response and preferential treatment of legitimate
 traffic. \changed{As these three functions each perform most effectively at
 disjoint points in the network, collocation leads to at least one
-functionality performing sub-optimally and becoming a weak point at
-which the attacker crafts his attack to disable the system at a given
+functionality performing sub-optimally and becoming a weak point
+allowing the attacker to craft his attack to disable the system at a given
 deployment point.} Furthermore, wide deployment is the necessary
 condition for effective DDoS defense\s{}---\s{}in sparse deployment
 some attack scenarios will be successful simply because they are
 diffuse enough to bypass the system, or large enough to overwhelm it.
 However, no single defense mechanism can guarantee wide deployment, as
-this depends on market conditions and social aspects. The current DDoS
+\changed{deployment} depends on market conditions and social aspects. The current DDoS
 defense market is populated by numerous systems that have comparable
-performance, and a fair number of networks deploy one of those. It is
-presumptuous to expect that future inventions will offer such a
-superior performance to justify the forfeit of current investment and
-wide deployment of a new technology.
+performance, and a fair number of networks deploy one of those. 
+\changed{A solution that leverages the capabilities of existing
+systems is preferable to one requiring their replacement.}
 
 In order to successfully handle DDoS attacks, we need a paradigm
 shift. Instead of building defense systems that operate in isolation,
 we need to build a distributed framework of defense nodes where
 heterogeneous systems can plug in and cooperate to achieve better
 overall defense.  Each system would autonomously perform those
-functions that it is best at, and complement its weaker traits through
+functions that it is best at, and \changed{compensate for} its weaker traits through
 cooperation with other systems. Division of work would enable nodes to
 become more specialized leading to better overall performance. Wide
 deployment necessary to handle diffuse attacks would be achieved
@@ -151,29 +150,29 @@ the paper in Section \ref{conclusion}.
 Distributed denial-of-service attacks occur when numerous
 subverted machines (\textit{agents}) generate a large traffic volume
 towards the victim, overwhelming its resources. DDoS attacks are
-an incarnation of the perfect crime in the Internet realm. The
-perpetration requires hardly any knowledge or skills and, without
-effective defenses, victim suffers the damage for the whole
+an incarnation of the perfect crime in the Internet realm.
+\changed{Perpetrating a DDoS attack} requires hardly any knowledge or skills and, without
+effective defenses, the victim suffers the damage for the whole
 duration of the attack. Furthermore attackers need not fear
 punishment, as it is extremely difficult to trace back the attack
-and locate even the agent machines, left alone culprits who
+and locate even the agent machines, let alone the culprits who
 infected them.
 
 There are several features of DDoS that hinder successful defense:
 \begin{itemize}
 \item{\textbf{Large volume.} \, Aggregated attack streams form a
-large-volume flow that can likely overwhelm any defense system.
+large-volume flow that can probably overwhelm any defense system.
 This greatly hinders autonomous (single-point) defense that can be
 performed close to the victim, as system must resort to
 inexpensive per packet processing in order to keep up with the
 flow.}
 
-\item{\textbf{Legitimate-looking packets.} Attack packets are usually
+\item{\textbf{Seemingly legitimate packets.} Attack packets can be
 identical to legitimate packets, as the attacker only needs volume,
 not the content, to inflict the damage. Thus, the defense system
-cannot reach decision based \hfill on \hfill individual \hfill
-packets, \hfill but \hfill must \hfill keep \hfill a \hfill fair
-\linebreak amount of statistics to correlate packets and detect
+cannot reach a decision based on individual
+packets, but must keep a fair
+amount of statistics to correlate packets and detect
 irregularities.}
 
 \item{\textbf{IP spoofing.} Attackers commonly place a fake address
@@ -188,7 +187,7 @@ fair allocation of resources to each client.}
 \end{itemize}
 
 The goal of DDoS defense is to alleviate the effect of the attack
-on the victim and to provide good service to victim's legitimate
+on the victim and to provide good service to the victim's legitimate
 clients during the attack. In order to meet this goal, DDoS
 defense endeavors concentrate on three approaches: (i) preventing
 the attack, (ii) enabling the victim to survive the attack or
@@ -197,7 +196,7 @@ approaches address the vulnerabilities that can be misused for the
 attack and take steps to amend them. While they are invaluable for
 improving Internet security, it will take a long time until they
 percolate to sufficient number of machines to take the wind out of
-DDoS sails. Survival approaches dynamically enlarge victim's
+DDoS's sails. Survival approaches dynamically enlarge the victim's
 resources during the attack, enabling it to serve attack and
 legitimate traffic efficiently. These approaches work for a
 limited number of services (i.e. static Web pages). They are in
@@ -209,15 +208,13 @@ attack streams. In order to be successful in meeting DDoS defense
 goal, response approaches must meet following requirements:
 \begin{itemize}
 \item{\textbf{Accurate detection.} The system must be able to detect
-all attacks that inflict damage at the
-victim.\footnote{\changed{Detecting all the attacks that inflict
-damage is clearly the goal, but detecting ``enough'' or ``most'' still
-might be useful.}}}
-\item{\textbf{Effective response.} The system must stop the attack
-flows, regardless of their volume or distribution.}
+\changed{most or} all attacks that inflict damage at the
+victim.}
+\item{\textbf{Effective response.} The system must \changed{reduce} the attack
+flows \changed{to manageable levels}, regardless of their volume or distribution.}
 \item{\textbf{Selective response.} The system must differentiate
 between legitimate and attack packets, and ensure \linebreak good service to
-legitimate traffic during the attack. Namely, collateral damage
+legitimate traffic during the attack. Collateral damage
 due to the response must be lower than the damage suffered by
 legitimate clients in the absence of the response.}
 \end{itemize}
@@ -232,8 +229,8 @@ systems, that either deploy single-point solutions (the system is
 installed at one point in the Internet) or distributed networks of
 homogeneous nodes that perform cooperative defense. In the following
 we examine how this approach leads to poor performance and then
-describe the needed paradigm shift and transition methodology. Along
-with this discussion we give an overview of related work in the DDoS
+describe the needed paradigm shift and transition methodology. 
+We also give an overview of related work in the DDoS
 defense field.
 
 \subsection{Current Paradigm}
@@ -257,20 +254,18 @@ networks} that unwittingly host attack machines, several
 \emph{intermediate networks} that forward attack traffic to the
 victim, and the \emph{victim network} that hosts the target. Each
 of the involved networks (source, intermediate, or victim) can
-host DDoS defense systems. We now observe the level of defense
+\changed{carry} DDoS defense systems. We now observe the level of defense
 that can be provided by an autonomous system deployed at only one
 of these points.
 
 \changed{It is relatively easy to design and implement accurate attack
 detection for} a DDoS defense system positioned at the \textbf{victim
 network} because it can closely observe the victim and notice
-anomalous behavior.\footnote{\changed{It may be easier to design and
-implement detection in the victim network, but it will be difficult to
-deploy detectors at every endpoint.  However, section
-\ref{traffic-tree} argues for limits on which nodes have the ability
-to raise alarms and for which victims alarms are raised.}} However,
+anomalous behavior.\footnote{\changed{While perhaps all end nodes
+might not deploy detector capability, surely those most concerned
+about the threat of DDoS will.}} However,
 the range of response is limited: large-volume attacks can overwhelm
-the defense and attacks deploying legitimate-like packets force the
+the defense and attacks deploying \changed{seemingly} legitimate packets force the
 defense system to inflict collateral damage during the response. The
 differentiation of legitimate streams from attack streams is complex
 at this point, since they have been heavily aggregated by the time
@@ -298,14 +293,14 @@ congestion caused by a DDoS attack and respond to it by rate-limiting
 high-bandwidth aggregates.  \changed{One weakness of ACC is that it is
 not effective at selective response, it fails to differentiate good
 traffic that matches the aggregate signature and ends up dropping it.
-Congestion control is not quite the same as differentiation.  It is
-not sufficient to just identify bad traffic\s{}---\s{}it is also
+Congestion control is not quite the same as selective response.  It is
+not sufficient to only identify bad traffic\s{}---\s{}it is also
 necessary to identify the good traffic, so that the good traffic can
 receive preferential treatment.}
 
-Adjacent ACC routers can cooperate, turning this approach into
+Adjacent ACC routers can cooperate, turning this approach into a
 distributed solution: the congested router that cannot handle the
-aggregate itself, issues a rate-limit request through the pushback
+aggregate itself issues a rate-limit request through a pushback
 mechanism \cite{pushback2} to its immediate upstream neighbors.
 
 A DDoS defense system located in the \textbf{source network} faces
@@ -320,14 +315,14 @@ systems include Multops \cite{multops}, Reverse Firewall
 
 From the above arguments, it is evident that no single deployment
 point can achieve successful defense in autonomous operation.
-Therefore, the DDoS problem must be solved by a
+Therefore, the DDoS problem requires a
 \textit{distributed} solution in which defense nodes located
 throughout the Internet cooperate to achieve better overall
 defense.
 
 Several distributed systems deploy their nodes in a contiguous manner,
 thus achieving better effectiveness. Adjacent nodes communicate and
-coordinate their actions, usually propagating response closer to the
+coordinate their actions, usually propagating the response towards the
 sources of the attack. Examples include Pushback \cite{pushback1}
 routers and IDIP \cite{idip} and MANAnet \cite{mananet} cooperative
 neighborhoods. The requirement for contiguous deployment is major
@@ -344,7 +339,7 @@ All existing distributed systems (contiguous and networked)
 provide communication and cooperation only between their nodes,
 and operate in isolation from other defense systems.
 
-\subsection{Paradigm Shift}
+\subsection{\changed{New Paradigm}}
 
 Current research techniques have resulted in excellent defense
 systems, but the generic DDoS threat still remains unmitigated. The
@@ -379,29 +374,27 @@ of autonomous systems provides almost perfect prevention of IP
 spoofing. A further benefit of engaging the intermediate network in
 DDoS defense is a reduction in communication overhead for
 coordination, as \changed{the addition of core defense nodes into the
-overlay network can serve to make the propagation of the attack
-detection signal to numerous source networks become a more efficient
-multicast process}.
+overlay network can more efficiently propagate attack detection signals}.
 
 \subsubsection{Heterogeneous Cooperative Defense}
 
 As DDoS attacks involve large number of distributed machines, wide
 deployment of defense nodes is a necessary requirement for a
 successful defense. A system must ensure that its defense nodes
-are spread throughout the Internet in order to capture majority of
+are spread throughout the Internet to capture the majority of
 attack streams. Lacking that, the most sophisticated system can be
 defeated simply by bypassing its nodes.
 
-On the other hand no single system can guarantee wide deployment
-as it would require dominance of the market\s{}---\s{}unattainable goal
+On the other hand, no single system can guarantee wide deployment
+as it would require dominance of the market\s{}---\s{}an unattainable goal
 for many technologies. Even if the new technology offered superior
 performance, the customers that have already purchased some DDoS
 defense system would be unwilling to forfeit their investment and
-readily switch to new system. Scarce deployment in turn leads to
-low performance guarantees thus discouraging deployment even
+readily switch to a new system. Sparse deployment in turn leads to
+low performance guarantees, thus discouraging deployment even
 further, and closing the loop.
 
-In order to break from this vicious circle, we must switch from
+To break from this vicious circle, we must switch from
 isolated to cooperative defense, enabling heterogeneous defense
 systems to exchange information and service. Wide deployment is
 then achieved naturally by accommodating legacy nodes, and various
@@ -412,11 +405,11 @@ policies can be devised between nodes to negotiate service.
 % ************************************************************
 \label{transition}
 
-In order to move from isolated to cooperative defense we must build a
+To move from isolated to cooperative defense we must build a
 framework through which heterogeneous nodes can join and communicate
 with each other. The framework must scale to a large number of
 participants and must offer high security guarantees, both against
-external threats and malicious participants. \changed{In order to
+external threats and malicious participants. \changed{To
 protect against false positives, the framework must use strong
 authentication for all its participants coupled with strictly limiting
 the power to raise alarms to victims or their authorized,
@@ -424,7 +417,7 @@ authenticated representative alert generator node(s).} An extremely
 important requirement is for the framework to provide guaranteed good
 service to legitimate traffic. If a defense node can differentiate
 between legitimate and attack packets, it must be able to communicate
-this difference to downstream nodes ensuring preferential service of
+this difference to downstream nodes ensuring preferential service to
 legitimate traffic. In the rest of this Section we describe framework
 architecture and transition strategy and in Section \ref{defcom} we
 present a sample framework design.
@@ -452,7 +445,7 @@ Edge networks have sufficient resources to provide alert generator
 and classifier functionalities, as they relay small traffic
 volumes. Core node functionality is redundant in this case as it
 is superseded by classifier functionality. Core networks relay
-high volume of traffic and are thus likely to provide only core
+high volumes of traffic and are thus likely to provide only core
 node functionality and limited alert generator functionality (by
 detecting congestion and selecting traffic aggregates that
 contribute to it).
@@ -460,26 +453,25 @@ contribute to it).
 Defense nodes must be able to communicate and support at least the
 following messages:
 \begin{itemize}
-\item{Attack alerts\s{}---\s{}these should be propagated from alert
-generator nodes to the rest of the peer network in secure and
-authenticated fashion}
+\item{Attack alerts\s{}---\s{}\changed{authenticated alerts} should be propagated from alert
+generator nodes to the rest of the peer network securely.}
 
 \item {Rate-limit requests\s{}---\s{}each node should be able to
-communicate rate-limit requests to its upstream neighbors, thus
+communicate rate-limit requests to its upstream \changed{core or classifier} neighbors, thus
 controlling its incoming traffic. Upstream nodes can grant or deny
-the request and requesting node can then police the incoming
+the request and the requesting node can then police the incoming
 traffic from these peers according to their behavior.}
 
 \item{Resource requests\s{}---\s{}each node should be able to issue a
-resource request to its downstream neighbors thus bargaining for
-larger share of victim resources in favor of its clients. Various
+resource request to its downstream neighbors, thus bargaining for a
+larger share of the victim's resources in favor of its clients. Various
 policies between peers can regulate granting of these requests.}
 
 \item{Traffic classification\s{}---\s{}classifier nodes must be able to
 communicate enough information about legitimate traffic to their
 downstream peers to ensure that it will not be heavily dropped. In
 this manner classifier nodes can honor good service guarantees to
-legitimate clients. Additionally, framework must ensure that
+legitimate clients. Additionally, the framework must ensure that
 already policed (rate-limited) traffic has higher priority in
 competition for downstream resources than non-policed traffic.}
 \end{itemize}
@@ -498,23 +490,31 @@ extended so that SNMP messages can be delivered between peers in a
 secure and authenticated fashion. Classifier functionality is not
 currently provided by a large number of networks, although it is
 offered by source-end defense systems such as
-\cite{dward,mananet}. The motivation for deployment of classifier
+\cite{mananet,dward}. The motivation for deployment of classifier
 nodes will be increased once the framework is deployed, as networks
 with classifier nodes will be able to offer service guarantees to
 their clients in spite of the attacks.
 
-The transition should start by a small number of edge and core
+\changed{DefCOM can work well in partial deployment.  Minimally, a
+single source-side classifier node deployment provides that network's
+clients with good service to a victim protected by a core node.  The
+motivation for deployment at the victim network is obvious, the
+initial motivation for deployment in the source network would come
+from a desire or need to guarantee good service for clients in the
+source network to the protected victim. From there, DefCOM's
+effectiveness will increase steadily with increasing deployment.
+The transition to a larger cooperative defense could}
+start by a small number of edge and core
 networks joining the framework and providing alert generator and
 core node functionalities. Because of core network topology and
 resources, even small number of core nodes will impact a majority
 of attack flows. The cooperation between alert generator and core
-nodes will account for accurate detection and efficient response,
-alleviating the effect of the attack on the victim. Since the
-legitimate traffic is likely to experience poor service during the
-attack (both due to response and due to unfair competition with
-aggressive attack traffic), many edge networks will have incentive
-to deploy classifier functionality and thus guarantee good service
-to their clients.
+nodes will \changed{allow} accurate detection and efficient response,
+alleviating the effect of the attack on the victim.
+\changed{As the deployment of alert generator and core nodes increases,
+there will be increasing benefit and motivation to deploy classifier
+nodes, since the possible service guarantees will improve and apply to
+more potential victims.}
 
 % ************************************************************
 \section{DefCOM}
@@ -578,8 +578,8 @@ types, (3) protection of legitimate traffic and (4) transparent
 operation through legacy routers. Each active defense node picks a
 \emph{stamp} and communicates it securely to its neighbors. The node
 places this stamp in the header of packets it forwards to the
-victim.\footnote{For instance, the stamp could be placed in IPv4
-identifier field, or in IPv6 flow identifier field.} It also observes
+victim.
+It also observes
 packets it receives from its neighbors, looking for their stamps. A
 node becomes a parent of a neighbor whose stamped traffic it
 observes. A parent sends an explicit message to its children to inform
@@ -600,14 +600,14 @@ them of their child status.
 To protect the packet stamping mechanism from misuse, every pair of
 neighboring nodes uses stamps unique to them, and changes the packet
 stamps on a frequent basis, \changed{using encryption for privacy and
-authentication to establish a secured communication channel.}
+authentication to establish a secured communication channel for this exchange.}
 
-\changed{Future work is to determine the best location in a packet to
-place the stamp, and the corresponding tradeoffs.  For instance, for
+\changed{Determining the best location in packets to place stamps will be
+addressed in future work.  For instance, for
 IPv4, IP Traceback \cite{traceback-savage} suggested overloading the
 IP identifier field in the IP header, pointing out that less than
-0.25\% of IP packets are fragmented.  Nonetheless, it is clear that
-the inevitable adoption of IPv6 will soon offer better options for
+0.25\% of IP packets are fragmented.
+The eventual adoption of IPv6 will offer better options for
 packet stamping.}
 
 \changed{A malicious outsider falsely reporting a DDoS attack will be
@@ -616,23 +616,24 @@ deploys distributed responses that rate limit traffic inbound to the
 supposed victim, potential damage can be done to legitimate traffic.
 This attack would effectively use DefCOM to degrade the victim's
 service (it couldn't quite \emph{deny} service, but it could reduce
-it).  Future work is to investigate scalable methods by which the
-victim can delegate and authenticate alert generators that are allowed
-to issue attack alerts in its name.  DefCOM nodes will only recognize
+it).  We will investigate scalable methods to allow potential victims
+to delegate alert generation responsibility and to enable DefCOM nodes to
+authenticate alert signals.
+DefCOM nodes will only recognize
 those alarms that are signed by the victim or its delegated alert
 generators.  A scalable authentication through a Public Key
-Infrastructure (PKI) will probably be necessary to verify the alarms.
-Future work is to consider DDoS attacks that target the PKI
-infrastructure. That problem is likely to be manageable, because
+Infrastructure (PKI) will probably be necessary to verify the alarms,
+but the PKI infrastructure itself must be protected.
+That problem is likely to be manageable, because
 DefCOM's defenses can be activated to protect PKI servers, and also
-because the PKI service would not be a general public service, it is
+because the PKI service would not be a general public service; it is
 limited to the set of previously authenticated DefCOM nodes, so
 approaches like \cite{sos1} are likely to be effective.}
 
 \changed{Alert generator nodes might become compromised and issue
-false alarms.  Future work is to design facilities whereby a victim
-subjected to false alarms can choose to revoke its alert generator
-nodes.  Broadcast encryption \cite{broadcast-encryption} is a
+false alarms.  We will investigate facilities to allow victims to
+revoke alert generator responsibility from compromised nodes.
+Broadcast encryption \cite{broadcast-encryption} is a
 promising approach that has scalable revocation properties compared to
 traditional PKI.}
 
@@ -647,7 +648,7 @@ victim-root. In Figure \ref{fig-overview}, core defense nodes 1,
 2, and 6 deploy rate-limits to stop or reduce attack traffic from
 attack nodes \emph{X}, \emph{Y} and \emph{Z} to \emph{V}.
 
-The rate-limit is initially propagated from the root of the tree (node
+The rate-limit is initially propagated from the root of the tree (a node
 that has no parents) downstream. Each node assigns an equal share
 of its rate-limit to its children and communicates this through
 \textit{rate-limit requests}. The resource division created
@@ -658,7 +659,7 @@ The resource request functionality must be provided by the system, as
 some children of a node may have greater number of legitimate clients
 upstream than other children. On the other hand, the resource request
 process is particularly vulnerable to manipulation by malicious
-participants (who could request large amount of resources at the
+participants (who could request a large amount of resources at the
 expense of others) and must be regulated.  \changed{A good policy
 would be for a parent to partially grant requests for additional
 bandwidth resources to a child using only \emph{excess} (unused)
@@ -667,10 +668,10 @@ equal share).  In this manner a child can only get a larger share as
 long as it is not at the expense of another child.}
 
 Generally, the problem of having malicious participants exists in any
-distributed system (such as routing and DNS infrastructure), and is
+distributed system (such as routing and the DNS infrastructure), and is
 yet unsolved. However, we believe that by limiting the extent of trust
 between nodes we can limit the amount of unfairness that the malicious
-participant can introduce in the framework. \changed{Future work is
+participant can introduce in the framework. \changed{We plan
 to} devise monitoring and policing functions to ensure that rate
 requests are obeyed and resource requests are granted in accordance to
 negotiated policy. Unreasonable requests should be dropped and trust
@@ -687,10 +688,10 @@ the aggregated statistics to the original alert generator node that
 signed and raised the attack alarm that started up the defense.  The
 alert generator can then, perhaps with human supervision, turn off the
 defenses by issuing a signed \emph{attack over} message using the same
-mechanisms used to distribute the original attack alarm.  Future work
-is to consider the problem of the particularly advanced opponent that
+mechanisms used to distribute the original attack alarm.  We will
+eventually address the problem of the particularly advanced opponent that
 uses a subverted or malicious defense node to help an attacker wait
-for attack over message to resume an attack.}
+for an attack over message to resume an attack.}
 
 \subsection{Differentiated Service for Legitimate Traffic}
 
@@ -698,18 +699,18 @@ Defense nodes use secure packet stamping to provide different service
 levels, ensuring that the policed traffic has priority in resource
 allocation.  
 
-Each defense node maintains a \textit{approved stamp} and a
+Each defense node maintains an \textit{approved stamp} and a
 \textit{monitored stamp}. Classifier defense nodes profile the
 traffic originating from their networks, and securely mark those
-packets that are deemed legitimate with a approved stamp. The
-rest of limited resources will be filled with suspicious traffic,
+packets that are deemed legitimate with an approved stamp. The
+remaining limited resources will be filled with suspicious traffic,
 carrying the monitored stamp. In the Figure \ref{fig-overview},
 classifier nodes 1, 5 and 7 vouch for traffic from legitimate
 clients \emph{C}. Node 9 also rate-limits traffic from legitimate
 client \emph{C}, if necessary. As this client does not have a
 classifier node to vouch for it, it is an unknown source and thus
-subject to rate-limiting. The traffic that passes a rate-limit in
-the core node will bear monitored mark, informing downstream nodes
+subject to rate-limiting. The traffic that passes a rate limit in
+the core node will bear a monitored stamp, informing downstream nodes
 that it has been policed.
 
 The rate-limit algorithm in core nodes should provide preferential
@@ -721,7 +722,7 @@ node and has been policed) and lastly to unstamped traffic
 
 Figure \ref{fig-stamping} illustrates in more detail how preferred
 service for legitimate traffic is achieved using the
-packet-stamping mechanism. This figure is, in fact, a magnified
+packet-stamping mechanism. This figure is a magnified
 lower branch of Figure \ref{fig-overview}.
 
 \begin{figure}
@@ -752,15 +753,14 @@ traffic, and the 101 stamp defines approved traffic.
 
 \subsection{Framework Security}
 
-\changed{Defense against attacks against DefCOM or individual defense
-nodes, with or without using subverted, malicious nodes are all areas
-of future work.  However, there are some preliminary, promising
-prospects.}
+\changed{We must defend DefCOM as a whole and individual defense nodes
+against subversion and other attacks.  We have some preliminary, promising
+approaches.}
 
 \changed{Unlike some peer-to-peer systems, it may be possible to
 design DefCOM to be resilient to DDoS attacks directed at the defense
 node peers themselves.  Peers could act to protect other peers from
-DDoS attacks.  One possibility to consider is to give each defense
+DDoS attacks.  One possibility is to give each defense
 node the limited alert generator functionality to raise an attack
 alarm only for traffic destined for itself.  In this manner the
 defenses of DefCOM can be enlisted to protect the defense nodes as
@@ -780,8 +780,8 @@ some maximum allocation by the propagation and subdivision of the
 distributed rate-limits.}
 
 \changed{Malicious nodes may be able to hinder the spread of attack
-alarms, this could be mitigated by ensuring adequate redundant paths
-between nodes in the overlay network topology.  DoS attacks attempting
+alarms.  This could be mitigated by ensuring adequate redundant paths
+between nodes in the overlay network topology, as in \cite{revere}.  DoS attacks attempting
 to stop the initial broadcast of an attack alarm can be mitigated by
 having redundant, disjoint alert generators for a particular victim,
 and possibly by reserving a small amount of bandwidth with the highest
@@ -813,7 +813,7 @@ to be explored.}
 \label{conclusion}
 
 Distributed denial-of-service is a major threat that cannot be
-addressed through isolated action of scarcely deployed defense
+addressed through isolated action of sparsely deployed defense
 nodes. Instead, various defense systems must organize into a framework
 and interoperate, exchanging information and service, and acting
 together against the threat. Through accommodation of existing defense
