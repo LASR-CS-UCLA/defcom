@@ -5,16 +5,16 @@ LINUX_SRC = /usr/src/linux
 
 GCC = gcc
 
-# END CUSTOMIZE 
+# END CUSTOMIZE
 INCLUDE = -I../include -I$(LINUX_SRC)/include
 
 CFLAGS = -g -c -O -Wall -Wunused $(INCLUDE) -D__KERNEL__ -DMODULE -fno-strict-aliasing
 COMPILE.c=$(GCC) $(CFLAGS) $(INCLUDE)
 
-SRCS = stamping.c stampdev.c
+SRCS = stamping.c stampdev.c defcomc_dev.c
 
-ALL:	stamping.o stampdev.o
-	ld -m elf_i386 -r -o stamp.o stamping.o stampdev.o
+ALL:	stamping.o stampdev.o defcomc_dev.o
+	ld -m elf_i386 -r -o stamp.o stamping.o stampdev.o defcomc_dev.o
 
 .c.o:
 	$(COMPILE.c) $<

@@ -39,7 +39,7 @@
 
 /* Command line initialization parameter */
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(2,2,0)
-MODULE_PARM(mark, "i");
+MODULE_PARM(my_legit, "i");
 /*
 MODULE_PARM(drop, "i");
 MODULE_PARM(LOCAL_ADDRESS, "s");
@@ -47,8 +47,12 @@ MODULE_PARM(LOCAL_MASK, "s");
 */
 #endif
 
-int mark=255;
+/* stamps kernel module uses for this defense node, forwarding traffic */
+int my_legit=255;
+int my_monitor=128;
+
 extern struct file_operations stampdev_fops;
+extern struct file_operations defcomcdev_fops;
 
 
 /* Filtering function, called whenever a packet is intercepted */
@@ -60,7 +64,7 @@ static unsigned int nf_packet_out(unsigned int hook, struct sk_buff **pskb,
   struct iphdr *iph;
 
   iph = (*pskb)->nh.iph;
-  iph->tos=mark;
+  iph->tos=my_legit;
   iph->check = 0;
   iph->check = ip_fast_csum((unsigned char *)iph, iph->ihl);
   return NF_ACCEPT;
@@ -84,18 +88,20 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 }
 
 
-int setpeerstamp(__u32 peer, int mark)
+int setpeerstamp(__u32 peer, int legit, int monitor)
 {
   /* Change entry in list of peers for peer to mark */
   /* Return index from the list */
   return -1;
 }
 
-int setmystamp(int stamp)
+int setmystamp(int legit, int monitor)
 {
-  mark=stamp;
-  printk("Setting stamp to %d\n",mark); 
- /* Change entry in list of peers for peer to mark */
+  my_legit=legit;
+  my_monitor=monitor;
+  printk("Setting my stamps to legit: %d monitor: %d\n",
+	 my_legit, my_monitor); 
+  /* Change entry in list of peers for peer to mark */
   /* Return index from the list */
   return 0;
 }
@@ -116,11 +122,20 @@ int init_module()
   nf_register_hook(&output_chain);  
   nf_register_hook(&input_chain);  
 
-  /* Open STAMPING device */
+  /* Open /dev/stamp device
+   * This device is for the app to tell kernel current stamps for neighbors */
   if (devfs_register_chrdev (STAMPDEV_MAJOR, "stamp", &stampdev_fops)) {
     printk ("stamp: unable to get major %d\n", STAMPDEV_MAJOR);
     return -EIO;
   }
+
+  /* Open /dev/defcomc device 
+   * This device is for the application to read about discovered children */
+  if (devfs_register_chrdev (DEFCOMC_MAJOR, "defcomc", &defcomcdev_fops)) {
+    printk ("defcomc: unable to get major %d\n", DEFCOMC_MAJOR);
+    return -EIO;
+  }
+
   return 0;
 }
 

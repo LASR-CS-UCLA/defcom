@@ -67,12 +67,13 @@ static int stampdev_ioctl(struct inode *inode, struct file *file,
   
   if (copy_from_user(&parms, (struct stampdev *)arg, sizeof(struct stampdev)))
     return(-EFAULT);
-  printk("Got from app mark %d\n",parms.mark);
+  printk("Got from app legit: %d monitored: %d\n",
+	 parms.legit, parms.monitor);
   switch (cmd) {
   case DIO_SETPEERMARK:
-    return setpeerstamp(parms.peer,parms.mark);
+    return setpeerstamp(parms.peer, parms.legit, parms.monitor);
   case DIO_SETMYMARK:
-    return setmystamp(parms.mark);
+    return setmystamp(parms.legit, parms.monitor);
   case DIO_CHILD_DISCOVERED:
     return get_info();
   default:
