@@ -33,10 +33,22 @@ class AttackAlert {
 		// build the packet... format is:
 		// "1(1 byte) ipaddr(4 bytes) 6000(4 bytes)"
 
-		System.arraycopy((new String("1")).getBytes(), 0, buffer, 0, 1);
-		System.arraycopy(VicAddr.getAddress(), 0, buffer, 1, 4);
-		System.arraycopy((new String("6000")).getBytes(), 0, buffer, 5, 4);
 		
+		buffer[0] = (new Integer("1")).byteValue();
+		//		System.arraycopy((new String("1")).getBytes(), 0, buffer, 0, 1);
+		//		System.arraycopy(VicAddr.getAddress(), 0, buffer, 1, 4);
+		//		System.arraycopy(InetAddress.getByName("0.0.0.0")
+		//		System.arraycopy((new Integer("6000")).byteValue(), 0, buffer, 5, 4);
+		buffer[1] = (byte) 0x83;
+		buffer[2] = (byte) 0xb3;
+		buffer[3] = (byte) 0xbd;
+		buffer[4] = (byte) 0x6e;
+		buffer[5] = (byte) 0x70;
+		buffer[6] = (byte) 0x17;
+		buffer[7] = (byte) 0x00;
+		buffer[8] = (byte) 0x00;
+
+
 
 		System.out.println("Sending 9 byte AttackAlert " + new String(buffer) +
 											 " to " + DestAddr.getHostAddress());
