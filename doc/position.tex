@@ -418,6 +418,56 @@ directly benefit from the system's operation or be able to charge compensation f
 those parties that do benefit from it.
 
 \SubSection{Completeness}
+%
+For a DDoS defense to be adopted, it cannot be missing any significant
+or necessary component, service, functionality, or requirement, needed
+for its deployment, configuration, setup, management, administration,
+modification, and removal.
+%
+As much as possible, failures need to be anticipated.
+%
+DDoS attack stratagems that try to circumnavigate the defense need to
+be anticipated.
+%
+In short, the system should be a complete solution to the DDoS
+problem.
+
+Obviously research efforts and prototypes will only have the ability
+to address small parts of the problem.
+%
+However, good research can be recognized by a clear statement,
+understanding, and plan for a complete solution.
+%
+Good research will clearly articulate how their small subcomponent
+fits in and works with a complete solution.
+
+Certainly everything else covered in the principles in this paper are
+necessary for completeness.
+%
+Here are some possible necessary additional requirements for a
+complete distributed DDoS defense system.
+%
+It is certainly not a complete list.
+
+\begin{itemize}
+\item Setup and management
+\begin{itemize}
+\item Component discovery and addition.
+\item Trust relationship establishment between peers.
+\item Topology construction.
+\item Component loss detection and removal.
+\item Node revocation for misbehavior.
+\end{itemize}
+\item Attack response management
+\begin{itemize}
+\item Advance coordination and preparation for attacks.
+\item Attack recognition and reaction, coordination of response.
+\item Response adaptation to changing nature of attack.
+\item Response relaxation or removal after attack stops.
+\item Postmortem processing and reporting of the attack.
+\end{itemize}
+\end{itemize}
+
 
 \Section{DEFCOM}
 
