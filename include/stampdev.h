@@ -98,6 +98,14 @@ struct score_t
   int good_bytes_sent;
   int bad_bytes_sent;
   int bytes_rcvd;
+
+  int legit_pkts_sent;
+  int monitor_pkts_sent;
+  int unstamp_pkts_sent;
+
+  int legit_bytes_sent;
+  int monitor_bytes_sent;
+  int unstamp_bytes_sent;
 };
 
 struct childs

@@ -191,6 +191,10 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	  g_peers.score.bad_pkts_sent++;
 	  g_peers.score.bad_bytes_sent += pkt_size;
 	}
+      if (iph->id == my_monitor)
+	{
+	  g_peers.score.monitor_pkts_sent++;
+	}
     }
   
   return returnval;

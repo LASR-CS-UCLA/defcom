@@ -250,9 +250,21 @@ void send_to_gui()
   /* Assuming 4 bytes per int, and MAX_PEERS=4, I estimate that the
      childs struct is 136 bytes long right now.  Note this estimate is
      obsolete. */
-  char gui_pld[200];
+  char gui_pld[500];
   int pkt_size;
   int prev;
+
+  pkt_size = sprintf(gui_pld, "3 %s ", ntoa(g_my_ip.s_addr));
+  pkt_size += sprintf(gui_pld+pkt_size, "%s %d %d %d %d %d %d,\n", 
+		      ntoa(g_peers[g_cur_tab].victims.vaddr),
+		      g_peers[g_cur_tab].score.good_pkts_sent,
+		      g_peers[g_cur_tab].score.bad_pkts_sent,
+		      g_peers[g_cur_tab].score.pkts_rcvd,
+		      g_peers[g_cur_tab].score.good_bytes_sent,
+		      g_peers[g_cur_tab].score.bad_bytes_sent,
+		      g_peers[g_cur_tab].score.bytes_rcvd);
+  printf("Sending statistics packet to GUI:\n%s", gui_pld);
+  defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
 
   prev = (g_cur_tab+1)%2;
   /* Code that looks through the kernel table data structure looking
