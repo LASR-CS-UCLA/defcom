@@ -5,9 +5,14 @@
 #define ACCREAD_DEV_MAJOR  153
 
 /* Defines message types from application to kernel */
-#define	DIO_PUSHBACKADD	     0
-#define DIO_PUSHBACKTIMER    5
-#define MAXAGGLISTSIZE       20
+#define	DIO_PUSHBACKID	     0 //simulate drop log read, Identify Aggs
+#define DIO_PUSHBACKHDP      1 //HI_DROP_PROP
+#define DIO_PUSHBACKAP       2 //ALWAYS_PROP
+#define DIO_PUSHBACKDP       3 //DUMMY_PROP
+#define DIO_PUSHBACKADD      4 //add aggregates direct to RateLimit list
+#define DIO_PUSHBACKTIMER    5 //check refresh
+#define MAXAGGLISTSIZE       20//max aggregate list number
+#define MAXNEIGHBORS         3 //max number of neighboring routers
 
 /* System Parameters */
 #define P_TARGET .05  //target ambient drop rate at output queue
@@ -21,12 +26,20 @@
 #define MAXRATELIMIT MAXAGGLISTSIZE
 //must be greater than or equal to MaxSessions
 
+
+/**
+ * A structure that stores IPs of neighboring routers that forward traffic to
+ * this router. The number of neighbors in the array is stored in size.
+ **/
+struct Neighbors{
+  unsigned int neighbors[MAXNEIGHBORS];
+  int size; //the number of neighbors
+};
+
 /**
  * Pushback structure that contains necessary information for defining
  * and rate-limiting an aggregate.
  **/
-
-
 struct Aggregate{      //structure defines important components of aggregates
   unsigned int prefix; //holds prefix of aggregate
   int prefix_size;     //valid range 0 - 32
@@ -36,13 +49,17 @@ struct Aggregate{      //structure defines important components of aggregates
   int time_in_list;    //holds time that aggregate has been rate limited
 };
 
-
+/**
+ * An aggregate structure that contains an array of Aggregates and the count;
+ **/
 struct AggList{
-  int size;
+  int size; //the number of Aggregates in the array
   struct Aggregate agg[MAXAGGLISTSIZE];
 };
 
 extern void identify_aggregate(struct AggList *);
-extern void refresh();
+extern struct AggList* refresh();
+extern struct AggList* HighDropProp(struct AggList *);
+extern void AlwaysProp(struct AggList *);
 
 #endif

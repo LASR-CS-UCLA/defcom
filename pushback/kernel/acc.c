@@ -49,23 +49,54 @@ extern struct file_operations accdev_fops; //********should these be changed?
 //extern struct file_operations accread_dev_fops;
 
 struct AggList RateLimit;  //this list contains the limited aggregates
-
+struct AggList pshreq;     //this will hold a list of aggs to be propagated
 
 double R_estimate = 20;    //this arrival rate estimate must be specified
-double R_target = LINK_BW/(1 - P_target); //target drop rate
+double R_target = LINK_BW/(1 - P_TARGET); //target drop rate
 int total_drops;           //this value contains total # of drops in session
-double Lower_bound;        //hold arrival rate of largest non rate limited agg
+double LowerBound;        //hold arrival rate of largest non rate limited agg
+
+/**
+ * This function will copy the RateLimit pointer to agg and return
+ * the agg pointer to the application function where the contents of
+ * RateLimit can be viewed and checked.
+ *
+ * @param AggList* HighDropProp
+ **/
+struct AggList* HighDropProp(struct AggList* agg){
+
+  agg = &RateLimit;
+  return agg;
+
+}//end HighDropProp
+
+
+/**
+ * returns the minimum of two double values
+ *
+ * @param a double value to be compared
+ * @param b double value to be compared
+ **/
+double minimum(double a, double b){ 
+
+  if(a <= b) return a;
+  else return b;
+
+}//end min function
+
 
 /**
  * This function will be called every T_REFRESH seconds by the application
  * and will proceed to reevaluate the rate limited aggregates and determine
  * if they should be removed from the RateLimit list or not.  If they are not
- * removed, then the L is updated and time_in_list is incremented by
+ * removed, then the L is updated and time_in_list is incremented by T_REFRESH
  */
-void refresh(){
+struct AggList* refresh(){
   double Limit_total = 0, Arrival_total = 0, R_in, R_excess;
   double L;
   int i;
+
+  pshreq.size = 0;
 
   //calculate total limit and arrival rates
   for(i = 0; i < RateLimit.size; i++){
@@ -85,18 +116,18 @@ void refresh(){
 
   for(i = 0; i < RateLimit.size; i++){
     
-    if(RateLimit.agg[i].agg_arr < L && RateLimit.agg[i].time_in_list > 10){
-      
+    if(RateLimit.agg[i].agg_arr < L && //is the arrival rate less than L?
+       RateLimit.agg[i].time_in_list > 2*T_REFRESH){//has the aggregate been
+                                                    //in the list a while?
       RateLimit.size--; //decrement size of RateLimit
       printk("Removing prefix %u from list\n", RateLimit.agg[i].prefix);
 
       //remove entry i in RateLimit and replace it with last element
       RateLimit.agg[i].prefix = RateLimit.agg[RateLimit.size].prefix;
-      RateLimit.agg[i].prefix_size = 
-	RateLimit.agg[RateLimit.size].prefix_size;
-      RateLimit.agg[i].agg_arr = RateLimit[RateLimit.size].agg_arr;
-      RateLimit.agg[i].count = RateLimit[RateLimit.size].count;
-      RateLimit.agg[i].limit = RateLimit[RateLimit.size].limit;
+      RateLimit.agg[i].prefix_size = RateLimit.agg[RateLimit.size].prefix_size;
+      RateLimit.agg[i].agg_arr = RateLimit.agg[RateLimit.size].agg_arr;
+      RateLimit.agg[i].count = RateLimit.agg[RateLimit.size].count;
+      RateLimit.agg[i].limit = RateLimit.agg[RateLimit.size].limit;
       RateLimit.agg[i].time_in_list = 
 	RateLimit.agg[RateLimit.size].time_in_list;
       
@@ -107,18 +138,35 @@ void refresh(){
     
     else{
       
-      //not sure what this does
-      RateLimit.agg[i].limit = (L << RateLimit.agg[i].limit)?
+      //not sure what this does, got it from the pushback pseudocode
+      RateLimit.agg[i].limit = (L < 10 * RateLimit.agg[i].limit)?
 	L: (L + RateLimit.agg[i].limit)/2; 
       RateLimit.agg[i].time_in_list += T_REFRESH;
       printk("Aggregate %u still in list with new limit %f\n", 
 	     RateLimit.agg[i].prefix, RateLimit.agg[i].limit);
       
+      //if this aggregate has been in the list over 2 Refreshes
+      if(RateLimit.agg[i].time_in_list > 2*T_REFRESH){
+	
+	//copy the aggregate to the pushback request agglist we will return
+	pshreq.agg[pshreq.size].prefix = RateLimit.agg[i].prefix;
+	pshreq.agg[pshreq.size].prefix_size = RateLimit.agg[i].prefix_size;
+	pshreq.agg[pshreq.size].limit = RateLimit.agg[i].limit;
+	pshreq.agg[pshreq.size].count = RateLimit.agg[i].count;
+	pshreq.agg[pshreq.size].agg_arr = RateLimit.agg[i].agg_arr;
+	pshreq.agg[pshreq.size].time_in_list = RateLimit.agg[i].time_in_list;
+	pshreq.size++;
+
+      }//end if 
+      
     }//end else
 
   }//end for
+  
+  return &pshreq;
 
 }//end refresh function
+
 
 /**
  * Filtering function, called whenever a packet is sent out
@@ -138,6 +186,7 @@ static unsigned int nf_packet_out(unsigned int hook, struct sk_buff **pskb,
 
   return NF_ACCEPT;
 }
+
 
 /**
  *  Filtering function, called whenever a packet is intercepted 
@@ -185,7 +234,6 @@ static unsigned int nf_packet_passing(unsigned int hook, struct sk_buff **pskb,
 }
 
 
-
 /**
  * This function will add an Aggregate into RateLimit
  * upon request via pushback message
@@ -194,7 +242,7 @@ static unsigned int nf_packet_passing(unsigned int hook, struct sk_buff **pskb,
  **/
 void addaggregate(struct AggList *agg){
 
-  int j = 0;             //used for keeping track of agg[j]
+  int j = 0, i = 0;             //used for keeping track of agg[j]
 
   /*
    * First check that the sum of agg.size and current RateLimit size is not 
@@ -218,15 +266,27 @@ void addaggregate(struct AggList *agg){
 
     while( (j < agg->size ) && (RateLimit.size < MAXRATELIMIT) ){
       
-      RateLimit.agg[RateLimit.size].prefix = agg->agg[j].prefix;
-      RateLimit.agg[RateLimit.size].prefix_size = agg->agg[j].prefix_size;
-      RateLimit.agg[RateLimit.size].agg_arr = agg->agg[j].agg_arr;
-      RateLimit.agg[RateLimit.size].count = agg->agg[j].count;
-      RateLimit.agg[RateLimit.size].limit = agg->agg[j].limit;
-      RateLimit.agg[RateLimit.size].time_in_list = 0;
-      printk("prefix %d %u\n", j, RateLimit.agg[RateLimit.size].prefix);
-      RateLimit.size++;
-      j++;
+      for(i = 0; i < RateLimit.size; i++){ //checks to see if there is already
+	                                   //a match in RateLimit
+	if(RateLimit.agg[i].prefix == agg->agg[j].prefix)
+	  
+	  RateLimit.agg[i].limit = //if so, set the limit to the min of the 2
+	    minimum(RateLimit.agg[i].limit, agg->agg[j].limit);
+	else{
+
+	  RateLimit.agg[RateLimit.size].prefix = agg->agg[j].prefix;
+	  RateLimit.agg[RateLimit.size].prefix_size = agg->agg[j].prefix_size;
+	  RateLimit.agg[RateLimit.size].agg_arr = agg->agg[j].agg_arr;
+	  RateLimit.agg[RateLimit.size].count = agg->agg[j].count;
+	  RateLimit.agg[RateLimit.size].limit = agg->agg[j].limit;
+	  RateLimit.agg[RateLimit.size].time_in_list = 0;
+	  printk("prefix %d %u\n", j, RateLimit.agg[RateLimit.size].prefix);
+	  RateLimit.size++;
+	  j++;
+
+	}//end else
+
+      }//end for
       
     }//end while
 
@@ -236,17 +296,18 @@ void addaggregate(struct AggList *agg){
 
 
 /**
- * returns the minimum of two double values
+ * This function is called when a request to always propagate is received
+ * from the application. The contents of the original request message received
+ * are copied to an AggList and passed to the kernel here. These aggregates
+ * are then added to the RateLimit list.
  *
- * @param a double value to be compared
- * @param b double value to be compared
+ * @param AggList* agg An AggList with aggregates to add to RateLimit list
  **/
-double minimum(double a, double b){ 
+void AlwaysProp(struct AggList* agg){
 
-  if(a <= b) return a;
-  else return b;
+  addaggregate(agg);
 
-}//end min function
+}//end AlwaysProp
 
 
 /**
@@ -398,7 +459,7 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
    * session.
    */
   i = 0;
-  j = (int) min((double) MAXSESSIONS, (double) temp_size);
+  j = (int) minimum((double) MAXSESSIONS, (double) temp_size);
   
   while(i < j){
     //go till i equals min of MAXSESSIONS and temp_size
@@ -415,8 +476,8 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
   }//end while
   
   //set Lower_bound
-  if((temp_size-1-i) >= 0) Lower_bound = temp[temp_size-1-i].agg_arr;
-  printk("Lower_bound = %f\n", Lower_bound);
+  if((temp_size-1-i) >= 0) LowerBound = temp[temp_size-1-i].agg_arr;
+  printk("LowerBound = %f\n", LowerBound);
 
   //set RateLimit's size to min of MAXSESSIONS and temp_size
   if(MAXSESSIONS < temp_size) RateLimit.size = MAXSESSIONS;
@@ -517,7 +578,7 @@ int init_module()
 
   }//end for
 
-
+  
   /*
   nf_register_hook(&output_chain);  
   nf_register_hook(&input_chain);  
@@ -542,7 +603,8 @@ int init_module()
   return 0;
 }
 
-/* Restore function, called when a module is unloaded */
+
+/** Restore function, called when a module is unloaded **/
 void cleanup_module()
 {
   devfs_unregister_chrdev(ACCDEV_MAJOR, "accdev");

@@ -2,7 +2,8 @@
 #define __PUSHBACK_MESSAGES_H
 
 #define MAXCONGSIZE 10
-#define MAXVALUESIZE 3
+#define MAXROUTERS  10
+#define MAXVALUESIZE 1
 
 struct common_header{
   char version_ADF;
@@ -19,6 +20,8 @@ struct congestion_signature{
   unsigned int value[MAXVALUESIZE]; //padded to 32 bits
 };
 
+//this structure is used for request, cancel, and refresh messages.
+//distinguishing between the two is done with the msg_type field of the header
 struct request_message{
   struct common_header req_header;
   char ptype_srmode;
@@ -28,7 +31,25 @@ struct request_message{
   double BW_limit;
   unsigned int expiration_time;
   unsigned int status_frequency;
+  int cong_sig_size; //tells how many signatures there are
   struct congestion_signature sig[MAXCONGSIZE];
 };
+
+struct router_info{
+  unsigned int ID;
+  unsigned int info;//first bit is Stale bit, next 21 are reserved, last 10
+                    //are depth in tree field
+  double rtr_arr_rate;
+};
+
+struct status_message{
+  struct common_header req_header;
+  double arr_rate;
+  char SRMode_Rsrvd;
+  char Height;
+  unsigned short NumElem;
+  struct router_info router_list[MAXROUTERS];
+};
+  
 
 #endif

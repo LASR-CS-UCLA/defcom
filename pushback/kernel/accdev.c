@@ -73,7 +73,13 @@ static int accdev_ioctl(struct inode *inode, struct file *file,
   case DIO_PUSHBACKADD: //add the cluster list to the kernel's rate limit list
     identify_aggregate(&parms);
   case DIO_PUSHBACKTIMER://review rate limits
-    refresh();
+    return (int) refresh();
+  case DIO_PUSHBACKHDP://HI_DROP_PROP
+    return (int) HighDropProp(&parms);
+  case DIO_PUSHBACKAP://ALWAYS_PROP
+    AlwaysProp(&parms);
+    // case DIO_PUSHBACKDP://DUMMY_PROP
+    //DummyProp();  
   default:
     return -2;
   }
