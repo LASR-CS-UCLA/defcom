@@ -114,6 +114,8 @@ struct AggList* refresh(){
   if(L < LowerBound) L = LowerBound;
   printk("New L value: %f\n", L);
 
+  pshreq.size = 0;
+
   for(i = 0; i < RateLimit.size; i++){
     
     if(RateLimit.agg[i].agg_arr < L && //is the arrival rate less than L?
