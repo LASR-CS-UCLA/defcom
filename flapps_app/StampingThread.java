@@ -47,15 +47,7 @@ public class StampingThread extends Thread
 	    }
 	    two_rand_stamps_to_kernel();
 	
-	    per_peer_per_victim the_victim;
 
-	the_victim = new per_peer_per_victim();
-
-	the_victim.setRelation(1);
-	relation = the_victim.getRelation();
-
-	kernel_comm.getLegit();
-	kernel_comm.getMonitor();
 	
 
 	}

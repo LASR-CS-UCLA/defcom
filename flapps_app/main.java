@@ -4,8 +4,6 @@ import java.util.*;
 import java.lang.*;
 import java.io.*;
 
-import javax.swing.JOptionPane;
-
 import edu.ucla.cs.defcom.*;
 
 public class main {
@@ -46,17 +44,29 @@ public class main {
 	stamping_thread.start();
 	// stamping_thread.stop_running() will stop the thread.
 
-	per_peer_per_victim the_victim;
+	Appendlog TheAppendlog;
 
-	the_victim = new per_peer_per_victim();
-
-	the_victim.setRelation(1);
-	relation = the_victim.getRelation();
-
-	kernel_comm.get_my_stamp();
+	TheAppendlog = new Appendlog();
 	
+	File A_file;
+	A_file = new File("log");
 	
+	RandomAccessFile RandFile;
+	try {
+	    RandFile = new RandomAccessFile(A_file,"rw");
+	    try {
+		TheAppendlog.write(RandFile);
+	    }
+	    catch (IOException iOException) {
+		System.err.println( iOException.toString() );
+	    } 
+	}
+	catch (FileNotFoundException fileNotFoundException) {
+	    System.err.println( fileNotFoundException.toString() );
+	}
+	
+	  
 
-    }   
 
+    }
 }
