@@ -1,0 +1,42 @@
+----------------------------------------------------------------------
+Topic: Automatic overlay network construction.
+How does the overlay network get built in the first place?
+How do you know with which other defense nodes to attempt to form
+neighboring relationships with?
+  - Option: manual configuration
+  - Option: automatic configuration
+  - Option: automatic suggested list, manual configuration
+  - Central registry server to jump-start the process
+      * Provides a well known initial point of contact
+      * gives a jump start list of potential neighbors to start with
+  - Attempt to form neighbor relationship with known nodes
+  - Traceroute to potential neighbors
+  - Lookup IPs in traceroute in central database trying to find
+    intermediary defense nodes.  If found, nix neighbor relationship
+    with distant node, go for closer node.
+  - Snoop BGP updates or have a node who is also a BGP speaker and
+    make this process more intelligent or efficient or as an alternative
+    approach
+Design:    must
+Implement: don't
+Analyze:   maybe
+Measure:   don't
+
+Possible topics to talk to Geoff about:
+
+Overlay network construction
+Turn off the defense
+Vulnerability of packet stamping
+
+Work focus: I've made a list of design and or implementation topics to
+consider that are less done.
+
+I think my top priorities are:
+1) finish off revision of paper (must)
+2) get smaller deployment working in testbed (must)
+3) work on the adaptive rate-limit allocation between approved vs
+   monitored traffic.  Design and implementation.
+4) work on implementation of distributed rate-limit algorithm.
+5) work on emulab deployment.
+
+...and I may have to help write a funding proposal if we're lucky...

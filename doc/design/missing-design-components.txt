@@ -1,0 +1,175 @@
+Categories:
+
+Design:    Must, maybe, don't
+Implement: Must, maybe, don't
+Analyze:   Must, maybe, don't
+Measure:   Must, maybe, don't
+
+----------------------------------------------------------------------
+Topic: Automatic overlay network construction.
+How does the overlay network get built in the first place?
+How do you know with which other defense nodes to attempt to form
+neighboring relationships with?
+  - Option: manual configuration
+  - Option: automatic configuration
+  - Option: automatic suggested list, manual configuration
+  - Central registry server to jump-start the process
+      * Provides a well known initial point of contact
+      * gives a jump start list of potential neighbors to start with
+  - Attempt to form neighbor relationship with known nodes
+  - Traceroute to potential neighbors
+  - Lookup IPs in traceroute in central database trying to find
+    intermediary defense nodes.  If found, nix neighbor relationship
+    with distant node, go for closer node.
+  - Snoop BGP updates and make this process more intelligent or
+    efficient or as an alternative approach
+Design:    must
+Implement: don't
+Analyze:   maybe
+Measure:   don't
+
+----------------------------------------------------------------------
+Turn-off functionality -- end of an attack
+  - Detection of the end of an attack
+  - Propagation of message (same as alarm propagation)
+  - Frequency / timing of turn off / soft state periods
+Design:    must
+Implement: maybe
+Analyze:   maybe
+Measure:   maybe
+
+----------------------------------------------------------------------
+Topic: Adaptable approved vs. monitored rate limit allocation
+Need to design & implement Adaptable rate-limit system that balances
+the approved vs. monitored allocations in a manner that does not cause
+long term starvation of either allocations, although particularly of
+approved allocations
+Design:    must
+Implement: must
+Analyze:   maybe
+Measure:   must
+
+----------------------------------------------------------------------
+Malicious participant system squashing good traffic in the "monitored"
+category.
+Design:    must
+Implement: ???
+Analyze:   ???
+Measure:   ???
+
+----------------------------------------------------------------------
+Details and vulnerabilities of packet stamping
+  - IPv4
+  - TCP options
+  - IPv6
+  - What field to use?
+  - How many bits?
+  - Pros and cons?  Recalculate checksums?
+  - What functionality would we break?
+  - How much traffic can an attacker get past?
+Design:    must
+Implement: n/a
+Analyze:   must
+Measure:   ???
+
+----------------------------------------------------------------------
+PKI stuff: even if it is just to ask if X509, SSL, etc. will be sufficient.
+  - is there some improvement or alternative (NSPW comment key hashes)
+  - the big issue is revocation.  What are our revocation needs?  How
+    will we handle it and will it scale?
+Design:    maybe   (arguably there's a minimal design must)
+Implement: must if ever real-world deployment, otherwise don't
+Analyze:   must - at least basic scalability/feasibility
+Measure:   don't
+
+----------------------------------------------------------------------
+Control message delivery assurance subsystem?
+  - Reliable, in order, like TCP, minus congestion control
+  - Reserved bandwidth for control messages?
+  - Revere-like ideas of disjoint alternate paths
+Design:    maybe, mostly SMoE (Simple Matter of Engineering)
+Implement: don't
+Analyze:   don't
+Measure:   don't
+
+----------------------------------------------------------------------
+Attack detection
+  - local detection
+     - issues of... will the message get out?
+  - remote detection
+     - greater issues of reliablity
+Design:   don't   Basically this all seems pretty straightforward and boring
+Imlement: don't       although some might argue it's fundamental/necessary
+Analyze:  don't       wouldn't manual detection work for the reseach?
+Measure:  don't
+
+----------------------------------------------------------------------
+Rate-limit deployment algorithm
+Design:    done
+Implement: must, partially done
+Analyze:   maybe.  Show convergence, security claims
+Measure:   must    Show      "           "       "
+
+----------------------------------------------------------------------
+Concurrent DDoS attacks at different targets
+  - Handle concurrent overlapping victim-rooted traffic trees
+Design:    done (I believe)
+Implement: maybe.  Hooks in code present
+Analyze:   must.   Must show and analyze scalability issues
+Measure:   maybe, to back up analysis if necessary
+
+----------------------------------------------------------------------
+FLAPPS integration
+  - issue: big learning curve
+  - issue: double or triple deployment time/cost/difficulty
+           for testbed or emulab
+  - multiplies code base size x10, corresponding increase in other
+    issues, complexity
+  - note: already invested several work weeks, have hooks in place to
+    do a "minimal" cost integration
+  - true integration means switching to Java + JNI
+  - wrong semantics of "broadcast" (towards rather than away from
+    name)
+  - advantage: SSL support being worked upon
+Design:    maybe
+Implement: maybe, if can be shown to be worthwhile
+Analyze:   maybe
+Measure:   maybe
+
+----------------------------------------------------------------------
+Attack Alarm Message Flood control
+  - For very large DefCOM deployments, probably don't want to send
+    attack alarms to all defense nodes
+  - Note: currently best argument for FLAPPS integration
+Design:    done
+Implement: some hooks in place.  Could or could not use FLAPPS.
+
+----------------------------------------------------------------------
+Detection of malicious node activity
+
+Design:    maybe.  Started with undergrads.
+Implement: don't
+Analyze:   don't
+Measure:   don't
+
+----------------------------------------------------------------------
+Evidence and strong argumentation that security properties versus
+malicious participants hold.  Properties are
+  - can't break overall system
+  - can't create false alarms
+  - can only deny service to subset of clients
+  - conversely, can't hurt service to subset of legit clients w/
+    D-WARD
+Design:    done
+Implement: must
+Analyze:   done, mostly???
+Measure:   must
+
+----------------------------------------------------------------------
+Relationship to IPSec
+  - Are IPSec and DefCOM mutually incompatible?
+Design:    maybe (if don't, hope reviewer doesn't think of it)
+Implement: don't
+Analyze:   don't
+Measure:   don't
+

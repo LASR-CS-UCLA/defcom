@@ -1,0 +1,85 @@
+Design of the Attack Over, Turn Off Defense subsystem:
+------------------------------------------------------
+
+Throughout the victim-rooted traffic tree (VRTT), all defense nodes
+report statistics to their parents.  Specific to this problem, a
+defense node reports to its parent:
+
+Packet count and byte count destined to the victim before rate-limit
+applied.  This is basically the amount of "offered" traffic, not the
+amount of forwarded traffic (after the application of the rate-limit).
+
+These reports are sent every second.
+
+A defense node receiving these reports aggregates the reported numbers
+of all its children plus any traffic it observes with the victim
+destination not coming from a known child.
+
+Who makes the decision that the attack is over?  It would make sense
+that it be the same defense node that generated the attack alarm
+message.  The node authorized to raise the alarm and activate the
+defenses should also be the node authorized to turn off the alarm and
+deactivate the defenses.  We have generally been calling these defense
+nodes "alert generators," and they have to be authorized by the
+victim.  Authorization is performed by the victim using its private
+key to sign the public key of the alert generator.
+
+Revocation?
+
+So it seems to me that the root of the VRTT must report the global
+statistics to the appropriate alert generator node.
+
+So there is an open question: how does the root know he's the root?
+One answer is that he hasn't heard from any other defense node
+telling him that it is his parent.
+
+How does the root know what alert generator to report the message to?
+I think the answer to that question is that the initial alarm message
+that the alert generator sent contains the name of the alert generator
+(a return address).
+
+So now we have sketched a system where the necessary data needed to
+make a decision is delivered to an appropriate alert generator.
+
+First thing of course is to say that a human decision maker is part of
+the process, and initiates the "attack over, lower defenses message."
+Now if the process is machine automated, there are parameters to
+explore: how much the global total offered traffic is allowed to
+exceed the global rate-limit?  For how long do we wait for the offered
+traffic to fall below this threshold before we are confident that the
+attack is over?
+
+
+----------------------------------------------------------------------
+DDoS DefCOM nodes with false crypto work.
+Basically need something cheap to check, difficult to generate.
+GZIP compression: easier to uncompress rather than compress.
+Difficult to forge.
+Depending on source of packet not so good.
+Has to include MD5 hash 
+Every hour DefCOM center broadcast key with a 2 hour expiration time.
+Send DefCOM concatenate key with message, include MD5 sum of contents plus
+key.
+Means attacker can't precompute more than an hour.
+Make it as cheap to check as an IP address.
+
+Securing the control channels...
+
+Rate-limit on how fast you can attack any DefCOM node -- if your CPU
+can check packets faster than the network can deliver packets.  
+
+Most T1 1.544 T3.
+Assume attacker has 10 Mbps, can send 1 MB.  
+128 bits MD5 Sum
+16 bytes
+packet on the order of 50-100 bytes.  Call it 100 bytes.
+10,000 packets per second.
+100 microseconds per packet.
+You can check that signature in that time.
+But if attacker is 10x as strong.
+
+
+Can DDoS DefCOM node.
+DefCOM node can activate collective defense on its behalf.
+
+What if you DDoS node can raise an alarm about being itself attacked?

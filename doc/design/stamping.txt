@@ -1,0 +1,48 @@
+First question:
+
+IPv4: 
+Candidate one:
+
+8 bit TOS field.  Type of Service.  Never been used widely
+enough to be useful.  Semantically it is somewhat appropriate, because
+in theory it is to be used to specify different treatment (priority,
+low delay, high throughput, high reliability) based on application
+needs.
+
+Alternative candidate: 
+
+IP Identification field.  Use to identify fragments during reassembly.
+16 bits.
+Suggested in Savage's IP Traceback SigCOMM 2000 paper.
+He quotes recent measurements that less than 0.25% of IP packets are
+fragmented.  I quote "moreover, it has lang been understood that
+network-layer fragmentation is detrimental to end-to-end performance
+so modern network stacks implement automatic MTU discovery to prevent
+fragmentation regardless of the underlying media [30]."
+Because of these claims, Jelena has recommended that we plan on using
+the IP Identification field.
+
+Another candidate:
+Can we append on to the end of packet payloads?  IP Record Route
+option uses this approach.
+
+
+Assume, for now, that we go with that approach.  Now we have 16 bits
+to devote to a stamp.
+
+Now, the chance for an attacker to randomly create a packet with the
+correct stamp is 2^(-16).  But does the attacker have only one correct
+stamp that he needs to determine?  Yes, if he wants to get it
+classified as legitimate.  Between any pair of defense nodes on a
+route, there is only one legitimate stamp valid.
+
+It basically means that the attackers bandwidth is cut to 1 / 2^16
+power.  Or 1/65536, or 0.0015 %
+
+Suppose an attacker could generate 100 Mbps of attack traffic.  We
+would expect that the attacker would only be able to get 0.0015 Mbps
+through, or
+
+0.0015 Mb   1000 Kb
+---       x -------  = 1.5 Kbps.
+sec          1 Mb
