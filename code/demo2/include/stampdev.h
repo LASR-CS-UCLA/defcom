@@ -2,8 +2,8 @@
 #define __STAMPDEV_H
 
 /* Major device number */
-#define STAMPDEV_MAJOR 147
-#define DEFCOMC_MAJOR  146
+#define STAMPDEV_MAJOR 150
+#define DEFCOMC_MAJOR  151
 
 /* Defines message types from application to kernel */
 #define	DIO_SETPEERMARK	     0
@@ -13,8 +13,8 @@
 #define DIO_READ             4
 
 /* Stamps DWARD uses to communicate with DefCOM */
-#define DWARD_LEGIT   123
-#define DWARD_MONITOR 321
+#define DWARD_LEGIT   1
+#define DWARD_MONITOR 2
 
 /* Used by the oracle, or perfect-knowledge */
 #define GOOD_PKT 1

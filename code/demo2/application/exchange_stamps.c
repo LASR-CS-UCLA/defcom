@@ -127,6 +127,8 @@ void handle_stamp(const unsigned char* buffer, int buflen,
   if (buffer[0] != STMPPKT)
     printf("Pkt rcvd from: %s type: %d\n", 
 	   inet_ntoa(neigh_addr->sin_addr), buffer[0]);
+  /* Need to check to see if we received this packet from a source on
+     our peer list. */
   if(buffer[0] == STMPPKT)
     set_peer_stamp((unsigned int) neigh_addr->sin_addr.s_addr,
 		   (unsigned char *) (buffer+1));
