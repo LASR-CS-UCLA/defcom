@@ -1,0 +1,32 @@
+Title: Distributed Worm Defense
+Question: How much DefCOM does Peter want
+
+
+Introduction
+  Worm definition and propogation (stolen graph?)
+  Typical worm
+Problem Statement?
+Overview - 2 paragraphs: big project summary
+Implementation
+  Inline Snort: (Ru-Gang)
+    what it is - brief intro to Snort
+    how we use it
+  More generic things we could plug in for dynamic firewall rules??
+  Interface between DefCOM and Inline Snort (Max)
+    Architecture diagram (Max)
+    User-level packet queue (Max)
+    Rule-updating (Ru-Gang)
+Demo (Wait until implementation)
+  Demo topology layout
+  Ping worm server simulator (write after implementation)
+Results
+  Graph of Snort rule-size versus performance. (Ru-Gang)
+  Graph of infections curve and innoculation curve (on each router?)
+Related Work (Ru-Gang & Max: steal from BAA)
+Conclusion
+  Relationship with DefCOM (Max)
+    Is DefCOM really necessary?
+    What parts of DefCOM are really needed?
+    Application / protocol DoS (not necc. DDoS) attack protection?
+    Adding smarter packet inspection capability.
+    More sophisticated sensors and alert generators
