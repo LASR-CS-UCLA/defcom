@@ -1,0 +1,26 @@
+Run the following script on nine:
+
+/root/snort_inline_config/snort_inline.sh
+
+Press Cntl^C to end and print statistics
+
+Blast 10,000 packets at 1000 packets/sec at 131.179.187.109
+
+/usr/local/sbin/packit -c 10000 -b 1000 -d 131.179.187.109
+
+Set your IP address:
+
+/sbin/ifconfig eth0 up 131.179.192.135
+
+Well, shoot, if I had a current version of grep I would be able to use
+a -o to mprint just the matching string.
+
+
+Scripting components (on nine):
+
+/root/snort_inline_config/snort_inline.sh &> /root/tmp.snort.output
+killall snort_inline
+cat tmp.snort.output | grep dropping
+
+(on seven)
+/usr/local/sbin/packit -c 10000 -b 1000 -d 131.179.187.109
