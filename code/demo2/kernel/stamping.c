@@ -106,7 +106,10 @@ int setmystamp(int legit, int monitor)
   return 0;
 }
 
-
+int get_info()
+{
+  return -1;
+}
 
 /*
 static struct nf_hook_ops forward_chain = { { NULL, NULL }, nf_packet_passing, PF_INET, NF_IP_FORWARD, 0 }; 
