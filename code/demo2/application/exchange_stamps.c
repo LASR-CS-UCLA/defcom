@@ -93,6 +93,7 @@ void get_kernel_info()
   while (TRUE)
     {
       __u32 peer; /* IP address */
+/*
       getinfo(&peer);
       sleep(1);
     }
