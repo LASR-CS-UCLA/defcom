@@ -43,6 +43,11 @@ class Node {
     boolean marked;   
     Vector gooddrops;
     Vector baddrops;
+    Vector good;
+    Vector bad;
+    Vector legitimate;
+    Vector monitored;
+    Vector unstamped;
     int total_gooddrop;
     int total_baddrop;
     int total_goodpass;
@@ -53,7 +58,9 @@ class Node {
     boolean alerted;
     Popup popup;
     int rate_limit;
+    int bad_percent;
 
+    /* Node colors */
     final static Color agcolor=new Color(255,153,255);
     final static Color viccolor=new Color(250,250,0);
     final static Color classcolor=new Color(0,0,102);
@@ -61,6 +68,15 @@ class Node {
     final static Color attcolor=new Color(152,0,0);
     final static Color corecolor=new Color(102,0,102);
     final static Color legcolor=new Color(204,204,204);	
+
+    /* Packet colors */
+    final static Color good_color = new Color(51,51,255);
+    final static Color bad_color = new Color(204,0,0);
+    final static Color rec_color = new Color(0,153,0);
+
+    final static Color legitimate_color = new Color(153,255,255);
+    final static Color monitored_color = new Color(204,102,255);
+    final static Color unstamped_color = new Color(255,153,0);
 
     /* Constructor */
     Node()
@@ -72,6 +88,12 @@ class Node {
 	limited = false;
 	gooddrops = new Vector(10000);
 	baddrops = new Vector(10000);
+	good = new Vector(10000);
+	bad = new Vector(10000);
+	legitimate = new Vector(10000);
+	monitored = new Vector(10000);
+	unstamped = new Vector(10000);
+
 	multicast = false;
 	sent_multicast = false;
 	flagvictim = new String();
@@ -80,6 +102,29 @@ class Node {
 	changed = false;
 	alerted = false;
 	rate_limit=0;
+	bad_percent = 0;
+    }
+
+    /* Handle Flow Message */
+    void handleFlowMessage(int time, int g, int b, int leg, int mon, int uns)
+    {
+	if (time>good.size())
+	    {
+		good.setSize(time+1);
+		bad.setSize(time+1);
+		legitimate.setSize(time+1);
+		monitored.setSize(time+1);
+		unstamped.setSize(time+1);
+	    }
+	if (good.size()<=(time) 
+	    || good.get(time) == null)
+	    {
+		good.add(time,new Integer(g));
+		bad.add(time,new Integer(b));
+		legitimate.add(time,new Integer(leg));
+		monitored.add(time,new Integer(mon));
+		unstamped.add(time,new Integer(uns));
+	    }
     }
 
     /* Add drop information */
@@ -176,7 +221,6 @@ class Node {
     /* Draw the node on the panel */
     public void paintNode(Graphics g, boolean visible, int curtime, double scale)
     {
-
 	FontMetrics fm = g.getFontMetrics();
 	int x = (int) ((double) this.x * scale);
 	int y = (int) ((double) this.y * scale);
@@ -245,6 +289,41 @@ class Node {
 	       g.setColor(Color.red);
 	       g.fillOval(x+width/2, y-height/2-10,10,10);
 	       flagvictim = "none";
+	   }
+
+       /* Handle rate limit distribution, if it exists */
+       if (good != null)
+	   {
+	       if (curtime>0 && good.size() >= curtime && bad.size() >= curtime)
+		   {
+		       Object gv = good.get(curtime-1);
+		       Object bv = bad.get(curtime-1);
+
+		       if (gv != null && bv != null)
+			   {
+			       int good_value = ((Integer)gv).intValue();
+			       int bad_value = ((Integer)bv).intValue();
+			       if (good_value + bad_value > 0)
+				   {
+				       double gp = (double)good_value/(bad_value+good_value);
+				       bad_percent = 100-(int)(gp*100);
+				       int good_size = (int)(gp*30);
+				       int bad_size = (int)((1-gp)*30);
+				       int starty = y+height+10;
+				       if (good_size>0)
+					   {
+					       g.setColor(good_color);
+					       g.fillRect(x-width/4,starty,width/2, good_size);
+					   }
+				       if (bad_size>0)
+					   {
+					       starty += good_size;
+					       g.setColor(bad_color);
+					       g.fillRect(x-width/4,starty,width/2, bad_size+1);
+					   }
+				   }
+			   }
+		   }
 	   }
     }
 }

@@ -397,7 +397,7 @@ public class DDoSPanel extends JPanel implements Runnable
 		    && (n.y+n.height/2) >= scaled_y)
 		    {
 			pick = n;
-			System.out.println("Pick is "+n.ID);
+			System.out.println("Pick is "+n.lbl);
 			index=i;
 		    }
 	    }
@@ -410,8 +410,9 @@ public class DDoSPanel extends JPanel implements Runnable
 		 JTextArea ta = new JTextArea(5,10);
 		 ta.setFont(new Font("Arial",Font.BOLD,10));
 		 ta.setBackground(new Color(200,200,200));
-		 ta.append("Rate limit is "+pick.rate_limit);
-		 pick.popup = factory.getPopup((Component)pick.panel, (Component)ta, x, y+70);
+		 ta.append("Node "+pick.lbl+"Rate limit is "+pick.rate_limit+"\n");
+		 ta.append("Bandwidth dedicated to good traffic "+(100-pick.bad_percent)+"% to bad "+pick.bad_percent+"%");
+		 pick.popup = factory.getPopup((Component)pick.panel, (Component)ta, x, y-70);
 		 pick.popup.show();
 	      }
 
@@ -1353,6 +1354,8 @@ public class DDoSPanel extends JPanel implements Runnable
 			nodes[index].panel.handleFlowMessage
 			    ((curtime), source, iindex, sent, rec);  
 			/* shoud be time-start-time for synchronized clocks */
+			nodes[index].handleFlowMessage(curtime,sent-att,att,leg, mon, unst);
+			nodes[index].changed = true;
 		    }
 	    }
 	return;
@@ -1391,6 +1394,8 @@ public class DDoSPanel extends JPanel implements Runnable
 			nodes[index].panel.handleFlowMessage
 			    ((curtime), source, iindex, sent, rec);  
 			/* shoud be time-start-time for synchronized clocks */
+			nodes[index].handleFlowMessage(curtime,sent-att,att,0,0,sent);
+			nodes[index].changed = true;
 		    }
 	    }
 	return;
@@ -1441,9 +1446,9 @@ public class DDoSPanel extends JPanel implements Runnable
 				int midx = (int)((np.x + nc.x)/2);
 				int midy = (int)((np.y + nc.y)/2);
 				if (deltax < deltay)
-				    midx -= 20;
+				    midx -= 40;
 				else
-				    midy -= 20;
+				    midy -= 40;
 				int width = (int)Math.abs(np.x-midx);
 				int height = (int)Math.abs(np.y-midy);
 				g.setColor(p.parent_color);
