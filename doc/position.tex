@@ -1,7 +1,7 @@
 %\documentclass[onecolumn,11pt,letterpaper]{article}
 %\documentclass[twocolumn]{article}
 
-\documentclass[11pt,twocolumn]{article}
+\documentclass[10pt,twocolumn]{article}
 
 \usepackage{times}
 
@@ -79,7 +79,7 @@
 
 \title{DDoS Defense: the Possible, the Impossible, and the Practical}
 
-\author{paper number}
+\author{paper number 418\\10 pages}
 
 \date{}
 
@@ -97,13 +97,16 @@
 
 \begin{abstract}
 
-Distributed denial-of-service (DDoS) attacks present an Internet-wide
-threat.  Such attacks depend on large numbers of compromised machines,
-but solving the problem by completely securing every machine on the
-Internet is impossible.  Solutions located near the victim are subject
-to congestion and are unable to differentiate between legitimate and
-attack traffic.  Infrastructural approaches are promising, but will
-face tremendous challenges in popular acceptance and deployment.
+Distributed denial-of-service (DDoS) attacks present an
+Internet-wide threat.  Such attacks depend on large numbers of
+compromised machines, but solving the problem by completely
+securing every machine on the Internet is impossible.  Solutions
+located near the victim are subject to congestion and are unable
+to differentiate between legitimate and attack traffic, while
+solutions at the source-end networks cannot detect all attacks and
+are not effective unless widely deployed. Infrastructural
+approaches are promising, but will face tremendous challenges in
+popular acceptance and deployment.
 
 We argue that solutions to the DDoS problem must be carefully designed
 to meet certain fundamental principles of security and system
@@ -120,52 +123,85 @@ Cooperative Overlay Mesh (DefCOM).
 
 \Section{Introduction}
 
-\textbf{maybe skip}
-Distributed denial-of-service (DDoS) attacks consist of numerous packet streams
-sent from multiple attack sites to a victim site.
-These packets arrive in such high quantity that some key
-resource at the victim site (e.g., bandwidth, buffers, CPU time to
-compute responses) is quickly exhausted. The victim either crashes or
-spends so much time handling the attack traffic that it cannot attend
-to its real work.
-\textbf{end skip}
-DDoS attacks are an
-immense threat to Internet hosts. Perpetration of the attack involves
-little effort on the attacker's side, while enormous damage can be inflicted
-on the victim's side. \awk{Designing effective DDoS response is
-difficult due to the following reasons.
-Large number of attacking
-machines and use of source address spoofing prevents
-identification of malicious streams and their originators.}
-Additionally, the availability of
-vast numbers of insecure machines connected to the Internet provides fertile
-ground on which to acquire new attack zombies with automated infection
-tools. This situation is not likely to change any time soon.
-Similarity between attack and legitimate traffic hinders early
-attack detection (before denial-of-service is achieved) and
-separation of malicious flows. Many defense
-systems thus take non-discriminating actions, blocking all traffic to the
-victim, legitimate and attack traffic alike. While this stops the attack,
-it inflicts collateral damage and denies service to legitimate clients
-sharing the attack path to the victim.
+Distributed denial-of-service (DDoS) attacks consist of numerous
+packet streams sent from multiple attackers to a victim. Attack
+packets arrive in such high quantity that some key resource at the
+victim site (e.g., bandwidth, buffers, CPU time to compute
+responses) is quickly exhausted. The victim either crashes or
+spends so much time handling the attack traffic that it cannot
+attend to its real work.
 
-The DDoS problem requires a solution. In this paper we argue that this solution must
-be carefully designed to meet certain fundamental principles of security and system design.
+DDoS attacks are an immense threat to Internet hosts. Perpetration
+of the attack involves little effort on the attacker's side, while
+enormous damage can be inflicted on the victim's side. Design of
+an effective DDoS defense system faces many challenges. The large
+number of attacking machines and use of source address spoofing
+prevent identification of malicious streams and their originators.
+Thus filtering and traceback of the attack traffic is extremely
+hard. Additionally, the availability of vast numbers of insecure
+machines connected to the Internet provides fertile ground on
+which to acquire new attack zombies using automated infection
+tools. Securing every machine on the Internet is impossible.
+Therefore we need effective defense mechanisms that can detect
+attack and sustain it or respond to it to prevent denial of
+service to legitimate clients. Similarity between attack and
+legitimate traffic hinders early attack detection (before
+denial-of-service is achieved) and separation of malicious flows.
+Many defense systems thus take non-discriminating actions,
+blocking or limiting all traffic, legitimate and attack alike, to
+the victim. While this stops the attack and relieves the victim,
+it inflicts collateral damage and denies service to some
+legitimate clients. Internet was initially designed with a goal of
+providing continuous service in face of external attack leading to
+multiple physical node failures \cite{baran}. At the time there
+were a few participants; it was assumed that they are all
+well-behaved and will not misuse the network. In the last thirty
+years things have changed dramatically: Internet has grown to
+contain billions of machines, some of which can be subverted and
+in concert disturb network's operation. While designing DDoS
+defenses to prevent these disturbances we must still keep in mind
+the original goal---to guarantee continued communication between
+well-behaved participants in the face of threats.
+
+The DDoS problem requires a solution. In this paper we argue that
+this solution must be carefully designed to meet certain
+fundamental principles of security and system design. We offer
+guidelines for design of a DDoS defense system that meets these
+principles and illustrate it by presenting DefCOM, a distributed
+cooperative defense system.
+
+DefCOM is a peer-to-peer network of defense nodes that communicate
+to achieve dynamic cooperative defense. Defense nodes are divided
+into \emph{alert generator} nodes that detect the attack and
+deliver its signature to the peer network, \emph{core} nodes that
+rate limit traffic matching the signature, and \emph{classifier
+nodes} that differentiate between legitimate and attack flows and
+cooperate with core nodes to ensure preferential service for
+legitimate traffic. The deployment pattern we envision is that
+participating end networks would deploy alert generator nodes for
+their own protection and classifier nodes to ensure good service
+to their legitimate traffic in the case of the attack.
+Participating core routers would deploy core node functionality to
+provide infrastructural service to the victim, for which they
+could charge additional cost.
+
+In Section \ref{principles} we present and discuss fundamental
+principles that need to be followed in design of effective and
+practical DDoS defense system. In Section \ref{survey} we survey
+the existing DDoS defense approaches and point out their
+advantages and deficiences. In Section \ref{defcom} we give an
+overview of DefCOM system and we conclude the paper in Section
+\ref{conclusion}.
+
+ \Section{Principles}
+\label{principles}
+
 These principles include using distributed solutions to solve
-distributed problems, avoiding security solutions that harm legitimate
-activities, securing a defense system from external and internal threats, \awk{having a
-possibility of adoption, and completeness.} We offer guidelines for
-design of a distributed DDoS defense system that meets these
-principles and \awk{follow them to propose DefCOM}, a distributed
-peer-to-peer network of defense nodes.
-
-Add few sentences about DefCOM
-
-Finish with paper outline
-
-\Section{Principles}
-
-\SubSection{Distributed Cooperative Solution}
+distributed problems, avoiding security solutions that harm
+legitimate activities, securing a defense system from external and
+internal threats, designing a system that has a viable adoption
+strategy and \awk{having a possibility of adoption, and
+completeness.} \SubSection{Distributed Cooperative Solution}
 
 It has often been said that distributed problems require
 distributed solutions. Rather than taking this for granted, we
@@ -479,7 +515,7 @@ It is certainly not a complete list.
 \end{itemize}
 \end{itemize}
 
-\Section{Existing Approaches to DDoS defense}
+\Section{Existing Approaches to DDoS defense} \label{survey}
 
 There are many research and commercial systems for DDoS defense.
 All non-cooperative victim-end and source-end systems are
@@ -621,6 +657,7 @@ cannot control attack traffic from networks that are not part of
 the multicast tree.
 
 \Section{DefCOM}
+\label{defcom}
 % Use input, not include, because include forces a new page.
 \input{section-defcom}
 
