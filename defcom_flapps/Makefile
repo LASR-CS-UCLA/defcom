@@ -23,6 +23,18 @@ KERNEL_COMM_H=$(STAMP_PKG_DIR)/kernel_comm.h
 KERNEL_COMM_C=$(STAMP_PKG_DIR)/kernel_comm.c
 KERNEL_COMM_I=$(STAMP_PKG_DIR)/kernel_comm.i
 
+# Generated Java source files:
+GENERATED_JAVA_DIR=generated_java/edu/ucla/cs/defcom/defcom
+
+GENERATED_JAVA_SOURCES=$(GENERATED_JAVA_DIR)/childs.java \
+	$(GENERATED_JAVA_DIR)/kernel_comm.java \
+	$(GENERATED_JAVA_DIR)/kernel_commConstants.java \
+	$(GENERATED_JAVA_DIR)/kernel_commJNI.java \
+	$(GENERATED_JAVA_DIR)/per_peer_per_victim.java \
+	$(GENERATED_JAVA_DIR)/per_victim.java \
+	$(GENERATED_JAVA_DIR)/score_t.java \
+	$(GENERATED_JAVA_DIR)/stampdev.java
+
 # macro to specify where the useful .java and .class files are
 DEFCOM_PKG_CLASSDIR=edu/ucla/cs/defcom/defcom/
 
@@ -54,6 +66,8 @@ $(TARGET): $(OBJS)
 # $(KERNEL_COMM_WRAP_C) is dependent upon kernel_comm.i and kernel_comm.h
 # so swig needs to regenerate the kernel_comm.i file if any changes
 # are made by its dependents
+
+$(GENERATED_JAVA_SOURCES): $(KERNEL_COMM_WRAP_C)
 
 $(KERNEL_COMM_WRAP_C): $(KERNEL_COMM_C) $(KERNEL_COMM_H) $(KERNEL_COMM_I)
 	$(SWIG) -java -outdir $(DEFCOM_PKG_CLASSDIR) -package edu.ucla.cs.defcom.defcom $(INCLUDE) -o $(KERNEL_COMM_WRAP_C) $(KERNEL_COMM_I)
