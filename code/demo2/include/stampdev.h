@@ -11,12 +11,16 @@
 
 struct stampdev
 {
-  unsigned int peer; /* IP address of peer */
-  int legit; /* Stamp used by peer to mark packets as legitimate */
-  int monitor; /* Stamp for monitored packets */
-  int child; /* boolean, is this peer neighbor a child of mine? */
-  unsigned int mon_pkt; /* Count of monitored packets */
+  unsigned int peer;    /* IP address of peer */
+
+  int legit;            /* Stamp used by peer to mark packets as legitimate */
+  int monitor;          /* Stamp for monitored packets */
+
+  int child;            /* boolean, is this peer neighbor a child of mine? */
+  int parent;           /* boolean, is this peer neighbor my parent? */
+
   unsigned int leg_pkt; /* Count of legitimate packets */
+  unsigned int mon_pkt; /* Count of monitored packets */
 
   /* victim notifier, only used for application to tell defcom kernel
      module the address of a DDoS attack victim */
@@ -25,7 +29,7 @@ struct stampdev
 
 struct childs
 {
-  int count; /* Number of defined peers, <= MAX_NEIGHBORS */
+  int count;                /* Number of defined peers, <= MAX_NEIGHBORS */
   unsigned int unstamp_pkt; /* Count of unstamped packets */
   struct stampdev peers[MAX_NEIGHBORS];
 };

@@ -120,18 +120,23 @@ void log_peer_table()
   int i;
   struct in_addr p;
 
-  fprintf(log_fs, "Count: %d\n", g_peers.count);
+  fprintf(log_fs, "Number of peers  : %d\n", g_peers.count);
+  fprintf(log_fs, "Unstamped packets: %d\n", g_peers.unstamp_pkt);
   if (g_peers.count > 0)
-    fprintf(log_fs, "            Peer    Legit  Monitor    Child\n");
+    fprintf(log_fs, 
+	    "            Peer    LPKT    MPKT   Legit Monitor Child Parent\n");
   for (i=0; i < g_peers.count; i++)
     {
       /* 131.131.132.132 */
       p.s_addr = g_peers.peers[i].peer;
-      fprintf(log_fs, "%16s %8x %8x %8d\n", 
-	      inet_ntoa(p), 
-	      g_peers.peers[i].legit, 
-	      g_peers.peers[i].monitor, 
-	      g_peers.peers[i].child);
+      fprintf(log_fs, "%16s %7d %7d %7x %7x %5d %6d\n", 
+	      inet_ntoa(p),
+	      g_peers.peers[i].leg_pkt,
+	      g_peers.peers[i].mon_pkt,
+	      g_peers.peers[i].legit,
+	      g_peers.peers[i].monitor,
+	      g_peers.peers[i].child,
+	      g_peers.peers[i].parent);
     }
   fflush(log_fs);
 }

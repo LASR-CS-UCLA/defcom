@@ -100,7 +100,8 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
     {
       if (g_peers.peers[i].legit == incoming_stamp)
 	{
-	  printk("Legit stamp detected: %d\n", incoming_stamp);
+	  /* printk("Legit stamp detected: %d\n", incoming_stamp); */
+	  g_peers.peers[i].leg_pkt++;
 	  /* restamp with our own stamp */
 	  iph->tos=my_legit;
 	  /* if the dest of this packet is a DDoS victim */
@@ -113,7 +114,8 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	}
       if (g_peers.peers[i].monitor == incoming_stamp)
 	{
-	  printk("Monitored stamp detected: %d\n", incoming_stamp);
+	  /* printk("Monitored stamp detected: %d\n", incoming_stamp); */
+	  g_peers.peers[i].mon_pkt++;
 	  /* restamp with our own stamp */
 	  iph->tos=my_monitor;
 	  /* if the dest of this packet is a DDoS victim */
@@ -130,7 +132,8 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
      unstamped traffic */
   if (!known)
     {
-      printk("Unstamped traffic detected: %d\n", incoming_stamp);
+      /* printk("Unstamped traffic detected: %d\n", incoming_stamp); */
+      g_peers.unstamp_pkt++;
       /* Only rate-limit/stamp traffic part of victim-rooted traffic tree */
       /* Until alert generation propagates */
       if (g_victim != 0 && iph->daddr == g_victim)
@@ -209,16 +212,22 @@ int setmystamp(int legit, int monitor)
   my_monitor=monitor;
   printk("Setting my stamps to legit: %d monitor: %d\n",
 	 my_legit, my_monitor); 
-  /* Change entry in list of peers for peer to mark */
-  /* Return index from the list */
   return 0;
 }
 
 int get_info(struct childs *app_g_peers)
 {
+  int i;
+
   printk("Handling app call to get_info()\n");
   copy_to_user((void *)app_g_peers,(const void*) &g_peers, sizeof(struct childs));
-
+  /* Reset packet statistics */
+  g_peers.unstamp_pkt = 0;
+  for (i=0; i<g_peers.count; i++)
+    {
+      g_peers.peers[i].mon_pkt = 0;
+      g_peers.peers[i].leg_pkt = 0;
+    }
   return 0;
 }
 
@@ -237,12 +246,16 @@ int init_module()
   int i;
   /* Initialize data structures */
   g_peers.count = 0;
+  g_peers.unstamp_pkt = 0;
   for (i=0; i<MAX_NEIGHBORS; i++)
     {
       g_peers.peers[i].peer = 0;
       g_peers.peers[i].legit = 0;
       g_peers.peers[i].monitor = 0;
       g_peers.peers[i].child = 0;
+      g_peers.peers[i].parent = 0;
+      g_peers.peers[i].leg_pkt = 0;
+      g_peers.peers[i].mon_pkt = 0;
       g_peers.peers[i].victim = 0;
     }
 
