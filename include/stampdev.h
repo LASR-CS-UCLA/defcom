@@ -40,6 +40,8 @@ enum relation_t
 struct per_victim
 {
   unsigned int vaddr;       /* IP addr of victim */
+  int bw;                   /* Bandwidth maximum for traffic to that victim */
+  int child_count;          /* Count of the number of children */
 
   /* This can't be per peer, but it is per victim.  So this should
      eventually become an array with one element per victim.  */
@@ -56,10 +58,9 @@ struct per_victim
  */
 struct per_peer_per_victim
 {
-  /* We will add another entry which will determine bandwidth as well.
-   * For peers who are our parents, this becomes what bandwith we are
-   * allowed to forward to them.  For children, it is what allotment
-   * we have assigned to them. */
+  /* This entry determines bandwidth as well.  For children, it is what
+   * allotment we have assigned to them. */
+  int bw;
 
   int relation;             /* one of the enumerated relationships above */
 

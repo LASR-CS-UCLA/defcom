@@ -7,6 +7,7 @@
 
 #define STMPPKT (char) 0
 #define ATCKPKT (char) 1
+#define RLPKT   (char) 2
 
 // the addressing layer packet handler type
 // arguments are (data,length,src_address).

@@ -258,11 +258,12 @@ static unsigned int nf_packet_passing(unsigned int hook, struct sk_buff **pskb,
 }
 
 
-int setvictim(unsigned int victim)
+int setvictim(unsigned int victim, int bw)
 {
   /*  printk("Setting victim IP to: %s\n", inet_ntoa (victim)); */
   printk("Setting victim IP to: %d\n", victim);
   g_peers.victims.vaddr = victim;
+  g_peers.victims.bw = bw;
   return 0;
 }
 
@@ -313,8 +314,27 @@ int setmystamp(int legit, int monitor)
 int get_info(struct childs *app_g_peers)
 {
   int i;
+  int child_bw;
 
   printk("Handling app call to get_info()\n");
+  /* Count the number of peers here */
+  g_peers.victims.child_count=0;
+  for (i=0; i<g_peers.count; i++)
+    {
+      if (g_peers.peers[i].pppv.relation == CHILD)
+	g_peers.victims.child_count++;
+    }
+
+  /* Determine bandwidth allocations for each peer here */
+  if (g_peers.victims.child_count > 0)
+    {
+      child_bw = g_peers.victims.bw / g_peers.victims.child_count;
+      for (i=0; i<g_peers.count; i++)
+	{
+	  if (g_peers.peers[i].pppv.relation == CHILD)
+	    g_peers.peers[i].pppv.bw = child_bw;
+	}
+    }
   copy_to_user((void *)app_g_peers, (const void*) &g_peers, 
 	       sizeof(struct childs));
 
@@ -362,6 +382,7 @@ int init_module()
   g_peers.classifier = dward; /* Module load command-line parameter */
 
   g_peers.victims.vaddr = 0;
+  g_peers.victims.bw = 0;
   g_peers.victims.unstamp_pkt = 0;
 
   g_peers.score.good_pkts_sent = 0;
@@ -387,6 +408,7 @@ int init_module()
       g_peers.peers[i].monitor = 0;
       g_peers.peers[i].victim = 0; /* Just the app to kern notifier, not used*/
 
+      g_peers.peers[i].pppv.bw = 0;
       g_peers.peers[i].pppv.relation = UNDEFINED;
       g_peers.peers[i].pppv.leg_pkt = 0;
       g_peers.peers[i].pppv.mon_pkt = 0;

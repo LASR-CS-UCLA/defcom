@@ -75,7 +75,7 @@ static int stampdev_ioctl(struct inode *inode, struct file *file,
   case DIO_SETMYMARK:
     return setmystamp(parms.legit, parms.monitor);
   case DIO_SETVICTIM:
-    return setvictim(parms.victim);
+    return setvictim(parms.victim, parms.pppv.bw);
   default:
     return -2;
   }

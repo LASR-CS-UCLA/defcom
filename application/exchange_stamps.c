@@ -93,6 +93,29 @@ int set_peer_stamp(unsigned int peer, unsigned char * buffer)
   return ioctl(stamp_fd, DIO_SETPEERMARK, &d);
 }
 
+
+int rate_limit(unsigned int peer, unsigned char * buffer)
+{
+  struct stampdev d;
+  d.victim = *((in_addr_t *) (buffer+1));
+  d.pppv.bw = *((int *) (buffer+1+sizeof(unsigned int)));
+  int i;
+  char gui_pld[100];
+  int pkt_size;
+
+  /* Populate a gui packet payload: rate-limit applied */
+  pkt_size = sprintf(gui_pld, "2 %d", getid(g_my_ip.s_addr));
+  pkt_size+=sprintf(gui_pld+pkt_size, " %d %d %d,", getid(d.victim),
+		    d.pppv.bw, g_gui_seqno++);
+  
+  printf("Sending rate-limit packet to GUI:\n%s\n", gui_pld);
+  defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
+
+  /* Send to all children a proportion of your available bandwidth */
+
+  return ioctl(stamp_fd, DIO_SETVICTIM, &d);
+}
+
 /**
  * If an attack signal is received, send messages out to children in
  * victim- rooted traffic tree. If no children, start rate-limiting of
@@ -101,8 +124,9 @@ int set_peer_stamp(unsigned int peer, unsigned char * buffer)
 int signal_attack(unsigned int peer, unsigned char * buffer)
 {
   struct stampdev d;
-  int i;
   d.victim = *((in_addr_t *) (buffer+1));
+  d.pppv.bw = *((int *) (buffer+1+sizeof(unsigned int)));
+  int i;
   char gui_pld[100];
   int pkt_size;
   int seen_before=0;
@@ -121,17 +145,27 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
 
   if (!seen_before)
     {
-      /* Populate a gui packet payload */
+      /* Populate a gui packet payload: attack detected */
       pkt_size = sprintf(gui_pld, "1 %d", getid(g_my_ip.s_addr));
       pkt_size+=sprintf(gui_pld+pkt_size, " %d %d,", getid(d.victim),
 			g_gui_seqno++);
 
       printf("Sending attack detected packet to GUI:\n%s\n", gui_pld);
       defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
+
+      /* Populate a gui packet payload: rate-limit applied */
+      pkt_size = sprintf(gui_pld, "2 %d", getid(g_my_ip.s_addr));
+      pkt_size+=sprintf(gui_pld+pkt_size, " %d %d %d,", getid(d.victim),
+			d.pppv.bw, g_gui_seqno++);
+
+      printf("Sending rate-limit packet to GUI:\n%s\n", gui_pld);
+      defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
+
+
       /* If co-located with D-WARD */
       if (g_peers[g_cur_tab].classifier)
 	{
-	  /* Populate a gui packet payload */
+	  /* Populate a dward packet payload */
 	  pkt_size = sprintf(gui_pld, "1 %d", getid(g_my_ip.s_addr));
 	  pkt_size+=sprintf(gui_pld+pkt_size, " %d\n", getid(d.victim));
 	  
@@ -144,7 +178,8 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
       for(i=0; i<peer_size; i++)
 	if(peer_net[i].s_addr != peer)
 	  defcom_sendpkt(buffer,
-			 (sizeof(char)+sizeof(unsigned int)),peer_net[i]);
+			 (sizeof(char)+sizeof(unsigned int)+sizeof(int)),
+			 peer_net[i]);
       return ioctl(stamp_fd, DIO_SETVICTIM, &d);
     }
   return 0;
@@ -210,6 +245,9 @@ void handle_stamp(const unsigned char* buffer, int buflen,
       else if(buffer[0] == ATCKPKT)
 	signal_attack((unsigned int) neigh_addr->sin_addr.s_addr,
 		      (unsigned char *) buffer);
+      else if(buffer[0] == RLPKT)
+	rate_limit((unsigned int) neigh_addr->sin_addr.s_addr,
+		   (unsigned char *) buffer);
     }
   else
     printf("Packet not from known peer dropped!\n");
@@ -231,11 +269,13 @@ void log_peer_table()
   int i;
   struct in_addr p, v;
 
-  fprintf(log_fs, "Number of peers  : %d\n", g_peers[g_cur_tab].count);
-  fprintf(log_fs, "Unstamped packets: %d\n", 
+  fprintf(log_fs, "Number of peers       : %d\n", g_peers[g_cur_tab].count);
+  fprintf(log_fs, "Unstamped packets     : %d\n", 
 	  g_peers[g_cur_tab].victims.unstamp_pkt);
   v.s_addr = g_peers[g_cur_tab].victims.vaddr;
-  fprintf(log_fs, "Victim address   : %s\n", inet_ntoa(v));
+  fprintf(log_fs, "Victim address        : %s\n", inet_ntoa(v));
+  fprintf(log_fs, "Victim bandwidth limit: %d\n", 
+	  g_peers[g_cur_tab].victims.bw);
   if (g_peers[g_cur_tab].count > 0)
     fprintf(log_fs, 
 	    "         Address  LStamp  MStamp   Relat  LCount MCount\n");
@@ -290,7 +330,9 @@ void send_to_gui()
 		      g_peers[g_cur_tab].score.unstamp_bytes_sent,
 
 		      g_gui_seqno++);
+  /*
   printf("Sending statistics packet to GUI:\n%s\n", gui_pld);
+  */
   defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
 
   prev = (g_cur_tab+1)%2;
@@ -339,6 +381,7 @@ int main(int argc, char** argv)
   char buffer[100];
   struct in_addr to_addr;
   int attack=0;
+  int init_bw=100; /* Initial Bandwidth for victim */
   /*  unsigned long int netof, lnaof; */
 
   /* Global variables initialization. */
@@ -434,7 +477,12 @@ int main(int argc, char** argv)
       if(attack==1)
 	{
 	  buffer[0]=ATCKPKT;
+	  /* Copy the victim's IP address into the datagram packet payload */
 	  strncpy(buffer+1, (char *) &(to_addr.s_addr), sizeof(in_addr_t));
+	  /* Copy the initial global rate-limit for that victim into
+             the payload.  For now, assume fixed maximum of 100 */
+	  strncpy(buffer+1+sizeof(unsigned int), 
+		  (char *) &init_bw, sizeof(int));
 	  to_addr.s_addr = *((in_addr_t *) (buffer+1));
 	  printf("****VICTIM MESSAGE SENT!!!!: %s\n",inet_ntoa(to_addr));
 	  signal_attack(0, buffer);
@@ -445,9 +493,4 @@ int main(int argc, char** argv)
     }
   return 0;
 }
-
-
-
-
-
 
