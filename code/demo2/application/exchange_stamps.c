@@ -103,7 +103,7 @@ void get_kernel_info()
 /* Main program */
 int main(int argc, char** argv)
 {
-  int i, mark;
+  int i, mark, legit, monitor;
   pthread_t threadp, threadgt, threadrt, threadc;
   struct in_addr to_addr;
   char buffer[80];
@@ -140,7 +140,7 @@ int main(int argc, char** argv)
   }
 
   peer_size = atoi(fgets(buffer, 80, peer_fd));
-  peer_net = new (struct in_addr)[peer_size];
+  peer_net = malloc(sizeof(struct in_addr)*peer_size);
   
   for(i=0; i < peer_size; i++)
     inet_aton(fgets(buffer, 80, peer_fd), peer_net+i);
