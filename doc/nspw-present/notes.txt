@@ -1,0 +1,14 @@
+Recommend 20 minute presentation without interruption.
+About 15 slides the right amount.
+Tailor the presentation to interruptions and interactive format.
+Time slot is 45-60 minutes.
+
+Slide plan
+
+1. DDoS definition
+2. Problem statement
+3. D-WARD (1 or 2)
+4,5,6. Defense location strengths and weaknesses
+7. DefCOM: packet stamping
+8. DefCOM: security
+9. Conclusions
