@@ -1,0 +1,62 @@
+SETUP
+-----
+
+Add the following two lines to your ~/.bashrc file, but replace
+my_user_name with your login name.
+
+export CVSROOT=:ext:my_user_name@lever.cs.ucla.edu:/h/ficus-cvsroot
+export CVS_RSH=ssh
+
+This will set the needed environment variables the next time you log
+into the machine.  To avoid having to log out and log back in right
+now, execute the following:
+
+$ source ~/.bashrc
+
+To do a cvs checkout ("co") a local sandbox version of all the source
+code, do the following:
+
+$ cd ~
+$ cvs co defcom
+
+You now have local copies of the all the files and a place to do work
+and make modifications.
+
+DAILY USE
+---------
+
+Before you start doing any work for the day, do a cvs update ("up") to
+get the most current versions of files to get any updates to the
+sources that others have committed since you last worked:
+
+$ cd ~/defcom
+$ cvs up -Pd
+
+After you finished work for the day:
+1. Do a cvs update again as above to merge changes by others
+2. Run make to do a test compilation to see that your changes compile.
+3. If there's a chance you may have broken something, do a quick test
+   run to see if everything's OK.
+4. Do a cvs commit to commit your local changes to the master
+   repository, and make your changes the new "golden copy", as
+   follows:
+
+$ cd ~/defcom
+$ cvs commit -m "A brief description of the changes I did"
+
+ADDING FILES
+------------
+
+To add a new file or directory to the repository:
+
+$ cd to_directory_containing_new_file_or_directory
+$ cvs add new_file_or_dir_name
+
+When you do a cvs commit at the end of your work session, the new
+files/directories will actually be _really_ added to the repository.
+
+MISC
+----
+
+I or others may update this file to contain additional instructions or
+notes here.
