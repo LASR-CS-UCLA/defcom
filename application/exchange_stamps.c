@@ -25,7 +25,6 @@
 
 /*********** MAIN ***********/
 int stamp_fd, defcomc_fd;
-FILE* peer_fs;
 FILE* log_fs;
 
 int peer_size;
@@ -456,9 +455,22 @@ int main(int argc, char** argv)
   int attack=0;
   int init_bw=INIT_RL; /* Initial Bandwidth for victim */
   /*  unsigned long int netof, lnaof; */
+  FILE* gui_fs;
+  FILE* peer_fs;
 
   /* Global variables initialization. */
-  inet_aton(GUI_ADDR, &g_gui_addr);
+  /* Read and set the IP address of the GUI "server" from the .gui
+   * from the .gui configuration file */
+  gui_fs = fopen(".gui","r");
+  if (gui_fs == 0) {
+    fprintf(stderr,"Could not open .gui config file\n");
+    exit(1);
+  }
+  fgets(buffer, 80, gui_fs);
+  fclose(gui_fs);
+  inet_aton(buffer, &g_gui_addr);
+  printf("GUI IP address: %s\n", inet_ntoa(g_gui_addr));
+
   inet_aton(LOOPBACK_ADDR, &g_loopback);
   g_victim.s_addr = 0;
 
@@ -494,15 +506,16 @@ int main(int argc, char** argv)
     exit(1);
   }
 
-  peer_fs = fopen(".peer","r");
-  if (peer_fs == 0) {
-    fprintf(stderr,"Could not open .peer config file\n");
-    exit(1);
-  }
-
   log_fs = fopen("log","w");
   if (log_fs == 0) {
     fprintf(stderr,"Could not open log file\n");
+    exit(1);
+  }
+
+  /* Read in static topology */
+  peer_fs = fopen(".peer","r");
+  if (peer_fs == 0) {
+    fprintf(stderr,"Could not open .peer config file\n");
     exit(1);
   }
 
@@ -514,6 +527,7 @@ int main(int argc, char** argv)
     printf("%s\n",buffer);
     inet_aton(buffer, peer_net+i);
   }
+  fclose(peer_fs);
 
   /* printf("no seg inet_addr\n"); */
 
