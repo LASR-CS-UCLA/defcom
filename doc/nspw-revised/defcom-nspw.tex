@@ -12,7 +12,7 @@
 % --- End of Author Metadata ---
 
 \title{Alliance Formation for DDoS Defense}
-\numberofauthors{3}
+\numberofauthors{4}
 \author{
 %
 % The command \alignauthor (no curly braces needed) should
@@ -36,7 +36,9 @@
        \affaddr{Los Angeles, California 90095-1596}\\
        \email{reiher@cs.ucla.edu}
 }
-\date{17 July 2003}
+\additionalauthors{Additional author: Geoff Kuenning (Harvey Mudd
+College, email: {\texttt{geoff@cs.hmc.edu}}).}
+\date{12 September 2003}
 \maketitle
 \begin{abstract}
 There is currently no effective defense against distributed
@@ -91,7 +93,7 @@ defense: accurate attack detection, effective response and
 preferential treatment of legitimate traffic. As these three
 functions must be performed at disjoint points in the network,
 collocation leads to poor performance and the attacker can disable
-the system by targeting the weakest link at given deployment
+the system by targeting the weakest link at a given deployment
 point. Furthermore, wide deployment is the necessary condition for
 effective DDoS defense --- in sparse deployment some attack
 scenarios will be successful simply because they are diffuse
@@ -124,11 +126,11 @@ performance by doing so. We illustrate design of such distributed
 framework by proposing DefCOM, a peer to peer network of heterogenous
 defense nodes that perform cooperative defense.
 
-In Section \ref{problem} we offer a brief overview of DDoS threat
-and discuss goals of successful defense. In Section \ref{oldnew}
+In Section \ref{problem} we offer a brief overview of the DDoS threat
+and discuss goals of a successful defense. In Section \ref{oldnew}
 we discuss differences between the old and the new paradigm and in
-Section \ref{transition} we describe migration strategy. In
-Section \ref{defcom} we describe DefCOM, a sample design of
+Section \ref{transition} we describe a migration strategy. In
+Section \ref{defcom} we describe DefCOM, a sample design of a
 distributed cooperative framework for DDoS defense. We conclude
 the paper in Section \ref{conclusion}.
 
@@ -138,7 +140,7 @@ the paper in Section \ref{conclusion}.
 \label{problem}
 
 Distributed denial-of-service attacks occur when numerous
-subverted machines (\textit{agents}) generate large traffic volume
+subverted machines (\textit{agents}) generate a large traffic volume
 towards the victim, overwhelming its resources. DDoS attacks are
 an incarnation of the perfect crime in the Internet realm. The
 perpetration requires hardly any knowledge or skills and, without
@@ -150,7 +152,7 @@ infected them.
 
 There are several features of DDoS that hinder successful defense:
 \begin{itemize}
-\item{\textbf{Large volume.} \, Aggregated attack streams form
+\item{\textbf{Large volume.} \, Aggregated attack streams form a
 large-volume flow that can likely overwhelm any defense system.
 This greatly hinders autonomous (single-point) defense that can be
 performed close to the victim, as system must resort to
@@ -161,14 +163,14 @@ flow.}
 usually identical to legitimate packets, as the attacker only
 needs volume, not the content, to inflict the damage. Thus, the
 defense system cannot reach decision based on individual packets,
-but must keep fair amount of statistics to correlate packets and
+but must keep a fair amount of statistics to correlate packets and
 detect irregularities.}
 
-\item{\textbf{IP spoofing.} Attackers commonly place fake address
+\item{\textbf{IP spoofing.} Attackers commonly place a fake address
 in the IP source field of attack packets. This is done mostly to
 disguise agent machines, but it can also be used as means to
 perpetrate \textit{reflector attacks}\footnote{During a reflector
-attack, attacker spoofs the address of the victim requesting a
+attack, the attacker spoofs the address of the victim requesting a
 service from several distributed servers. Those servers send
 replies to the victim, overwhelming its resources.}. Spoofing
 greatly hinders attempts to locate agent machines or to perform

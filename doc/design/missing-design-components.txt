@@ -93,6 +93,40 @@ Analyze:   don't
 Measure:   don't
 
 ----------------------------------------------------------------------
+Detection of malicious node activity
+
+Design:    maybe.  Started with undergrads.
+Implement: don't
+Analyze:   don't
+Measure:   don't
+
+----------------------------------------------------------------------
+FLAPPS integration
+  - issue: big learning curve
+  - issue: double or triple deployment time/cost/difficulty
+           for testbed or emulab
+  - multiplies code base size x10, corresponding increase in other
+    issues, complexity
+  - note: already invested several work weeks, have hooks in place to
+    do a "minimal" cost integration
+  - true integration means switching to Java + JNI
+  - wrong semantics of "broadcast" (towards rather than away from
+    name)
+  - advantage: SSL support being worked upon
+Design:    maybe
+Implement: maybe, if can be shown to be worthwhile
+Analyze:   maybe
+Measure:   maybe
+
+----------------------------------------------------------------------
+Relationship to IPSec
+  - Are IPSec and DefCOM mutually incompatible?
+Design:    maybe (if don't, hope reviewer doesn't think of it)
+Implement: don't
+Analyze:   don't
+Measure:   don't
+
+----------------------------------------------------------------------
 Attack detection
   - local detection
      - issues of... will the message get out?
@@ -119,38 +153,12 @@ Analyze:   must.   Must show and analyze scalability issues
 Measure:   maybe, to back up analysis if necessary
 
 ----------------------------------------------------------------------
-FLAPPS integration
-  - issue: big learning curve
-  - issue: double or triple deployment time/cost/difficulty
-           for testbed or emulab
-  - multiplies code base size x10, corresponding increase in other
-    issues, complexity
-  - note: already invested several work weeks, have hooks in place to
-    do a "minimal" cost integration
-  - true integration means switching to Java + JNI
-  - wrong semantics of "broadcast" (towards rather than away from
-    name)
-  - advantage: SSL support being worked upon
-Design:    maybe
-Implement: maybe, if can be shown to be worthwhile
-Analyze:   maybe
-Measure:   maybe
-
-----------------------------------------------------------------------
 Attack Alarm Message Flood control
   - For very large DefCOM deployments, probably don't want to send
     attack alarms to all defense nodes
   - Note: currently best argument for FLAPPS integration
 Design:    done
 Implement: some hooks in place.  Could or could not use FLAPPS.
-
-----------------------------------------------------------------------
-Detection of malicious node activity
-
-Design:    maybe.  Started with undergrads.
-Implement: don't
-Analyze:   don't
-Measure:   don't
 
 ----------------------------------------------------------------------
 Evidence and strong argumentation that security properties versus
@@ -164,12 +172,4 @@ Design:    done
 Implement: must
 Analyze:   done, mostly???
 Measure:   must
-
-----------------------------------------------------------------------
-Relationship to IPSec
-  - Are IPSec and DefCOM mutually incompatible?
-Design:    maybe (if don't, hope reviewer doesn't think of it)
-Implement: don't
-Analyze:   don't
-Measure:   don't
 
