@@ -56,7 +56,7 @@ intercepted and change from unstamped traffic to monitored traffic) and
 
 \SubSection{Application} \label{application}
 
-The application level of DefCOM is a multithreaded client/server process which
+The application level of DefCOM is a multithreaded client/server process, \emph{stampex}, which
 handles all of the inter-router communication of the DefCOM system. To
 send and receive packets, it uses the Linux implementation of UDP Sockets
 over port 7777, although with some finesse could be transformed to work over 
@@ -66,8 +66,8 @@ integrated as quickly as possible.
 
 An instantiation of the stampex process requires two command line arguments.
 The first is an integer flag for use in creating an attack signal. If non-zero,
-then an attack signal will be generated with the victim the IP address given
-as the second command line argument after the non-zero number of seconds. If 
+then an attack signal will be generated, with the victim being the machine at the IP address given
+as the second command line argument, after the non-zero number of seconds. If 
 zero, then the second command line argument is ignored and an attack signal
 is not sent.
 
@@ -83,7 +83,7 @@ which is used to parse UDP packets sent to the router. There are two types of
 packet that it might see: a stamp packet or an attack signal packet. If it
 sees a stamp packet, the legitimate and monitored stamps are read from the
 packet payload and passed, along with the source address, to the kernel for
-stamp checking. There is currently no response issued upon reception such a 
+stamp checking. There is currently no response issued upon receipt of such a 
 packet. If the handler sees an attack signal packet, it reads the victim
 address from the payload and passes this information to the kernel. The
 attack signal packet is then forwarded to all neighbors except the one from
