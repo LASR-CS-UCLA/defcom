@@ -1,8 +1,10 @@
 #!/bin/sh -
+echo "cleaning up..."
 rmmod stamp
 ~max/lasr/dward-linux/scripts/stop_dward
 sync; sync; sync
 sleep 2
+echo "starting up..."
 ~max/lasr/dward-linux/scripts/start_dward
 cd ~max/demo2
 insmod kernel/stamp.o dward=1 my_legit=2

@@ -103,12 +103,14 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
     {
       if (incoming_stamp == DWARD_LEGIT)
 	{
+	  printk("Packets stamped legit by dward detected\n");
 	  iph->id = my_legit;
 	  known = 1;
 	}
       else
 	if (incoming_stamp == DWARD_MONITOR)
 	  {
+	    printk("Packets stamped monitor by dward detected\n");
 	    iph->id = my_monitor;
 	    known = 1;
 	  }
