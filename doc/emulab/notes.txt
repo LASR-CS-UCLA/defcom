@@ -25,3 +25,57 @@ I have it sourcing a file called .myenv
   Did not appear to be run either
 .cshrc aliases and env vars
   csh resource script, read at beginning of execution by each shell
+
+cd /usr/src
+sudo ln -s linux-2.4.9 linux
+
+----------------------------------------------------------------------
+The following shows changes we made while attempting a compile.  These changes are currently in the /proj/DefCOM/defcom/defcom-with-changes-while...:
+
+> 0 12:20:42 43 $ cvs -q up -Pd
+max@lever.cs.ucla.edu's password:
+Permission denied, please try again.
+max@lever.cs.ucla.edu's password:
+No value for $TERM and no -T specified
+No value for $TERM and no -T specified
+? application/.depend
+? kernel/.depend
+? kernel/st.c
+M application/Makefile
+U doc/notes.txt
+P doc/todo.txt
+U doc/design/tcp-squashing.txt
+U doc/emulab/notes.txt
+U doc/emulab/todo.txt
+U doc/math/notes.txt
+U gui/topologies/DEMO1_smaller.top
+M kernel/Makefile
+M kernel/defcomc_dev.c
+M kernel/stampdev.c
+M kernel/stamping.c
+U script/run_gui_3
+U script/start_medium_demo
+
+----------------------------------------------------------------------
+The following shows non-committed changes currently in the 
+
+nine:/root/defcom
+location:
+
+M include/stampdev.h
+
+[root@nine include]# cvs diff stampdev.h
+Index: stampdev.h
+===================================================================
+RCS file: /h/ficus-cvsroot/defcom/include/stampdev.h,v
+retrieving revision 1.17
+diff -r1.17 stampdev.h
+31c31
+< #define INIT_RL 6000
+---
+> #define INIT_RL 20000
+
+M kernel/stamping.c
+M script/run_9
+M script/run_9_w_dward
+M script/stop_demo
