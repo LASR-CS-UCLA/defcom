@@ -1,3 +1,18 @@
+Jelena suggests 'I tried many things, including copying files, but
+nothing really helped. I think the problem is that they have put
+recent kernel version on all images (even 7.1) and this kernel has
+different file structure. Maybe you could write to their help E-mail,
+and ask what advice they might have.  Tell them, for instance, that
+"net/ip.h" is not there and it should be.  '
+
+DONE. 
+* Let's do some reading to learn what it takes to put a custom OS
+ image on Emulab machines.
+
+Basically, it looks pretty straightforward to create a custom OS
+image.  So let's build a kernel source that matches those in LASR
+testbed.  
+
 There are clear and unclear things that must be done to get the emulab
 deployment working:
 
