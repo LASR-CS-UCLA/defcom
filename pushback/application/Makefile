@@ -3,7 +3,7 @@
 
 GCC = gcc
 
-INCLUDE = -I../../include/ -I.
+INCLUDE = -I../include/ -I.
 
 CFLAGS = -g -c -Wall $(INCLUDE) -D_GNU_SOURCE -fPIC
 COMPILE.c=$(GCC) $(CFLAGS) $(INCLUDE)

@@ -6,7 +6,7 @@ LINUX_SRC = /usr/src/linux
 GCC = gcc
 
 # END CUSTOMIZE
-INCLUDE = -I../../include -I$(LINUX_SRC)/include
+INCLUDE = -I../include -I$(LINUX_SRC)/include
 
 CFLAGS = -g -c -O -Wall -Wunused $(INCLUDE) -D__KERNEL__ -DMODULE -fno-strict-aliasing
 COMPILE.c=$(GCC) $(CFLAGS) $(INCLUDE)
