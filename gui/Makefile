@@ -1,4 +1,4 @@
-JAVAC = /usr/local/java/bin/javac 
+JAVAC = /usr/bin/javac 
 JAVAFLAGS = -deprecation
 
 GCC = gcc

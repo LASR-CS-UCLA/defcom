@@ -24,8 +24,8 @@ int main(int argc, char** argv)
   /* Socket for listening for GUI packets on local machine */
   gui_sock=socket(AF_INET, SOCK_DGRAM, 0);
   gui.sin_family = AF_INET;   
-  gui.sin_port = htons(PORT);
-  gui.sin_addr.s_addr = inet_addr(argv[1]);
+  gui.sin_port = htons(MYPORT);
+  gui.sin_addr.s_addr = INADDR_ANY;
   memset(&(gui.sin_zero), '\0', 8); 
 
   addr_len = sizeof(struct sockaddr);
@@ -37,7 +37,7 @@ int main(int argc, char** argv)
   /* Socket for receiving requests from remote machine */
   rec_sock=socket(AF_INET, SOCK_STREAM, 0);
   my_addr.sin_family = AF_INET;         // host byte order
-  my_addr.sin_port = htons(MYPORT);     // short, network byte order
+  my_addr.sin_port = htons(PORT);     // short, network byte order
   my_addr.sin_addr.s_addr = INADDR_ANY; // automatically fill with my IP
   memset(&(my_addr.sin_zero), '\0', 8); // zero the rest of the struct
 
@@ -53,6 +53,7 @@ int main(int argc, char** argv)
   }
   while(1) {  // main accept() loop
     int sin_size = sizeof(struct sockaddr_in);
+    printf("Listening ...\n");
     if ((new_fd = accept(rec_sock, (struct sockaddr *)&their_addr,
 			 &sin_size)) == -1) {
       perror("accept");
