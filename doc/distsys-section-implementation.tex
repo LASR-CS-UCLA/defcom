@@ -2,11 +2,14 @@
 % 4. DefCOM
 Our current implementation consists of an user-level application and a
 loadable kernel module.  Our development platform is the Linux kernel
-2.4.9 on Red Hat Linux 7.1.  The application acts as both client and
-server handling the control communications that managed the
-coordination of the defense between peer neighbors.  The kernel module
-handles packet stamping, detection of stamped packets and child
-discovery, and rate-limiting.
+2.4.9 on Red Hat Linux 7.1.  We've tested DefCOM using five machines:
+one attacker, one legitimate client, one victim, and two defense
+nodes.
+
+The application acts as both client and server handling the control
+communications that manage the coordination of the defense between
+peer neighbors.  The kernel module handles packet stamping, detection
+of stamped packets and child discovery, and rate-limiting.
 
 \SubSection{Kernel Module} \label{kernel}
 
@@ -39,17 +42,17 @@ When incoming packets are discovered bearing stamps, the stamps are
 looked up in the table to determine from which peer they last passed
 through, and what status they are (legitimate or monitored).  They are
 restamped bearing the current defense node's stamps for legitimate or
-monitored traffic.  Likewise, the fact that the peer from whom the
-packets last passed is marked as a child of this peer in the table.
+monitored traffic.  Likewise, the peer from which the packets came is
+marked as a child of this peer in the table.
 
 We have not implemented a fully distributed, coordinated rate-limit
-deployment algorithm.  For this demo, defense nodes apply a 50%
+deployment algorithm.  For this demo, defense nodes apply a 50\%
 rate-limit on unstamped traffic with a destination that matches the
 DDoS victim's address.  This is, effectively, the most simplistic of
 algorithms which still obeys our desired attributes: (1) Rate-limits
 are applied closest to sources (literally the first time they are
-intercepted and change from unstamped traffic to monitored traffic and
-(2) No harm is done to legitimate traffic flows.
+intercepted and change from unstamped traffic to monitored traffic) and
+(2) no harm is done to legitimate traffic flows.
 
 \SubSection{Application} \label{application}
 
@@ -92,7 +95,7 @@ The stamp generator creates new legitimate and monitored stamps for sharing
 between neighbor routers. These stamps are randomly generated every second
 and sent out to all defined neighbors. Each stamp must be a 16-bit integer, 
 although the current implementation only assigns a legitimate stamp a value in
-the 1-100 range and a monitored stamp a value in the 101-200.
+the 1-100 range and a monitored stamp a value in the 101-200 range.
 
 The kernel communicator refreshes its representation of the information stored
 by the kernel every second using the /dev/defcomc device. It then prints
