@@ -150,19 +150,23 @@ int main(int argc, char** argv)
   int i, legit, monitor;
   pthread_t threadp, threadgt, threadrt, threadc;
   char buffer[100];
+  struct in_addr to_addr;
+  int attack=0;
 
   /* Initialize RNG */
   srand(time(0));
 
-  /*  
-  if (argc <= 1)
+  if (argc <= 2)
     {
       printf("Incorrect usage: ./exchange_stamps ip_addr\n");
       return -1;
     }
 
-  inet_aton(argv[1], &to_addr);
-  */  
+  if(atoi(argv[1])==1)
+    {
+      inet_aton(argv[2], &to_addr);
+      attack=1;
+    }
 
   stamp_fd = open("/dev/stamp",O_RDONLY);
   if (stamp_fd < 0) {
@@ -229,6 +233,13 @@ int main(int argc, char** argv)
       set_my_stamp(legit,monitor);
       //      get_info();
       sleep(1);
+      if(attack==1)
+	{
+	  buffer[0]=ATCKPKT;
+	  strncpy(buffer+1, &(to_addr.s_addr), sizeof(to_addr.s_addr));
+	  signal_attack(0, buffer);
+	  attack = 0;
+	}
     }
   return 0;
 }
