@@ -24,8 +24,9 @@
 #include "liblnp.h"
 
 /*********** MAIN ***********/
-int stamp_fd, defcomc_fd, peer_fd;
-struct in_addr* peer_net;
+int stamp_fd, defcomc_fd;
+FILE* peer_fs;
+struct in_addr peer_net[MAX_NEIGHBORS];
 int peer_size;
 
 /* Duplicate of one we have in kernel, setpeermark */
@@ -133,17 +134,20 @@ int main(int argc, char** argv)
     exit(1);
   }
 
-  peer_fd = open(".peer",O_RDONLY);
-  if (peer_fd < 0) {
+  peer_fs = fopen(".peer","r");
+  if (peer_fs == 0) {
     fprintf(stderr,"Could not open .peer config file\n");
     exit(1);
   }
 
-  peer_size = atoi(fgets(buffer, 80, peer_fd));
-  peer_net = malloc(sizeof(struct in_addr)*peer_size);
+  fgets(buffer, 80, peer_fs);
+  peer_size = atoi(buffer);
   
-  for(i=0; i < peer_size; i++)
-    inet_aton(fgets(buffer, 80, peer_fd), peer_net+i);
+  for(i=0; i < peer_size; i++){
+    fgets(buffer, 80, peer_fs);
+    printf("%s\n",buffer);
+    inet_aton(buffer, peer_net+i);
+  }
 
   printf("no seg inet_addr\n");
 
@@ -163,8 +167,8 @@ int main(int argc, char** argv)
       printf("Enter stamps\n");
       scanf("%d %d",&legit,&monitor);
       printf("Legit is %d\nMonitor is %d\n",legit,monitor);
-      strncpy(buffer,(const char *)legit, sizeof(legit));
-      strncpy(buffer+sizeof(legit),(const char *)monitor, sizeof(monitor));
+      strncpy(buffer,&legit, sizeof(legit));
+      strncpy(buffer+sizeof(legit),&monitor, sizeof(monitor));
 
       /* Tell our peer neighbor our new stamp */
       for (i=0; i < peer_size; i++)
