@@ -141,14 +141,24 @@ void log_peer_table()
   fflush(log_fs);
 }
 
-/* Tell application that a peer neighbor is a child for a
-  victim-rooted traffic tree*/
+void send_to_gui()
+{
+  /* Assuming 4 bytes per int, and MAX_PEERS=4, I estimate that the
+     childs struct is 136 bytes long right now*/
+  char buffer[200];
+  struct in_addr gui_addr;
+  strncpy(buffer, (char *) &g_peers, sizeof(struct childs));
+  inet_aton(GUI_ADDR, &gui_addr);
+  defcom_sendpkt(buffer, sizeof(struct childs), gui_addr);
+}
 
+/* Read the kernel's peer table with current stamps and packet statistics */
 void get_kernel_info()
 {
   while (TRUE)
     {
       get_info();
+      send_to_gui();
       log_peer_table();
       sleep(1);
     }
@@ -158,11 +168,12 @@ void get_kernel_info()
 int main(int argc, char** argv)
 {
   int i, legit, monitor;
-  pthread_t threadp, threadgt, threadrt, threadc;
+  pthread_t threadp, threadrt;
+  /*  pthread_t threadgt, threadc; */
   char buffer[100];
   struct in_addr to_addr;
   int attack=0;
-  unsigned long int netof, lnaof;
+  /*  unsigned long int netof, lnaof; */
 
   /* Initialize RNG */
   srand(time(0));
@@ -234,8 +245,8 @@ int main(int argc, char** argv)
       monitor = rand()%200+101;
       printf("Legit is %d      Monitor is %d\n",legit,monitor);
       buffer[0] = STMPPKT;
-      strncpy(buffer+1, &legit, sizeof(legit));
-      strncpy(buffer+sizeof(legit)+1, &monitor, sizeof(monitor));
+      strncpy(buffer+1, (char *) &legit, sizeof(legit));
+      strncpy(buffer+sizeof(legit)+1, (char *) &monitor, sizeof(monitor));
 
       /* Tell our peer neighbor our new stamp */
       for (i=0; i < peer_size; i++)
@@ -248,7 +259,7 @@ int main(int argc, char** argv)
       if(attack==1)
 	{
 	  buffer[0]=ATCKPKT;
-	  strncpy(buffer+1, &(to_addr.s_addr), sizeof(in_addr_t));
+	  strncpy(buffer+1, (char *) &(to_addr.s_addr), sizeof(in_addr_t));
 	  to_addr.s_addr = *((in_addr_t *) (buffer+1));
 	  printf("****VICTIM MESSAGE SENT!!!!: %s\n",inet_ntoa(to_addr));
 	  signal_attack(0, buffer);
