@@ -6,7 +6,7 @@
 # ANT: The Apache Ant build tool
 
 GCC = gcc
-SWIG=/home/scottm/i386-unknown-linux/bin/swig
+SWIG=/home/vishwa/SWIG/swig
 ANT=ant
 
 INCLUDE = -I../include/ -I. -I/usr/local/java/include/ -I/usr/local/lib -Iedu/ucla/cs/defcom/stamping_thread
