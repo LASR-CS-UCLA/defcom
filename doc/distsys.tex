@@ -165,20 +165,13 @@ and (5) starting with small building blocks but designing with a
 vision of the complete solution incorporating these blocks.
 
 \SubSection{Distributed Cooperative Solution}
-\label{principles-dist} It is said that distributed problems
-require distributed solutions. We consider the rationale behind
-this wisdom for DDoS attacks.
-
-DDoS attack streams originate from distributed attack machines,
+\label{principles-dist}DDoS attack streams originate from distributed attack machines,
 are forwarded by core routers and converge at the victim network
 or some nearby core router. We observe this process as an
 interaction of three types of networks: \emph{source networks}
 that unwittingly host attack machines, several \emph{intermediate
 networks} that forward attack traffic to the victim, and the
-\emph{victim network} that hosts the target. Each of the involved
-networks (source, intermediate, or victim) can host DDoS defense
-systems. We now observe the level of defense that can be provided
-by an autonomous system deployed at only one of these points.
+\emph{victim network} that hosts the target.
 
 A DDoS defense system positioned at the \textbf{victim network}
 facilitates easy detection because it can closely observe the
@@ -186,12 +179,7 @@ victim, accurately model the victim's correct operation, and
 detect any anomalous behavior. However, the victim-end defense can
 respond only to a small range of attacks. The victim network is
 frequently under-provisioned and is not in a position to mitigate
-large-volume attacks. Also, the attacks performed through
-legitimate-like packets force the victim-end defense system into
-restrictive responses that inflict collateral damage on legitimate
-traffic. The differentiation of legitimate streams from attack
-streams is complex at this point, since they have been heavily
-aggregated by the time they reach the victim network.
+large-volume attacks. 
 
 A DDoS defense system in the \textbf{intermediate network},
 usually installed at a core router, detects the attack through
@@ -199,11 +187,7 @@ anomalies observed at this router. As core routers observe
 large-volume, highly-aggregated traffic, many attacks that manage
 to overwhelm the end-network's resources do not appear anomalous
 at a core router and thus are not detectable at the intermediate
-network. Those attacks that are detected can be effectively
-constrained, since a core router has sufficient capacity to filter
-or rate-limit high-volume attacks. However, processing and storage
-is scarce at core routers, and they cannot perform sophisticated
-traffic profiling. Thus they cannot differentiate between
+network. Thus they cannot differentiate between
 legitimate streams and attack streams, and are likely to inflict
 collateral damage.
 
@@ -212,40 +196,6 @@ the \textbf{source network} may observe too little of the attack
 to perform successful detection. On the other hand, response is
 most effective at the source, since attack flows can be stopped
 before they enter the Internet core and consume shared resources.
-The source network usually does not relay high traffic volume.
-Since there is not a high aggregation of traffic at this point,
-differentiation of legitimate streams from attack streams can be
-performed, as shown by D-WARD \cite{dward}. Thus, source network
-defense is likely to provide good service to legitimate traffic
-during an attack.
-
-Evidently, there is not a single deployment point where an
-autonomous DDoS defense can be achieved. Therefore, the DDoS
-problem must be solved by a \textit{distributed} solution.
-Moreover, it follows that the solution needs to be
-\textit{coordinated}. As various deployment points bring different
-benefits, by combining their strengths and coordinating their
-actions a distributed system can achieve a successful defense.
-Attack detection is best performed at the victim, while response
-is most effective and collateral damage is minimal at the source.
-We can thus envision a defense system in which the attack is
-detected near the victim, then the detection signal, along with
-the attack signature, is propagated to the source networks. Source
-networks then act to constrain malicious flows, and profile and
-preferentially serve legitimate flows. As no solution can be
-deployed globally, a mechanism is needed to constrain attack flows
-from legacy or uncooperative source networks. Intermediate network
-nodes are ideally suited to perform this function, as a wide
-coverage of attack paths can be achieved with few deployment
-points, due to the highly interconnected core topology.
-Route-based filtering \cite{park} provides a ready example---the
-deployment of route-based filters at only 18\% of autonomous
-systems provides almost perfect prevention of IP spoofing. A
-further benefit of engaging the intermediate network in DDoS
-defense is a reduction in communication overhead for coordination,
-as core defense nodes can organize into a hierarchy and propagate
-the attack detection signal efficiently to numerous source
-networks.
 
 \SubSection{No Damage to Legitimate Activities}
 %
@@ -282,20 +232,6 @@ In many cases it may be necessary for a DDoS defense mechanism to
 go one step further---it should \textit{give preferential
 treatment to legitimate traffic}.
 %
-The reasoning is as follows: most legitimate traffic will be
-well-behaved TCP/IP traffic obeying congestion control.  DDoS
-traffic, on the other hand, is usually TCP-unfriendly traffic. In
-a fair competition for bandwidth, the less aggressive legitimate
-traffic is likely to lose in favor of bandwidth-demanding attack
-traffic. Moreover, having suffered one or more packet drops,
-congestion-responsive legitimate flows will back off, severely
-reducing their chances for future bandwidth gain in this unfair
-competition.
-%
-A successful DDoS defense mechanism should counter this effect by
-giving identified legitimate traffic
-%a preferential handling.
-preferential service.
 
 \SubSection{Practical Strategy for Adoption}
 
@@ -330,41 +266,6 @@ can receive information from others for better detection and a more
 appropriate response. Thus all these single-point solutions can,
 with certain modifications, act as heterogeneous building blocks
 in a distributed cooperative defense system.
-
-Examples of victim-end systems are firewalls \cite{mcafee1},
-intrusion detection systems \cite{ids-taxonomy}, access lists for
-critical resources \cite{cisco-protect}, capability-based systems
-\cite{eros}, client-legitimacy-based systems \cite{netbouncer},
-resource accounting \cite{puzzles, leiwo97method, spatscheck99,
-garg-mitigating, lau00distributed} and protocol security
-mechanisms \cite{Leiwo, Mead-frame, aura01dosresistant,
-tcp-syn-analysis, scrub}.  Examples of source-end defense systems include
-Multops \cite{multops}, Reverse Firewall \cite{mananet} and
-D-WARD \cite{dward}.  D-WARD and Reverse Firewall attempt to separate
-legitimate from attack connections and offer good service to
-legitimate traffic, thus minimizing collateral damage. 
-
-Recently, several distributed cooperative DDoS
-defense systems have emerged. Aggregate-Based Congestion Control (ACC)
-\cite{pushback1} augments routers in the intermediate network to
-detect congestion caused by DDoS attack and respond to it by 
-rate-limiting high-bandwidth aggregates. If the congested router cannot
-control the aggregate itself, it issues a rate-limit request
-through the push-back mechanism \cite{pushback2} to its immediate
-upstream neighbors. Push-back messages can only be propagated in a
-contiguous space of routers; this limitation is likely to hinder wide
-adoption. Push-back inflicts significant damage on legitimate
-traffic sharing the attack path \cite{pushback2}.  The amount of
-damage grows with the number of legacy routers on the attack tree.
-
-The Secure Overlay Service (SOS) \cite{sos1, sos2} protects servers by
-routing service requests from previously authenticated clients via
-an overlay network. All other requests are filtered by the
-overlay. SOS offers excellent protection to the specified target
-at the cost of modifying client systems to make them aware of the
-overlay and to use it to access the target. It is thus not suitable
-for the protection of public services, such as Web severs, 
-available to any client.  
 
 The Active Security System (ASSYST) \cite{assyst} consists of defense
 nodes deployed at edge networks. Once the attack is detected, 
