@@ -32,4 +32,6 @@
 	#include "kernel_comm.h"
 %}
 
+%javaconst(1);
+%include "../include/stampdev.h"
 %include "kernel_comm.h"
