@@ -33,7 +33,7 @@ DefCOM overlay peer network.  Classifier defense nodes determine which
 traffic originating from their networks is not part of the attack and
 securely mark those packets with a stamp. Classifier nodes communicate
 the current stamp for their legitimate flows to core defense nodes via
-the overlay peer network. Core defense nodes on the victim s path let
+the overlay peer network. Core defense nodes on the victim's path let
 packets through marked with classifier node stamps and limit the
 amount of all unmarked traffic to the victim to a level that the
 victim can comfortably handle.
@@ -60,15 +60,110 @@ before it reaches V.
 
 \SubSection{Peer-to-peer overlay network}
 
+\begin{figure}
+\begin{center}
+\includegraphics[width=0.5\textwidth]{figs/attack-tree.eps}
+\end{center}
+\vspace{-0.125in}
+\caption{Example DDoS attack tree.} \label{fig-attack-tree}
+\end{figure}
+
 \SubSection{Secure packet stamping}
 
 Secure packet stamping further supports the principle of avoiding
 harming legitimate activities.
 
+\begin{figure}
+\begin{center}
+\includegraphics[width=0.5\textwidth]{figs/stamping.eps}
+\end{center}
+\vspace{-0.125in}
+\caption{Packet stamping and flow classification.} \label{fig-stamping}
+\end{figure}
+
+Figure \ref{fig-stamping} illustrates how flow aggregation into
+different types is accomplished, and how flows are restamped as they
+travel through the defensive mesh. DEFCOM divides traffic into three
+types.
+
+\begin{itemize}
+\item Unstamped traffic containing an unknown mix of good or bad traffic
+\item Monitored traffic that has been rate-limited by at least one
+defense node 
+\item Legitimate traffic that has been vouched for by a
+classifier defense node
+\end{itemize}
+
+A legitimate traffic flow originating in the 192 subnet is shown
+passing through defense node 1 in Figure
+\ref{fig-stamping}. Originally unstamped, it leaves defense node 1
+bearing stamp 222, classified as legitimate traffic. Upon reaching
+defense node 2 it is restamped with stamp 012. Upon reaching defense
+node 3, it is aggregated with another incoming legitimate traffic flow
+(bearing stamp 002), and both flows leave defense node 3 bearing stamp
+101 on toward the victim. In contrast, attack traffic from the 126
+subnet is rate limited by defense node 2, and becomes a monitored flow
+leaving defense node 2 with stamp 768. Aggregation of monitored flows
+is shown in defense node 3, where fresh unstamped traffic enters, is
+rate-limited, and aggregated with the 768 flow from defense node
+2. Both leave defense node 3 bearing a 999 stamp. This example shows
+how two stamps must be maintained between any two defense nodes. For
+defense node 3 and 4, the 999 stamp defines monitored traffic, and the
+101 stamp defines legitimate traffic, at this snapshot in time.
+
 \SubSection{Legitimate traffic classification}
 
 \SubSection{Generation and propagation of attack alerts}
 
+\SubSection{Distributed rate limit deployment algorithm}
 
-                                           
+\begin{figure}
+\begin{center}
+\includegraphics[width=0.5\textwidth]{figs/rate-limit.eps}
+\end{center}
+\vspace{-0.125in}
+\caption{Distributed proportional rate limit deployment algorithm.} \label{fig-rate-limit}
+\end{figure}
+
+Another aspect of this research is to look into distributed rate limit
+algorithms that will be used to control how the defensive overlay mesh
+responds to attacks. At least one simple potential algorithm is shown
+in Figure \ref{fig-rate-limit}. This algorithm is based on two
+ideas. One is that there is some maximum bandwidth limit that is set
+at the root of the DDoS attack tree (Figure \ref{fig-attack-tree}),
+and that at each level of the tree, parents divide up the maximum
+bandwidth limit among their children. The second idea is that the
+parents provide a proportional share of available resources (the
+bandwidth limit) to their children according to their children s
+needs. A local level example between just one parent and its children
+is shown in Figure \ref{fig-rate-limit}; however, throughout an entire
+tree an analogous effect will be achieved globally, stabilizing on an
+allocation that gives a fair share to all nodes offering unclassified
+traffic to the victim.
+
+The original root rate limit could come from the DDoS attack victim,
+be pre-determined for a particular victim, or be determined by a
+defense node monitoring a direct link to the victim.
+
+Figure \ref{fig-rate-limit} shows an example where the available
+resources (10 Mbps limit) at the parent are vastly smaller than the
+requested resources (60 + 40 = 100 Mbps request of the two
+children). As an example, the parent determines the rate limit to send
+to child 1 by giving it a share proportional to its need.  In this
+case a 6 Mbps limit (60\% of the 10 Mbps limit of the parent) for child
+1 mirrors the fact that child 1 would ideally generate 60\% (60 / (60
++ 40)) of the traffic.
+
+An algorithm like this is possible because we have at least some
+guaranteed legitimate traffic (originating from classifier defense
+nodes) that is used to calculate the requested bandwidth. The actual
+algorithm is more complex. Three types of bandwidth requests are
+propagated up the tree toward the root: legitimate bandwidth,
+monitored bandwidth, and unstamped bandwidth. Resources are allocated
+with a strict priority scheme. All available resources are given
+proportionally to legitimate requests first. Any resource left over is
+allocated proportionally to monitored traffic requests. Similarly,
+only if there is any bandwidth resource left over will unstamped
+traffic get any service.
+
 % LocalWords:  DefCOM
