@@ -94,8 +94,7 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
   int incoming_stamp;
   int known=0; /* boolean for unstamped traffic */
   int i;
-
-  g_peers.score.pkts_rcvd++;
+  int returnval = NF_ACCEPT;
 
   iph = (*pskb)->nh.iph;
   incoming_stamp=iph->id;
@@ -158,29 +157,30 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
       /* Until alert generation propagates */
       if (g_peers.victims.vaddr != 0 && iph->daddr == g_peers.victims.vaddr)
 	{
-	  /* To simulate the integration with DWARD, assume traffic with
-	     source addr == to machine 8 is a legitimate source */
-	  /*
-	  if (iph->saddr == g_legit_src)
-	    iph->id=my_legit;
-	  else
+	  iph->id=my_monitor;
+	  /* For this version we will *only* apply rate limits to
+	     unstamped traffic.  This is a simple 50% drop. */
+	  g_rate_limit = !g_rate_limit;
+	  if (g_rate_limit)
 	    {
-	  */
-	      iph->id=my_monitor;
-	      /* For this version we will *only* apply rate limits to
-		 unstamped traffic.  This is a simple 50% drop. */
-	      g_rate_limit = !g_rate_limit;
-	      if (g_rate_limit)
-		{
-		  return NF_DROP;
-		}
-	      /*
+	      returnval = NF_DROP;
 	    }
-	      */
 	}
     }
 
-  return NF_ACCEPT;
+  /* Gather statistics on the efficacy of DefCOM */
+  g_peers.score.pkts_rcvd++;
+  if (returnval == NF_ACCEPT)
+    {
+      /* Jelena's traffic generation tool marks packets in their tos
+	 field as "good" or "bad" for accounting purposes.  */
+      if (iph->tos == GOOD_PKT)
+	g_peers.score.good_pkts_sent++;
+      else if (iph->tos == BAD_PKT)
+	g_peers.score.bad_pkts_sent++;
+    }
+  
+  return returnval;
 }
 
 static unsigned int nf_packet_passing(unsigned int hook, struct sk_buff **pskb,

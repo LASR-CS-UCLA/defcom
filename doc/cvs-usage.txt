@@ -1,3 +1,7 @@
+Basic CVS Usage Instructions
+
+(This file: defcom/doc/cvs-usage.txt)
+
 SETUP
 -----
 
