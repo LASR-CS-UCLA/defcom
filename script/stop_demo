@@ -1,0 +1,9 @@
+#!/bin/sh -
+GUI=216.86.210.153
+
+~root/defcom/script/stop_defcom
+~root/defcom/script/stop_attack_at_1
+~root/defcom/script/stop_attack_at_4
+~root/defcom/script/stop_leg_traffic_at_4
+~root/defcom/script/stop_gui_1 $GUI
+~root/defcom/script/stop_gui_4 $GUI
