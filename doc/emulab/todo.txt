@@ -1,0 +1,19 @@
+There are clear and unclear things that must be done to get the emulab
+deployment working:
+
+* Rewrite the scripts that run and launch the experiment, so that
+it can all run out of /proj.
+
+* Rewrite the file input / output so that it can all be run from
+the same directory.
+
+* Setup shared ssh keys so that I can ssh from one emulab
+machine to another without entering a password.
+
+* Update the ns network topology file so that it loads the RH 7.1
+image file
+
+* Design larger and more interesting topologies.
+
+* Improve the DefCOM code so it can handle concurrent
+attacks... UGH... But necessary?
