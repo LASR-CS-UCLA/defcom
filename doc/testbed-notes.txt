@@ -1,0 +1,41 @@
+Notes on openssh upgrade.
+
+Necessary to upgrade openssh, because 9 is exposed to the world.
+We've probably been rooted... oh well.
+
+Here's what telnet read before the change:
+
+> 1 14:59:58 12 $ telnet nine 22
+Trying 131.179.187.109...
+Connected to nine (131.179.187.109).
+Escape character is '^]'.
+SSH-1.99-OpenSSH_3.1p1
+
+Here's the running processes:
+
+[root@nine sbin]# ps -aux | grep ssh
+root       683  0.0  0.0  2652  200 ?        S    Jul15   0:09 /usr/sbin/sshd
+root     18221  0.1  0.1  3820 1420 ?        S    15:56   0:04 /usr/sbin/sshd
+root     11646  0.0  0.1  3636 1648 ?        S    16:51   0:00 /usr/sbin/sshd
+root     17872  0.0  0.0  2652  608 ?        S    17:05   0:00 /usr/sbin/sshd
+
+I changed /usr/sbin/sshd into a logical link pointing to
+/usr/local/sbin/sshd
+
+[root@nine sbin]# pwd
+/usr/sbin
+[root@nine sbin]# ls -la sshd
+lrwxrwxrwx    1 root     root           20 Oct 20 17:03 sshd -> /usr/local/sbin/sshd
+
+At this point all I want to do is try a reboot of nine after Jason,
+Scott, and Vishwa are done for the day.
+
+Then I'll try the telnet trick, and an ssh connection to check that
+the keys are all cool.
+
+That reminds me, I made a backup of
+
+/etc/ssh
+/etc/ssh-backup
+
+In case keys got overwritten or any other nonesense.
