@@ -134,7 +134,7 @@ static unsigned int nf_packet_passing(unsigned int hook, struct sk_buff **pskb,
 				      int (*okfn)(struct sk_buff *)) 
 { 
   nf_packet_in(hook, pskb, indev, outdev, okfn);
-  return nf_packet_in(hook, pskb, indev, outdev, okfn);
+  return nf_packet_out(hook, pskb, indev, outdev, okfn);
 }
 
 

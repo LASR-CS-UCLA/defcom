@@ -127,7 +127,7 @@ void log_peer_table()
 	      g_peers.peers[i].legit, 
 	      g_peers.peers[i].monitor, 
 	      g_peers.peers[i].child);
-	      
+      fflush(log_fs);
     }
 }
 
