@@ -194,6 +194,17 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
       if (iph->id == my_monitor)
 	{
 	  g_peers.score.monitor_pkts_sent++;
+	  g_peers.score.monitor_bytes_sent += pkt_size;
+	}
+      else if (iph->id == my_legit)
+	{
+	  g_peers.score.legit_pkts_sent++;
+	  g_peers.score.legit_bytes_sent += pkt_size;
+	}
+      else
+	{
+	  g_peers.score.unstamp_pkts_sent++;
+	  g_peers.score.unstamp_bytes_sent += pkt_size;
 	}
     }
   
@@ -275,9 +286,18 @@ int get_info(struct childs *app_g_peers)
   g_peers.score.good_pkts_sent = 0;
   g_peers.score.bad_pkts_sent = 0;
   g_peers.score.pkts_rcvd = 0;
+
   g_peers.score.good_bytes_sent = 0;
   g_peers.score.bad_bytes_sent = 0;
   g_peers.score.bytes_rcvd = 0;
+
+  g_peers.score.legit_pkts_sent = 0;
+  g_peers.score.monitor_pkts_sent = 0;
+  g_peers.score.unstamp_pkts_sent = 0;
+
+  g_peers.score.legit_bytes_sent = 0;
+  g_peers.score.monitor_bytes_sent = 0;
+  g_peers.score.unstamp_bytes_sent = 0;
 
   g_peers.victims.unstamp_pkt = 0;
   for (i=0; i<g_peers.count; i++)
@@ -311,9 +331,18 @@ int init_module()
   g_peers.score.good_pkts_sent = 0;
   g_peers.score.bad_pkts_sent = 0;
   g_peers.score.pkts_rcvd = 0;
+
   g_peers.score.good_bytes_sent = 0;
   g_peers.score.bad_bytes_sent = 0;
   g_peers.score.bytes_rcvd = 0;
+
+  g_peers.score.legit_pkts_sent = 0;
+  g_peers.score.monitor_pkts_sent = 0;
+  g_peers.score.unstamp_pkts_sent = 0;
+
+  g_peers.score.legit_bytes_sent = 0;
+  g_peers.score.monitor_bytes_sent = 0;
+  g_peers.score.unstamp_bytes_sent = 0;
 
   for (i=0; i<MAX_NEIGHBORS; i++)
     {
