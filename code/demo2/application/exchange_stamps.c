@@ -29,7 +29,7 @@ FILE* peer_fs;
 struct in_addr peer_net[MAX_NEIGHBORS];
 int peer_size;
 /* Global table of peers and known stamps, known children */
-struct childs g_peers;
+struct childs * g_peers;
 
 /* Duplicate of one we have in kernel, setpeermark */
 int set_peer_stamp(unsigned int peer, unsigned char * buffer)
@@ -49,6 +49,10 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
   struct stampdev d;
   int i;
   d.victim = (unsigned int) *(buffer+1);
+
+  /* send all peers, except the peer who sent you the message, an attack
+     signal with victim IP address (currently can be propagated forever 
+     if loop exists) */
 
   for(i=0; i<peer_size; i++)
     if(peer_net[i].s_addr != peer)
@@ -72,9 +76,9 @@ int set_my_stamp(int legit, int monitor)
 int get_info()
 {
   /* This actually will populate the entire table */
-  ioctl(defcomc_fd, DIO_READ, &g_peers);
+  ioctl(defcomc_fd, DIO_READ, g_peers);
   /* But for debugging purposes only print out size of table */
-  printf("Read num peers value from kernel: %d\n", g_peers.count);
+  printf("Read num peers value from kernel: %d\n", g_peers->count);
   /* error check? */
 /*
  *peer = d.peer; */
@@ -127,7 +131,7 @@ int main(int argc, char** argv)
 {
   int i, legit, monitor;
   pthread_t threadp /*, threadgt, threadrt, threadc */;
-  char buffer[80];
+  char buffer[100];
 
   /* Initialize RNG */
   srand(time(0));
@@ -182,7 +186,7 @@ int main(int argc, char** argv)
   //  pthread_create(&threadrt, NULL, (void*)get_kernel_info, NULL); 	
   // pthread_join(threadp,NULL);
 
-  while(FALSE)
+  while(TRUE)
     {
       printf("Enter Legit Stamp: ");
       scanf("%d",&legit);
@@ -190,8 +194,8 @@ int main(int argc, char** argv)
       scanf("%d",&monitor);
       printf("Legit is %d\nMonitor is %d\n",legit,monitor);
       buffer[0] = STMPPKT;
-      strncpy(buffer+1,(const char *) &legit, sizeof(legit));
-      strncpy(buffer+sizeof(legit)+1,(const char *) &monitor, sizeof(monitor));
+      strncpy(buffer+1, &legit, sizeof(legit));
+      strncpy(buffer+sizeof(legit)+1, &monitor, sizeof(monitor));
 
       /* Tell our peer neighbor our new stamp */
       for (i=0; i < peer_size; i++)
@@ -199,7 +203,7 @@ int main(int argc, char** argv)
 
       /* Is there an delay or waiting for an acknowledgement here? */
       set_my_stamp(legit,monitor);
-      get_info();
+      //      get_info();
       sleep(1);
     }
   return 0;
