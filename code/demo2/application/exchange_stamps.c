@@ -44,7 +44,9 @@ int set_peer_stamp(unsigned int peer, char* buffer)
    traffic. */
 int signal_attack(unsigned int peer, char* buffer)
 {
-  return 0;
+  struct stampdev d;
+  d.victim = (unsigned int) *buffer;
+  return ioctl(stamp_fd, DIO_SETVICTIM, &d);
 }
 
 /* Duplicate of one we have in kernel, setpeermark */
@@ -82,7 +84,7 @@ void handle_stamp(const unsigned char* buffer, int buflen, struct sockaddr_in *n
   printf("%s : %s\n",inet_ntoa(neigh_addr->sin_addr), buffer);
   if(buffer[0] == STMPPKT)
     set_peer_stamp((unsigned int) neigh_addr->sin_addr.s_addr, buffer+1);
-  else
+  else if(buffer[0] == ATCKPKT)
     signal_attack((unsigned int) neigh_addr->sin_addr.s_addr, buffer+1);
 }
 

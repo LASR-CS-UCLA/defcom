@@ -12,6 +12,10 @@ struct stampdev {
   int legit;
   int monitor;
   int child; /* boolean */
+
+  /* victim notifier */
+  unsigned int victim;
+
 };
 
 struct childs
