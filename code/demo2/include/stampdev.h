@@ -4,6 +4,7 @@
 #define	DIO_SETPEERMARK	     0
 #define	DIO_SETMYMARK	     1
 #define DIO_CHILD_DISCOVERED 2
+#define DIO_SETVICTIM        3
 
 #define MAX_NEIGHBORS 4
 
