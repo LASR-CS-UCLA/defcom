@@ -100,6 +100,12 @@ void set_agglist(){
 void initKernelList(){
 
   printf("calling kernel\n");
+  /* Open devices for communication with kernel */
+  accdev_fd = open("/dev/accdev",O_RDONLY);
+  if(accdev_fd < 0) {
+    fprintf(stderr,"Could not open accdev device\n");
+    exit(1);
+  }
   pthread_mutex_lock(&mutey);
   ioctl(accdev_fd, DIO_PUSHBACKID, &aggr);
   pthread_mutex_unlock(&mutey);
@@ -508,11 +514,11 @@ int main(int argc, char** argv)
 
   set_agglist();
   initKernelList();
-  initApplication();  
+  // initApplication();  
   
-  printf("sleeping\n");
-  sleep(17);
-  printf("about to close\n");
+  // printf("sleeping\n");
+  // sleep(17);
+  //printf("about to close\n");
   close(accdev_fd);
   return 0;
 }
