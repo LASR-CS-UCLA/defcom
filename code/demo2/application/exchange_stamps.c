@@ -30,7 +30,7 @@ struct in_addr peer_net[MAX_NEIGHBORS];
 int peer_size;
 
 /* Duplicate of one we have in kernel, setpeermark */
-int setpeerstamp(unsigned int peer, char* buffer)
+int set_peer_stamp(unsigned int peer, char* buffer)
 {
   struct stampdev d;
   d.peer = peer;
@@ -39,8 +39,16 @@ int setpeerstamp(unsigned int peer, char* buffer)
   return ioctl(stamp_fd, DIO_SETPEERMARK, &d);
 }
 
+/* if an attack signal is received, send messages out to children in victim-
+   rooted traffic tree. If no children, start rate-limiting of suspicious 
+   traffic. */
+int signal_attack(unsigned int peer, char* buffer)
+{
+  return 0;
+}
+
 /* Duplicate of one we have in kernel, setpeermark */
-int setmystamp(int legit, int monitor)
+int set_my_stamp(int legit, int monitor)
 {
   struct stampdev d;
   d.legit = legit;
@@ -71,11 +79,14 @@ void handle_signal(int signal)
 /* Gets current stamp number sent by neighbor over UDP */
 void handle_stamp(const unsigned char* buffer, int buflen, struct sockaddr_in *neigh_addr)
 {
-  printf("%s : %d\n",inet_ntoa(neigh_addr->sin_addr), *buffer);
-  setpeerstamp((unsigned int) neigh_addr->sin_addr.s_addr, buffer);
+  printf("%s : %s\n",inet_ntoa(neigh_addr->sin_addr), buffer);
+  if(buffer[0] == STMPPKT)
+    set_peer_stamp((unsigned int) neigh_addr->sin_addr.s_addr, buffer+1);
+  else
+    signal_attack((unsigned int) neigh_addr->sin_addr.s_addr, buffer+1);
 }
 
-void stampclient()
+void stamp_client()
 {
   defcom_set_handler(0, handle_stamp);
 
@@ -158,24 +169,27 @@ int main(int argc, char** argv)
   /* Start a listening and a sending thread for peer
      
    */
-  pthread_create(&threadp, NULL, (void*)stampclient, NULL); 	
+  pthread_create(&threadp, NULL, (void*)stamp_client, NULL); 	
   //  pthread_create(&threadrt, NULL, (void*)get_kernel_info, NULL); 	
   // pthread_join(threadp,NULL);
 
   while(TRUE)
     {
-      printf("Enter stamps\n");
-      scanf("%d %d",&legit,&monitor);
+      printf("Enter Legit Stamp: ");
+      scanf("%d",&legit);
+      printf("Enter Monitored Stamp: ");
+      scanf("%d",&monitor);
       printf("Legit is %d\nMonitor is %d\n",legit,monitor);
-      strncpy(buffer,&legit, sizeof(legit));
-      strncpy(buffer+sizeof(legit),&monitor, sizeof(monitor));
+      buffer[0] = STMPPKT;
+      strncpy(buffer+1,&legit, sizeof(legit));
+      strncpy(buffer+sizeof(legit)+1,&monitor, sizeof(monitor));
 
       /* Tell our peer neighbor our new stamp */
       for (i=0; i < peer_size; i++)
 	defcom_sendpkt(buffer,(sizeof(legit)+sizeof(monitor)),peer_net[i]);
 
       /* Is there an delay or waiting for an acknowledgement here? */
-      setmystamp(legit,monitor);
+      set_my_stamp(legit,monitor);
       sleep(1);
     }
   return 0;

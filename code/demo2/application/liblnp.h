@@ -5,6 +5,9 @@
 #ifndef LIBLNP_H
 #define LIBLNP_H
 
+#define STMPPKT (char) 0
+#define ATCKPKT (char) 1
+
 // the addressing layer packet handler type
 // arguments are (data,length,src_address).
 typedef void (*defcom_handler_t) (const unsigned char *, 
