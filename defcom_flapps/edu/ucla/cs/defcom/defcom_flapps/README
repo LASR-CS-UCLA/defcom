@@ -1,0 +1,1 @@
+The resource name and FLAPPS instance name of a node has to be the same as the IP address of the node(in the properties file). 
