@@ -1,0 +1,3 @@
+#!/bin/sh -
+mknod /dev/accdev c 152 0
+mknod /dev/accread_dev c 153 0

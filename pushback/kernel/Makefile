@@ -11,10 +11,13 @@ INCLUDE = -I../../include -I$(LINUX_SRC)/include
 CFLAGS = -g -c -O -Wall -Wunused $(INCLUDE) -D__KERNEL__ -DMODULE -fno-strict-aliasing
 COMPILE.c=$(GCC) $(CFLAGS) $(INCLUDE)
 
-SRCS = acc.c accdev.c acc_readdev.c
+#SRCS = acc.c accdev.c accread_dev.c
+SRCS = acc.c accdev.c
 
-ALL:	acc.o accdev.o acc_readdev.o
-	ld -m elf_i386 -r -o acckmod.o acc.o accdev.o acc_readdev.o
+#ALL:	acc.o accdev.o accread_dev.o
+#	ld -m elf_i386 -r -o accmod.o acc.o accdev.o accread_dev.o
+ALL:	acc.o accdev.o 
+	ld -m elf_i386 -r -o accmod.o acc.o accdev.o
 
 .c.o:
 	$(COMPILE.c) $<

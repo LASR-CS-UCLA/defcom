@@ -68,8 +68,7 @@ static int accdev_ioctl(struct inode *inode, struct file *file,
   if (copy_from_user(&parms, (struct AggList *)arg, 
 		     sizeof(struct AggList)))
     return(-EFAULT);
-  printk("Got from app prefix: %u limit: %f\n",
-	 parms.prefix, parms.limit);
+  printk("Got from app aggregates\n");
   switch (cmd) {
   case DIO_PUSHBACKADD:
     return addaggregate(parms);

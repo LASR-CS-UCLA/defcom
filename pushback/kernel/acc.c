@@ -34,8 +34,7 @@
 #include <unistd.h>
 #include <linux/devfs_fs_kernel.h>
 
-#include "constants.h"
-#include "stampdev.h"
+#include "acc.h"
 
 /* System Parameters */
 #define P_target .05  //target ambient drop rate at output queue
@@ -64,13 +63,9 @@ MODULE_PARM(LOCAL_MASK, "s");
 extern struct file_operations stampdev_fops;
 extern struct file_operations defcomcdev_fops;
 
-Aggregate List_old[MaxListOldSize]; //list of already rate limited aggregates
-Aggregate RateLimit[MaxRateLimit];  //this list contains the limited aggregates
+struct AggList RateLimit;  //this list contains the limited aggregates
 
-int List_old_size = 0; //the number of entires in the List_old list
-int RateLimitSize = 0;
 
-double oldLimit = 0;       //attains the value of the previous L value
 double R_estimate = 20;    //this arrival rate estimate must be specified
 double R_target = Link_BW/(1 - P_target); //target drop rate
 int total_drops;           //this value contains total # of drops in session
@@ -90,21 +85,9 @@ static unsigned int nf_packet_out(unsigned int hook, struct sk_buff **pskb,
   /* We need to restamp with legit/monitored depending up */
   iph->check = 0;
 
-  /* if a packet originates from this host, stamp it legit */
-  if (g_peers.victims.vaddr != 0 && iph->daddr == g_peers.victims.vaddr 
-      && iph->id == 0)
-    iph->id = my_legit;
-
   iph->check = ip_fast_csum((unsigned char *)iph, iph->ihl);
 
-  /* If inline_snort is running on this machine and we wish to run all
-     packets through this advanced packet filter, queue the packets to
-     a user-level queue */
-  if (snort)
-    return NF_QUEUE;
-  /* Otherwise, forward the packet */
-  else
-    return NF_ACCEPT;
+  return NF_ACCEPT;
 }
 
 /**
@@ -122,25 +105,24 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
   unsigned int mask;
 
   iph = (*pskb)->nh.iph;
-  incoming_stamp=iph->id;
   pkt_size = ntohs(iph->tot_len);
   /*
   printk("Got packet stamp: %d", incoming_stamp);
   */
-  for(i=0; i<List_old_size; i++)
+  for(i=0; i<RateLimit.size; i++)
     {
       //Implementing the Enqueue function from Pushback Paper
       //check if dest addr in packet header matches any of the
       //aggregate prefixes in List_old
-      mask = (2^List_old[i].prefix_size)-1;
-      mask = mask << 32-List_old[i].prefix_size;
-      if (List_old[i].prefix == (iph->daddr & mask))
+      mask = (2^RateLimit.agg[i].prefix_size)-1;
+      mask = mask << (32-RateLimit.agg[i].prefix_size);
+      if (RateLimit.agg[i].prefix == (iph->daddr & mask))
 	{
 	  printk("Packet with daddr %u matches prefix %u\n",
-		 iph->daddr, List_old[i].prefix); 
+		 iph->daddr, RateLimit.agg[i].prefix); 
 	}
     }
-  return 0;
+  return returnval;
 }
 
 static unsigned int nf_packet_passing(unsigned int hook, struct sk_buff **pskb,
@@ -153,81 +135,60 @@ static unsigned int nf_packet_passing(unsigned int hook, struct sk_buff **pskb,
   return nf_packet_out(hook, pskb, indev, outdev, okfn);
 }
 
+
+
 /**
- * This function will add an Aggregate to RateLimit
+ * This function will add an Aggregate into RateLimit
  * upon request via pushback message
+ * 
+ * @param AggList agg a list of aggregates that will be added to RateLimit list
  **/
-void addaggregate(struct AggList agg){
+void addaggregate(struct AggList *agg){
 
-  int i; //used for counting
-  
-  i = RateLimitSize; //add aggregates to end of RateLimit list 
-  while( i < RateLimitSize + agg.size && RateLimitSize < MaxRateLimit ){
+  int j = 0;             //used for keeping track of agg[j]
 
-    RateLimit[i].prefix = agg.agg.prefix;
-    RateLimit[i].prefix_size = agg.agg.prefix_size;
-    RateLimit[i].agg_arr = agg.agg.agg_arr;
-    RateLimit[i].count = agg.agg.count;
-    RateLimit[i].limit = agg.agg.limit;
-    RateLimitSize++;
-    i++;
+  /*
+   * First check that the sum of agg.size and current RateLimit size is not 
+   * greater than MaxRateLimit size. If so, print an error.
+   * Then check that j is less than agg list size and RateLimitSize is less
+   * than MaxRateLimit. While these hold, copy the jth element of agg to the
+   * RateLimitSizeth element of RateLimit.
+   */
+  if( agg->size + RateLimit.size > MaxRateLimit )
+    printk("Unable to add agg list to RateLimit. Too large.\n");
 
-  }//end for
+  else{
+
+    while( (j < agg->size ) && (RateLimit.size < MaxRateLimit) ){
+      
+      RateLimit.agg[RateLimit.size].prefix = agg->agg[j].prefix;
+      RateLimit.agg[RateLimit.size].prefix_size = agg->agg[j].prefix_size;
+      RateLimit.agg[RateLimit.size].agg_arr = agg->agg[j].agg_arr;
+      RateLimit.agg[RateLimit.size].count = agg->agg[j].count;
+      RateLimit.agg[RateLimit.size].limit = agg->agg[j].limit;
+      RateLimit.size++;
+      j++;
+      
+    }//end while
+
+  }//end else
 
 }
 
+
 /**
- * This function will calculate the rate limit needed to restore the drop
- * rate to its ambient level at the output queue. It will receive an AggList
- * from pushback.c in the application layer. It will then add the agg_arr 
- * variables to each element in Clusters.agg.
+ * returns the minimum of two double values
+ *
+ * @param a double value to be compared
+ * @param b double value to be compared
  **/
-void identify_aggregate(struct AggList Clusters){
- 
-  int i,              //used for counting in for and while loops
-    done = 0,         //used to exit loop
-    sum_rate = 0;     //used to total arrival rates of aggrs
-  double R_excess,    //will hold value of excess arrival rate
-    L;	              //will hold rate limit for an aggregate
+double minimum(double a, double b){ 
 
-  //total up number of drops
-  for(i = 0; i < Clusters.size; i++) total_drops += Clusters.agg[i].count;
-  
-  for(i = 0; i < Clusters.size; i++) //will set the agg_arr for aggrs
-    Clusters.agg[i].agg_arr =
-      R_estimate * (Clusters.agg[i].count/total_drops);
+  if(a <= b) return a;
+  else return b;
 
-  R_excess = R_estimate - R_target; //define excess arrival rate
-  printk("R_excess: %f\n", R_excess); 
+}//end min function
 
-  i = 0;
-  while(done == 0 && i < Clusters.size){ //will determine rate limit L
-
-    sum_rate += Clusters.agg[i].agg_arr;
-    L = (sum_rate - R_excess) / (i + 1); //calculate rate limit
-    //verifies constraint 1, that L < i+1th aggregate arrival rate
-
-    if(i < (Clusters.size - 1) && L >= Clusters.agg[i+1].aggr_arr){
-
-      done = 1;
-      break;
-
-    }//end if
-    else{
-
-      if(i >= MaxSessions - 1) break; //if we hit the max
-      //constraint 2 verified
-      else i++;
-
-    }//end else
-
-  }//end while
-
-  //printk("L: %f\n", L);
-
-  limit(Clusters.agg, Clusters.size, L); //call the limit function
-
-}//end identify_aggregate function
 
 /**
  * This function takes a list of aggregates and a new Limit to be applied
@@ -235,40 +196,41 @@ void identify_aggregate(struct AggList Clusters){
  * aggregates list. A finalized list is then achieved and filters are created
  * to limit the aggregates.
  *
- * @param List_new new list of aggregates from most recent session
+ * @param *List_new new list of aggregates from most recent session
  * @param List_new_size the number of aggregates in List_new[]
  * @param L new limit to be applied to aggregates from most recent session
  **/
-void limit(Aggregated List_new[], int List_new_size, double L){
+void limit(struct Aggregate *List_new, int List_new_size, double L){
 
   int i, j,    //used for counting in for and while loops
-    match = 0; //used for finding matches between List_new and old
+    match = 0; //used for finding matches between List_new and RateLimit
 
-  Aggregate temp[List_old_size+List_new_size]; //will hold union of lists
+  struct Aggregate temp[RateLimit.size+List_new_size]; //holds union of lists
   int temp_size;                        //size of temp array
-  Aggregate t;				//a temp variable used for swapping
+  struct Aggregate t;				//a temp variable used for swapping
 
   for(i = 0; i < List_new_size; i++){
 
     j = 0;
     match = 0;
-    while(j < List_old_size && match == 0){
+    while(j < RateLimit.size && match == 0){
 
-      //if an entry in List_new matches an entry in List_old
-      if(List_new[i].prefix == List_old[j].prefix){
+      //if an entry in List_new matches an entry in RateLimit
+      if(List_new[i].prefix == RateLimit.agg[j].prefix){
 	
-	//printk("Match %d %d\n", List_new[i].prefix, List_old[j].prefix);
+	//printk("Match %d %d\n", List_new[i].prefix, RateLimit.agg[j].prefix);
 	
 	List_new_size--; //decrement size of List_new
 	
 	//remove entry i in List_new and replace it with last element
 	List_new[i].prefix = List_new[List_new_size].prefix;
 	List_new[i].prefix_size = List_new[List_new_size].prefix_size;
-	List_new[i].agg_arr = List_new[List_new_size].agg-arr;
+	List_new[i].agg_arr = List_new[List_new_size].agg_arr;
 	List_new[i].count = List_new[List_new_size].count;
 	
 	//evaluate and reset limit
-	List_old[j].limit = min(oldLimit, L);//set List_old limit to min
+	RateLimit.agg[j].limit = minimum(RateLimit.agg[j].limit, L);
+	                                  //set List_old limit to min
 	match = 1;
 	i--; //decrement i to have for loop check new ith element
 	
@@ -280,26 +242,26 @@ void limit(Aggregated List_new[], int List_new_size, double L){
 
   }//end for
 
-  //Union List_new and List_old into temp 
-  temp_size = List_old_size + List_new_size;
+  //Union List_new and RateLimit into temp 
+  temp_size = RateLimit.size + List_new_size;
   for(i = 0; i < temp_size; i++){
     
-    if(i < List_old_size){ //copy List_old into temp first
+    if(i < RateLimit.size){ //copy RateLimit.agg into temp first
       
-      temp[i].prefix = List_old[i].prefix;
-      temp[i].prefix_size = List_old[i].prefix_size;
-      temp[i].agg_arr = List_old[i].agg_arr;
-      temp[i].count = List_old[i].count;
-      temp[i].limit = List_old[i].limit;
+      temp[i].prefix = RateLimit.agg[i].prefix;
+      temp[i].prefix_size = RateLimit.agg[i].prefix_size;
+      temp[i].agg_arr = RateLimit.agg[i].agg_arr;
+      temp[i].count = RateLimit.agg[i].count;
+      temp[i].limit = RateLimit.agg[i].limit;
       
     }//end if
     else { //then copy List_new into temp
       
-      temp[i].prefix = List_new[i-List_old_size].prefix;
-      temp[i].prefix_size = List_new[i-List_old_size].prefix_size;
-      temp[i].agg_arr = List_new[i-List_old_size].agg_arr;
-      temp[i].count = List_new[i-List_old_size].count;
-      temp[i].limit = List_new[i-List_old_size].limit;
+      temp[i].prefix = List_new[i-RateLimit.size].prefix;
+      temp[i].prefix_size = List_new[i-RateLimit.size].prefix_size;
+      temp[i].agg_arr = List_new[i-RateLimit.size].agg_arr;
+      temp[i].count = List_new[i-RateLimit.size].count;
+      temp[i].limit = List_new[i-RateLimit.size].limit;
       
     }//end else
     
@@ -362,7 +324,7 @@ void limit(Aggregated List_new[], int List_new_size, double L){
 
   /*
    * Choose the top MaxSessions or temp_size aggregates
-   * from temp and store them in List_old. List_old will 
+   * from temp and store them in RateLimit. RateLimit will 
    * then have all aggregates to rate limit for the next
    * session.
    */
@@ -370,23 +332,23 @@ void limit(Aggregated List_new[], int List_new_size, double L){
   while(i < MaxSessions && i < temp_size){
     //go till i equals min of MaxSessions and temp_size
     
-    List_old[i].prefix = temp[temp_size-1-i].prefix;
-    List_old[i].prefix_size = temp[temp_size-1-i].prefix_size;
-    List_old[i].agg_arr = temp[temp_size-1-i].agg_arr;
-    List_old[i].count = temp[temp_size-1-i].count;
-    List_old[i].limit = temp[temp_size-1-i].limit;
+    RateLimit.agg[i].prefix = temp[temp_size-1-i].prefix;
+    RateLimit.agg[i].prefix_size = temp[temp_size-1-i].prefix_size;
+    RateLimit.agg[i].agg_arr = temp[temp_size-1-i].agg_arr;
+    RateLimit.agg[i].count = temp[temp_size-1-i].count;
+    RateLimit.agg[i].limit = temp[temp_size-1-i].limit;
     i++;
 	
   }//end while
 
-  //set List_old's size to min of MaxSessions and temp_size
-  if(MaxSessions < temp_size) List_old_size = MaxSessions;
-  else List_old_size = temp_size;
+  //set RateLimit's size to min of MaxSessions and temp_size
+  if(MaxSessions < temp_size) RateLimit.size = MaxSessions;
+  else RateLimit.size = temp_size;
 
   //Set up new aggregate filters/virtual queues with new limit.
-  for(i = 0; i < List_old_size; i++)
+  for(i = 0; i < RateLimit.size; i++)
     //if ith element's limit is 0, then reset it to L.
-    if(List_old[i].limit == 0) List_old[i].limit = L;
+    if(RateLimit.agg[i].limit == 0) RateLimit.agg[i].limit = L;
 
   //release old aggregates that were not picked after some time
   
@@ -395,26 +357,71 @@ void limit(Aggregated List_new[], int List_new_size, double L){
 
 
 /**
- * returns the minimum of two double values
- *
- * @param a double value to be compared
- * @param b double value to be compared
+ * This function will calculate the rate limit needed to restore the drop
+ * rate to its ambient level at the output queue. It will receive an AggList
+ * from pushback.c in the application layer. It will then add the agg_arr 
+ * variables to each element in Clusters.agg.
  **/
-double min(double a, double b){ 
+void identify_aggregate(struct AggList *Clusters){
+ 
+  int i,              //used for counting in for and while loops
+    done = 0,         //used to exit loop
+    sum_rate = 0;     //used to total arrival rates of aggrs
+  double R_excess,    //will hold value of excess arrival rate
+    L = 0;	              //will hold rate limit for an aggregate
 
-  if(a <= b) return a;
-  else return b;
+  //total up number of drops
+  for(i = 0; i < Clusters->size; i++) total_drops += Clusters->agg[i].count;
+  
+  for(i = 0; i < Clusters->size; i++) //will set the agg_arr for aggrs
+    Clusters->agg[i].agg_arr =
+      R_estimate * (Clusters->agg[i].count/total_drops);
 
-}//end min function
+  R_excess = R_estimate - R_target; //define excess arrival rate
+  printk("R_excess: %f\n", R_excess); 
+
+  i = 0;
+  while(done == 0 && i < Clusters->size){ //will determine rate limit L
+
+    sum_rate += Clusters->agg[i].agg_arr;
+    L = (sum_rate - R_excess) / (i + 1); //calculate rate limit
+    //verifies constraint 1, that L < i+1th aggregate arrival rate
+
+    if(i < (Clusters->size - 1) && L >= Clusters->agg[i+1].agg_arr){
+
+      done = 1;
+      break;
+
+    }//end if
+    else{
+
+      if(i >= MaxSessions - 1) break; //if we hit the max
+      //constraint 2 verified
+      else i++;
+
+    }//end else
+
+  }//end while
+
+  printk("L: %f\n", L);
+
+  limit((Clusters->agg), Clusters->size, L); //call the limit function
+
+}//end identify_aggregate function
+
+
+static struct nf_hook_ops forward_chain = { { NULL, NULL }, nf_packet_passing, PF_INET, NF_IP_FORWARD, 0 }; 
+
 
 /* Restore function, called when a module is unloaded */
 void cleanup_module()
 {
-  devfs_unregister_chrdev(STAMPDEV_MAJOR, "stamp");
-  devfs_unregister_chrdev(DEFCOMC_MAJOR, "defcomc");
+  devfs_unregister_chrdev(ACCDEV_MAJOR, "accdev");
+  devfs_unregister_chrdev(ACCREAD_DEV_MAJOR, "accread_dev");
   nf_unregister_hook(&forward_chain); 
   /*
   nf_unregister_hook(&output_chain); 
   nf_unregister_hook(&input_chain); 
   */
 }
+
