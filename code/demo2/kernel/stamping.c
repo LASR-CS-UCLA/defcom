@@ -110,37 +110,40 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	    known = 1;
 	  }
     }
-  for(i=0; i<g_peers.count; i++)
+  if (!known)
     {
-      if (g_peers.peers[i].legit == incoming_stamp)
+      for(i=0; i<g_peers.count; i++)
 	{
-	  /* printk("Legit stamp detected: %d\n", incoming_stamp); */
-	  g_peers.peers[i].leg_pkt++;
-	  /* restamp with our own stamp */
-	  iph->tos=my_legit;
-	  /* if the dest of this packet is a DDoS victim */
-	  if (iph->daddr == g_victim)
-	    /* This peer is a child of mine in this victim-rooted
-               traffic tree */
-	    g_peers.peers[i].child = 1;
-	  known = 1;
-	  break;
-	}
-      if (g_peers.peers[i].monitor == incoming_stamp)
-	{
-	  /* printk("Monitored stamp detected: %d\n", incoming_stamp); */
-	  g_peers.peers[i].mon_pkt++;
-	  /* restamp with our own stamp */
-	  iph->tos=my_monitor;
-	  /* if the dest of this packet is a DDoS victim */
-	  if (iph->daddr == g_victim)
-	    /* This peer is a child of mine in this victim-rooted
-               traffic tree */
-	    g_peers.peers[i].child = 1;
-	  known = 1;
-	  break;
-	}
-    } 
+	  if (g_peers.peers[i].legit == incoming_stamp)
+	    {
+	      /* printk("Legit stamp detected: %d\n", incoming_stamp); */
+	      g_peers.peers[i].leg_pkt++;
+	      /* restamp with our own stamp */
+	      iph->tos=my_legit;
+	      /* if the dest of this packet is a DDoS victim */
+	      if (iph->daddr == g_victim)
+		/* This peer is a child of mine in this victim-rooted
+		   traffic tree */
+		g_peers.peers[i].child = 1;
+	      known = 1;
+	      break;
+	    }
+	  if (g_peers.peers[i].monitor == incoming_stamp)
+	    {
+	      /* printk("Monitored stamp detected: %d\n", incoming_stamp); */
+	      g_peers.peers[i].mon_pkt++;
+	      /* restamp with our own stamp */
+	      iph->tos=my_monitor;
+	      /* if the dest of this packet is a DDoS victim */
+	      if (iph->daddr == g_victim)
+		/* This peer is a child of mine in this victim-rooted
+		   traffic tree */
+		g_peers.peers[i].child = 1;
+	      known = 1;
+	      break;
+	    }
+	} 
+    }
   /* Unstamped packets are rate limited and stamped as monitored */
   if (!known)
     {
