@@ -16,10 +16,17 @@ JAVAC.java = $(JAVAC) $(JAVAFLAGS)
 
 OBJS = $(SRCS:.java=.class)
 
-ALL:	$(OBJS) sendmsg
+ALL:	$(OBJS) sendmsg qfc
 
-sendmsg: 
+sendmsg: FORCE
 	gcc -o sendmsg sendmsg.c
+
+qfc: FORCE
+	gcc -o qfc quick_fix_client.c
+
+qfs: FORCE
+	gcc -o qfs quick_fix_server.c
+
 
 .SUFFIXES: .java .class .c .o
 
@@ -34,6 +41,5 @@ FORCE:
 depend:
 	makedepend -- $(SRCS) 
 # DO NOT DELETE THIS LINE -- mkdep uses it.	
-
 
 
