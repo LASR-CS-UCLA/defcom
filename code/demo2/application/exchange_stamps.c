@@ -74,7 +74,7 @@ int set_my_stamp(int legit, int monitor)
   struct stampdev d;
   d.legit = legit;
   d.monitor = monitor;
-  printf("Setting legit %d\nSetting monitor %d\n",d.legit,d.monitor);
+  printf("My legit: %d My monitor: %d\n", d.legit, d.monitor);
   fflush(stdout);
   return ioctl(stamp_fd, DIO_SETMYMARK, &d);
 }
@@ -130,12 +130,12 @@ void log_peer_table()
   fprintf(log_fs, "Victim address   : %s\n", inet_ntoa(v));
   if (g_peers.count > 0)
     fprintf(log_fs, 
-	    "            Peer    LPKT    MPKT   Legit Monitor Child Parent\n");
+	    "         Address  LStamp  MStamp   Relat  LCount MCount\n");
   for (i=0; i < g_peers.count; i++)
     {
       /* 131.131.132.132 */
       p.s_addr = g_peers.peers[i].peer;
-      fprintf(log_fs, "%16s %7d %7d %7x %7x %5d\n", 
+      fprintf(log_fs, "%16s %7d %7d %7x %7x %6d\n", 
 	      inet_ntoa(p),
 	      g_peers.peers[i].legit,
 	      g_peers.peers[i].monitor,
@@ -249,7 +249,7 @@ int main(int argc, char** argv)
     {
       legit = rand()%100+1;
       monitor = rand()%200+101;
-      printf("Legit is %d      Monitor is %d\n",legit,monitor);
+      /* printf("My Legit Stamp: %d My Monitor Stamp: %d\n", legit, monitor);*/
       buffer[0] = STMPPKT;
       strncpy(buffer+1, (char *) &legit, sizeof(legit));
       strncpy(buffer+sizeof(legit)+1, (char *) &monitor, sizeof(monitor));
@@ -259,7 +259,7 @@ int main(int argc, char** argv)
 	defcom_sendpkt(buffer,(sizeof(legit)+sizeof(monitor)),peer_net[i]);
 
       /* Is there an delay or waiting for an acknowledgement here? */
-      set_my_stamp(legit,monitor);
+      set_my_stamp(legit, monitor);
       //      get_info();
       sleep(4);
       if(attack==1)

@@ -77,8 +77,8 @@ static unsigned int nf_packet_out(unsigned int hook, struct sk_buff **pskb,
 
   /* if a packet originates from this host, stamp it legit */
   if (g_peers.victims.vaddr != 0 && iph->daddr == g_peers.victims.vaddr 
-      && iph->tos == 0)
-    iph->tos = my_legit;
+      && iph->id == 0)
+    iph->id = my_legit;
 
   iph->check = ip_fast_csum((unsigned char *)iph, iph->ihl);
   return NF_ACCEPT;
@@ -96,18 +96,18 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
   int i;
 
   iph = (*pskb)->nh.iph;
-  incoming_stamp=iph->tos;
+  incoming_stamp=iph->id;
   if (dward)
     {
       if (incoming_stamp == DWARD_LEGIT)
 	{
-	  iph->tos = my_legit;
+	  iph->id = my_legit;
 	  known = 1;
 	}
       else
 	if (incoming_stamp == DWARD_MONITOR)
 	  {
-	    iph->tos = my_monitor;
+	    iph->id = my_monitor;
 	    known = 1;
 	  }
     }
@@ -120,7 +120,7 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	      /* printk("Legit stamp detected: %d\n", incoming_stamp); */
 	      g_peers.peers[i].pppv.leg_pkt++;
 	      /* restamp with our own stamp */
-	      iph->tos=my_legit;
+	      iph->id=my_legit;
 	      /* if the dest of this packet is a DDoS victim */
 	      if (iph->daddr == g_peers.victims.vaddr)
 		/* This peer is a child of mine in this victim-rooted
@@ -134,7 +134,7 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	      /* printk("Monitored stamp detected: %d\n", incoming_stamp); */
 	      g_peers.peers[i].pppv.mon_pkt++;
 	      /* restamp with our own stamp */
-	      iph->tos=my_monitor;
+	      iph->id=my_monitor;
 	      /* if the dest of this packet is a DDoS victim */
 	      if (iph->daddr == g_peers.victims.vaddr)
 		/* This peer is a child of mine in this victim-rooted
@@ -157,10 +157,10 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	  /* To simulate the integration with DWARD, assume traffic with
 	     source addr == to machine 8 is a legitimate source */
 	  if (iph->saddr == g_legit_src)
-	    iph->tos=my_legit;
+	    iph->id=my_legit;
 	  else
 	    {
-	      iph->tos=my_monitor;
+	      iph->id=my_monitor;
 	      /* For this version we will *only* apply rate limits to
 		 unstamped traffic.  This is a simple 50% drop. */
 	      g_rate_limit = !g_rate_limit;

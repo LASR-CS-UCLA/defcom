@@ -26,6 +26,7 @@ enum relation_t
   PARENT
 };
 
+/* Current estimated size: 8 bytes */
 struct per_victim
 {
   unsigned int vaddr;       /* IP addr of victim */
@@ -39,6 +40,7 @@ struct per_victim
  * victim (= relevant to a particular DDoS attack) and a particular
  * peer.  We will eventually have an array of these to handle multiple
  * concurrent attacks.  */
+/* Current estimated size: 12 bytes */
 struct per_peer_per_victim
 {
   /* We will add another entry which will determine bandwidth as well.
@@ -54,6 +56,7 @@ struct per_peer_per_victim
 
 /* Poorly named, this structure contains all variables that are
  * relevant to a particular peer. */
+/* Estimated size: 32+12=44 bytes */
 struct stampdev
 {
   unsigned int peer;    /* IP address of peer */
@@ -62,7 +65,7 @@ struct stampdev
   int monitor;          /* Stamp for monitored packets */
 
   /* Will eventually be an array of these */
-  struct per_peer_per_victim pppv;
+  struct per_peer_per_victim pppv; /* est. 12 bytes */
 
   /* victim notifier, only used for application to tell defcom kernel
    * module the address of a (new) DDoS attack victim.  Doesn't really
@@ -73,10 +76,11 @@ struct stampdev
 
 struct childs
 {
+  /* Est. size: 8 bytes */
   struct per_victim victims; /* Eventually becomes an array */
 
   int count;                /* Number of defined peers, <= MAX_NEIGHBORS */
-  struct stampdev peers[MAX_NEIGHBORS];
+  struct stampdev peers[MAX_NEIGHBORS]; /* Est. size: */
 };
 
 #endif
