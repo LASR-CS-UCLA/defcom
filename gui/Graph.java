@@ -219,6 +219,7 @@ WindowListener, ComponentListener
 		    DefCOM_View = false;
 		else
 		    DefCOM_View = true;
+		ddos_panel.drawLegend();
 	    }
 	}
     }

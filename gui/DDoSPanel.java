@@ -127,121 +127,6 @@ public class DDoSPanel extends JPanel implements Runnable
 		    offgraphics.setColor(getBackground());
 		    offgraphics.fillRect(0, 0, d.width, d.height);
 		    
-		    /* Draw Legend */
-		    int shift=130;
-		    int space=14;
-		    int startx=450;
-		    int starty=15;
-
-		    Font fnt = new Font("Arial",Font.PLAIN,12);
-		    Font bfnt = new Font("Arial",Font.BOLD,12);
-
-		    int lx = startx;
-		    int ly = starty;
-
-		    offgraphics.setFont(bfnt);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Hosts",lx, ly);
-		    ly+= space;
-		    offgraphics.setFont(fnt);
-		    offgraphics.setColor(Node.attcolor);
-		    offgraphics.fillRect(lx, ly, 10,10);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Attacker",lx+15, ly+10);
-		    ly+= space;
-		    offgraphics.setColor(Node.viccolor);
-		    offgraphics.fillRect(lx, ly, 10,10);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Victim",lx+15, ly+10);
-		    ly+= space;
-		    offgraphics.setColor(Node.clientcolor);
-		    offgraphics.fillRect(lx, ly, 10,10);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Legitimate Client",lx+15, ly+10);
-
-		    lx+=shift;
-		    ly=starty;
-		    offgraphics.setFont(bfnt);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Defense Nodes",lx, ly);
-		    ly+=space;
-		    offgraphics.setFont(fnt);
-		    offgraphics.setColor(Node.classcolor);
-		    offgraphics.fillOval(lx, ly, 10,10);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Classifier",lx+15, ly+10);
-		    ly+= space;
-		    offgraphics.setColor(Node.agcolor);
-		    offgraphics.fillOval(lx, ly, 10,10);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Alert Generator",lx+15, ly+10);
-		    ly+= space;
-		    offgraphics.setColor(Node.corecolor);
-		    offgraphics.fillOval(lx, ly, 10,10);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Core",lx+15, ly+10);
-		    ly+= space;
-		    offgraphics.setColor(Color.blue);
-		    offgraphics.drawLine(lx-10, ly, lx+10,ly);
-		    offgraphics.drawLine(lx-10, ly+1, lx+10,ly+1);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Peering Relationship",lx+15, ly+10);
-
-		    ly=starty;
-		    lx+=shift;		  
-		    offgraphics.setFont(bfnt);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Stamps",lx, ly);
-		    ly+=space;
-		    offgraphics.setFont(fnt);
-		    offgraphics.setColor(Edge.legitimate_color);
-		    offgraphics.fillRect(lx, ly, 10,10);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Legitimate",lx+15, ly+10);
-		    ly+=space;
-		    offgraphics.setFont(fnt);
-		    offgraphics.setColor(Edge.monitored_color);
-		    offgraphics.fillRect(lx, ly, 10,10);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Monitored",lx+15, ly+10);
-		    ly+=space;
-		    offgraphics.setFont(fnt);
-		    offgraphics.setColor(Edge.unstamped_color);
-		    offgraphics.fillRect(lx, ly, 10,10);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Unstamped",lx+15, ly+10);
-
-		    ly=starty;
-		    lx+=shift;		  
-		    offgraphics.setFont(bfnt);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Other",lx, ly);
-		    ly+=space;
-		    offgraphics.setFont(fnt);
-		    offgraphics.setColor(Node.legcolor);
-		    offgraphics.fillOval(lx, ly, 10,10);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Legacy router",lx+15, ly+10);
-		    ly+=space;
-		    offgraphics.setFont(fnt);
-		    offgraphics.setColor(Edge.good_color);
-		    offgraphics.fillRect(lx, ly, 10,10);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Legitimate packets",lx+15, ly+10);
-		    ly+=space;
-		    offgraphics.setFont(fnt);
-		    offgraphics.setColor(Edge.bad_color);
-		    offgraphics.fillRect(lx, ly, 10,10);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Attack packets",lx+15, ly+10);
-		    ly+=space;
-		    offgraphics.setFont(fnt);
-		    offgraphics.setColor(Edge.rec_color);
-		    offgraphics.fillRect(lx, ly, 10,10);
-		    offgraphics.setColor(Color.black);
-		    offgraphics.drawString("Reply packets",lx+15, ly+10);
-
-
 		    /* Paint all edges first but only the visible part,
 		       skip parts that are covered by nodes. This is so 
 		       that nodes need not be redrawn every time */
@@ -252,6 +137,7 @@ public class DDoSPanel extends JPanel implements Runnable
 			offgraphics.drawLine
 			    (e.xint1, e.yint1, e.xint2, e.yint2);
 		    }
+
 		    /* Paint all peering relationships */
 		    for (int i = 0 ; i < npeers; i++) {
 			Peer p = peers[i];
@@ -346,6 +232,9 @@ public class DDoSPanel extends JPanel implements Runnable
 			{
 			    nodes[i].paintNode(offgraphics,true, playtime, scale);
 			}
+
+		drawLegend();
+
 		}
 	    };
         drawingArea.setBackground(BgColor);
@@ -408,10 +297,10 @@ public class DDoSPanel extends JPanel implements Runnable
 	      {
 		 PopupFactory factory = PopupFactory.getSharedInstance();
 		 JTextArea ta = new JTextArea(5,10);
-		 ta.setFont(new Font("Arial",Font.BOLD,10));
+		 ta.setFont(new Font("Arial",Font.BOLD,14));
 		 ta.setBackground(new Color(200,200,200));
-		 ta.append("Node "+pick.lbl+"Rate limit is "+pick.rate_limit+"\n");
-		 ta.append("Bandwidth dedicated to good traffic "+(100-pick.bad_percent)+"% to bad "+pick.bad_percent+"%");
+		 ta.append(pick.type+" "+pick.lbl+": Rate limit is "+pick.rate_limit+"\n");
+		 ta.append("Good traffic "+(100-pick.bad_percent)+"%\nBad traffic "+pick.bad_percent+"%");
 		 pick.popup = factory.getPopup((Component)pick.panel, (Component)ta, x, y-70);
 		 pick.popup.show();
 	      }
@@ -663,7 +552,7 @@ public class DDoSPanel extends JPanel implements Runnable
 		Line2D.Double sentlineB = e.getParallelLine(-25);
 		Line2D.Double reclineB = e.getParallelLine(55);
 		
-		Font fnt = new Font("Arial",Font.BOLD,10);
+		Font fnt = new Font("Arial",Font.BOLD,14);
 		g.setFont(fnt);
 		
 		/* Erase packets to the victim */
@@ -1248,6 +1137,76 @@ public class DDoSPanel extends JPanel implements Runnable
 	    }
     }
 
+    void drawLegend()
+    {
+	int shift=130;
+	int space=14;
+	int startx=450;
+	int starty=15;
+
+	Graphics offgraphics = drawingArea.getGraphics();
+
+	offgraphics.clearRect(startx, starty-space, 200,100);
+	offgraphics.setColor(Color.white);
+	offgraphics.fillRect(startx, starty-space, 200,100);
+
+	Font fnt = new Font("Arial",Font.PLAIN,16);
+	Font bfnt = new Font("Arial",Font.BOLD,16);
+	
+	int lx = startx;
+	int ly = starty;
+	
+	if(parent_graph.DefCOM_View)
+	    {
+		offgraphics.setFont(bfnt);
+		offgraphics.setColor(Color.black);
+		offgraphics.drawString("Stamps",lx, ly);
+		ly+=space;
+		offgraphics.setFont(fnt);
+		offgraphics.setColor(Edge.legitimate_color);
+		offgraphics.fillRect(lx, ly, 10,10);
+		offgraphics.setColor(Color.black);
+		offgraphics.drawString("Legitimate",lx+15, ly+10);
+		ly+=space;
+		offgraphics.setFont(fnt);
+		offgraphics.setColor(Edge.monitored_color);
+		offgraphics.fillRect(lx, ly, 10,10);
+		offgraphics.setColor(Color.black);
+		offgraphics.drawString("Monitored",lx+15, ly+10);
+		ly+=space;
+		offgraphics.setFont(fnt);
+		offgraphics.setColor(Edge.unstamped_color);
+		offgraphics.fillRect(lx, ly, 10,10);
+		offgraphics.setColor(Color.black);
+		offgraphics.drawString("Unstamped",lx+15, ly+10);
+	    }
+	else
+	    {
+		offgraphics.setFont(bfnt);
+		offgraphics.setColor(Color.black);
+		offgraphics.drawString("Packets",lx, ly);
+		ly+=space;
+		offgraphics.setFont(fnt);
+		offgraphics.setColor(Edge.good_color);
+		offgraphics.fillRect(lx, ly, 10,10);
+		offgraphics.setColor(Color.black);
+		offgraphics.drawString("Legitimate packets",lx+15, ly+10);
+		ly+=space;
+		offgraphics.setFont(fnt);
+		offgraphics.setColor(Edge.bad_color);
+		offgraphics.fillRect(lx, ly, 10,10);
+		offgraphics.setColor(Color.black);
+		offgraphics.drawString("Attack packets",lx+15, ly+10);
+		ly+=space;
+		offgraphics.setFont(fnt);
+		offgraphics.setColor(Edge.rec_color);
+		offgraphics.fillRect(lx, ly, 10,10);
+		offgraphics.setColor(Color.black);
+		offgraphics.drawString("Reply packets",lx+15, ly+10);
+	    }
+	
+    }
+
     /* Start the thread */
     public void start() {
 	start_time = (int)(System.currentTimeMillis()/1000);
@@ -1295,7 +1254,7 @@ public class DDoSPanel extends JPanel implements Runnable
 			nodes[index].flagvictim = victim;
 			nodes[index].changed = true;
 			nodes[index].alerted = true;
-			InsertMessage(new String(nodes[index].label+" "+nodes[index].ID+" detected attack on "+nodes[dindex].type+" "+nodes[dindex].ID),curtime-1,1,"");
+			InsertMessage(new String(nodes[index].label+" "+nodes[index].lbl+" detected attack on "+nodes[dindex].type+" "+nodes[dindex].lbl),curtime-1,1,"");
 		    }
 	    }
 	return;
@@ -1311,9 +1270,9 @@ public class DDoSPanel extends JPanel implements Runnable
 		if (index>-1 && dindex>-1)
 		    {
 			nodes[index].rate_limit = rate_limit;
-			InsertMessage(new String(nodes[index].label+" "+nodes[index].ID+
+			InsertMessage(new String(nodes[index].label+" "+nodes[index].lbl+
 						 " rate-limited traffic to "+nodes[dindex].type+" "+
-						 nodes[dindex].ID+" to "+rate_limit+" Bps"),curtime-1,1,"");
+						 nodes[dindex].lbl+" to "+rate_limit+" Bps"),curtime-1,1,"");
 		    }
 	    }
 	return;
@@ -1435,8 +1394,8 @@ public class DDoSPanel extends JPanel implements Runnable
 				Peer p = peers[pindex];
 				p.parent = index;
 				p.child = dindex;
-				InsertMessage(new String(nodes[index].label+" "+nodes[index].ID
-							 +" detected child node "+nodes[dindex].type+" "+nodes[dindex].ID),curtime-1,1,"");
+				InsertMessage(new String(nodes[index].label+" "+nodes[index].lbl
+							 +" detected child node "+nodes[dindex].type+" "+nodes[dindex].lbl),curtime-1,1,"");
 				/* Paint appropriately */
 				Graphics g = drawingArea.getGraphics();
 				Node np = nodes[index];
@@ -1478,13 +1437,13 @@ public class DDoSPanel extends JPanel implements Runnable
 		    {
 			if (nodes[index].limited == false)
 			    {
-				InsertMessage(new String(nodes[index].label+" "+nodes[index].ID+" rate limited flow to "+nodes[vindex].type+" "+nodes[vindex].ID),curtime-1,5,"");
+				InsertMessage(new String(nodes[index].label+" "+nodes[index].lbl+" rate limited flow to "+nodes[vindex].type+" "+nodes[vindex].lbl),curtime-1,5,"");
 				nodes[index].limited = true;
 			    }
 		    }
 		else if (nodes[index].limited == true)
 		    {
-			InsertMessage(new String(nodes[index].label+" "+nodes[index].ID+" removing rate limit on "+nodes[vindex].type+" "+nodes[vindex].ID),curtime+1,5,"");
+			InsertMessage(new String(nodes[index].label+" "+nodes[index].lbl+" removing rate limit on "+nodes[vindex].type+" "+nodes[vindex].lbl),curtime+1,5,"");
 			nodes[index].limited = false;
 		    }
 		
@@ -1545,7 +1504,7 @@ public class DDoSPanel extends JPanel implements Runnable
 			bad = new String("Attack traffic \n\t forwarded "+toBytes(nodes[i].total_badpass) + " ("+bp
 					    +"%) "+"\n\t dropped  "+toBytes(nodes[i].total_baddrop)+" ("+bd+"%) \n");
 		    if (good != null || bad != null)
-			summary += new String(nodes[i].label + " " +nodes[i].ID+":\n");
+			summary += new String(nodes[i].label + " " +nodes[i].lbl+":\n");
 		    if (good != null) 
 			summary += good;
 		    if (bad != null)
@@ -1581,7 +1540,7 @@ public class DDoSPanel extends JPanel implements Runnable
 	int x = (int)n.x;
 	int y = (int)n.y + 100;
 	Graphics g = drawingArea.getGraphics();
-	Font fnt = new Font("Arial",Font.BOLD,10);
+	Font fnt = new Font("Arial",Font.BOLD,14);
 	g.setFont(fnt);
 
 	int ct = playtime - 3;
