@@ -32,7 +32,12 @@ int peer_size;
 /* Global table of peers and known stamps, known children */
 struct childs g_peers;
 
-/* Duplicate of one we have in kernel, setpeermark */
+/* Tells the kernel module to update it's table entry for the legit
+ * and monitored stamps for a particular neighbor peer.  The stamps
+ * are pulled out of the control packet payload, which is passed to
+ * this function as buffer
+ *
+ * Corresponds to function we have in kernel, setpeermark */
 int set_peer_stamp(unsigned int peer, unsigned char * buffer)
 {
   struct stampdev d;
