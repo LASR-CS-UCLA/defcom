@@ -262,9 +262,9 @@ public class DDoSPanel extends JPanel implements Runnable
 			int midx = (int)((nf.x + nt.x)/2);
 			int midy = (int)((nf.y + nt.y)/2);
 			if (deltax < deltay)
-			    midx -= 20;
+			    midx -= 40;
 			else
-			    midy -= 20;
+			    midy -= 40;
 			int width = (int)Math.abs(nf.x-midx);
 			int height = (int)Math.abs(nf.y-midy);
 			if (p.child == -1)
