@@ -105,7 +105,9 @@ int set_my_rl(unsigned int peer, unsigned char * buffer)
   struct stampdev d;
   d.victim = *((in_addr_t *) (buffer+1));
   d.pppv.bw = *((int *) (buffer+1+sizeof(unsigned int)));
+  /*
   int i;
+  */
   char gui_pld[100];
   int pkt_size;
 
@@ -212,8 +214,10 @@ int set_my_stamp(int legit, int monitor)
   struct stampdev d;
   d.legit = legit;
   d.monitor = monitor;
+  /*
   printf("My legit: %d My monitor: %d\n", d.legit, d.monitor);
   fflush(stdout);
+  */
   return ioctl(stamp_fd, DIO_SETMYMARK, &d);
 }
 
@@ -237,13 +241,19 @@ void tell_children_rl()
   char buffer[100];
   struct in_addr to_addr;
   int i;
+  int prev;
 
+  prev = (g_cur_tab+1)%2;
   /* Send a packet to each child telling it its bandwidth limitation. */
   if (g_peers[g_cur_tab].victims.child_count > 0)
     {
       for (i=0; i<g_peers[g_cur_tab].count; i++)
 	{
-	  if (g_peers[g_cur_tab].peers[i].pppv.relation == CHILD)
+	  /* Only send messages to children if their rate-limit
+             allotment has changed. */
+	  if (g_peers[g_cur_tab].peers[i].pppv.relation == CHILD &&
+	      g_peers[g_cur_tab].peers[i].pppv.bw !=
+	      g_peers[prev].peers[i].pppv.bw)
 	    {
 	      buffer[0]=RLPKT;
 	      /* Copy the victim's IP address into the datagram packet
@@ -255,9 +265,10 @@ void tell_children_rl()
 	      strncpy(buffer+1+sizeof(unsigned int), 
 		      (char *) &g_peers[g_cur_tab].peers[i].pppv.bw, 
 		      sizeof(int));
+	      to_addr.s_addr = g_peers[g_cur_tab].peers[i].peer;
 	      defcom_sendpkt(buffer,
 			     (sizeof(char)+sizeof(unsigned int)+sizeof(int)),
-			     g_peers[g_cur_tab].peers[i].peer);
+			     to_addr);
 	    }
 	}
     }
@@ -305,7 +316,6 @@ void handle_stamp(const unsigned char* buffer, int buflen,
 	/* Tell kernel we have a new parent & bandwidth maximum */
 	set_my_rl((unsigned int) neigh_addr->sin_addr.s_addr,
 		   (unsigned char *) buffer);
-      */
     }
   else
     {
@@ -383,9 +393,9 @@ void send_to_gui()
 		      g_peers[g_cur_tab].score.unstamp_bytes_sent,
 
 		      g_gui_seqno++);
-  
+  /*
   printf("Sending statistics packet to GUI:\n%s\n", gui_pld);
-  
+  */
   defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
 
   prev = (g_cur_tab+1)%2;
