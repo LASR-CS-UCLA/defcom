@@ -73,6 +73,8 @@ static int accdev_ioctl(struct inode *inode, struct file *file,
   case DIO_PUSHBACKADD:
     // return addaggregate(&parms);
     identify_aggregate(&parms);
+ case DIO_PUSHBACKTIMER:
+    refresh();
   default:
     return -2;
   }

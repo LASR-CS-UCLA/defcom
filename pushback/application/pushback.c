@@ -25,6 +25,7 @@
 #include "pushback_messages.h"
 
 #define MaxClustSize     20 //this is the same value as MAXAGGLISTSIZE
+#define T_REFRESH        5  //refresh rate limits every T_REFRESH seconds
 
 /*********** MAIN ***********/
 int accdev_fd, accreaddev_fd;
@@ -98,9 +99,17 @@ int initKernelList(){
   
 }
 
+void timer_call(){
+  struct AggList agg;
+  while(1){
+    ioctl(accdev_fd, DIO_PUSHBACKTIMER, &agg);
+    sleep(T_REFRESH);
+  }
+}
+
 void initApplication(){
   
-  pthread_t threadp;
+  pthread_t threadp, threadrt;
 
   /* Open devices for communication with kernel */
   accdev_fd = open("/dev/accdev",O_RDONLY);
@@ -115,8 +124,15 @@ void initApplication(){
      
    */
   pthread_create(&threadp, NULL, (void*)simple_net_client, NULL); 
-
+  pthread_create(&threadrt, NULL, (void*)timer_call, NULL); 
 }	
+
+void receive_request_message(struct request_message *msg){
+  printf("receive request function %d\n", (int) msg->max_depth);
+  
+
+
+}
 
 /**
  * Handles a pushback message UDP packet sent by a pushback router.
@@ -126,9 +142,50 @@ void handle_message(const unsigned char* buffer, int buflen,
 		    struct sockaddr_in *neigh_addr)
 {
   struct common_header *ch;
+  struct request_message *msg;
 
   ch = (struct common_header* ) buffer;
   printf("%d\n", (int) ch->msg_type);
+  switch(ch->msg_type){
+  case (char) 0:
+    {
+      msg = (struct request_message* ) buffer;
+     
+      receive_request_message(msg);
+    }
+    break;
+  case (char) 1:
+    {
+
+    }
+    break;
+  case (char) 2:
+    {
+
+    }
+    break;
+  case (char) 3:
+    {
+
+    }
+    break;
+    }
+}
+
+void send_request_message(struct in_addr dest, struct request_message *msg)
+{
+  char buffer[300];
+ 
+  /* Copy the victim's IP address into the datagram packet
+     payload */
+
+  strncpy(buffer, (char *) msg, 
+	  sizeof(struct request_message));
+
+  simple_net_sendpkt(buffer,
+		     sizeof(struct request_message),
+		     dest);	
+
 }
 
 /* Main program */

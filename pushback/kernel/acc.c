@@ -36,16 +36,6 @@
 
 #include "acc.h"
 
-/* System Parameters */
-#define P_target .05  //target ambient drop rate at output queue
-#define K 2	      //time period for checking high drop rate
-#define T_refresh 5   //time preiod for reviewing the limit imposed on aggrs
-#define MaxSessions 3 //max # of aggrs that can be limited in one refresh
-#define Link_BW 10    //the set link bandwidth
-//the previous parameters have values defined in appendix C of paper 1
-
-#define MaxRateLimit 20 //should equal MAXAGGLISTSIZE from acc.h
-//must be greater than or equal to MaxSessions
 
 /* Command line initialization parameter */
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(2,2,0)
@@ -64,7 +54,30 @@ struct AggList RateLimit;  //this list contains the limited aggregates
 double R_estimate = 20;    //this arrival rate estimate must be specified
 double R_target = Link_BW/(1 - P_target); //target drop rate
 int total_drops;           //this value contains total # of drops in session
+double Lower_bound;        //hold arrival rate of largest non rate limited agg
 
+
+void refresh(){
+  double Limit_total = 0, Arrival_total = 0, R_in, R_excess;
+  double L;
+  int i;
+
+  //calculate total limit and arrival rates
+  for(i = 0; i < RateLimit.size; i++){
+
+    Limit_total = Limit_total + RateLimit.agg[i].limit;
+    Arrival_total = Arrival_total + RateLimit.agg[i].agg_arr;
+
+  }
+  
+  R_in = R_estimate - Limit_total + Arrival_total;
+  R_excess = R_in - R_target;
+
+  L = (Arrival_total - R_excess)/RateLimit.size;
+  if(L < LowerBound) L = LowerBound;
+
+  //********** pick up here
+}
 
 /**
  * Filtering function, called whenever a packet is sent out
@@ -326,7 +339,8 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
    * session.
    */
   i = 0;
-  while(i < MaxSessions && i < temp_size){
+  j = (int) min((double) MaxSessions, (double) temp_size);
+  while(i < j){
     //go till i equals min of MaxSessions and temp_size
     
     RateLimit.agg[i].prefix = temp[temp_size-1-i].prefix;
@@ -337,6 +351,9 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
     i++;
 	
   }//end while
+  
+  //set Lower_bound
+  if((temp_size-1-i) >= 0) Lower_bound = temp[temp_size-1-i].agg_arr;
 
   //set RateLimit's size to min of MaxSessions and temp_size
   if(MaxSessions < temp_size) RateLimit.size = MaxSessions;
