@@ -27,8 +27,9 @@
 int stamp_fd, defcomc_fd;
 FILE* peer_fs;
 FILE* log_fs;
-struct in_addr peer_net[MAX_NEIGHBORS];
+
 int peer_size;
+struct in_addr peer_net[MAX_NEIGHBORS];
 
 /* Global table of peers and known stamps, known children */
 struct childs g_peers[2];
@@ -38,6 +39,16 @@ int g_cur_tab=0;
 
 struct in_addr g_my_ip;
 struct in_addr g_gui_addr;
+
+/* This should eventually be an array or dynamic data structure.  Yes,
+ * this information should be stored in
+ * g_peers[g_cur_tab].victims.vaddr.  But that data is really stored
+ * in the kernel table.  The kernel table is read by this application
+ * once per second.  In order to prevent attack alert alarms from
+ * looping in the peer overlay network, we need to know about victims
+ * for whom we've received an alarm right away, not within the next
+ * second.  */
+struct in_addr g_victim;
 
 char* ntoa(__u32 address)
 {
@@ -72,6 +83,7 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
   d.victim = *((in_addr_t *) (buffer+1));
   char gui_pld[100];
   int pkt_size;
+  int seen_before=0;
 
   /* Populate a gui packet payload */
   pkt_size = sprintf(gui_pld, "1 %s", ntoa(g_my_ip.s_addr));
@@ -80,16 +92,29 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
   printf("Sending attack detected packet to GUI:\n%s", gui_pld);
   defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
 
-  /* send all peers, except the peer who sent you the message, an attack
-     signal with victim IP address (currently can be propagated forever 
-     if loop exists) */
   /* The next simple step to add is to check if we already know about
-     this attack.  If we do, don't forward.  */
-  for(i=0; i<peer_size; i++)
-    if(peer_net[i].s_addr != peer)
-      defcom_sendpkt(buffer,(sizeof(char)+sizeof(unsigned int)),peer_net[i]);
+     this attack.  If we do, don't forward.  Note this code currently
+     only works for one attack at a time. */
+  if (g_victim.s_addr == 0)
+    g_victim.s_addr = d.victim;
+  else
+    if (g_victim.s_addr == d.victim)
+      {
+	printf("Dropping attack detected packet that we've already seen.\n");
+	seen_before=1;
+      }
 
-  return ioctl(stamp_fd, DIO_SETVICTIM, &d);
+  if (!seen_before)
+    {
+      /* send all peers, except the peer who sent you the message, an
+       * attack signal with victim IP address */
+      for(i=0; i<peer_size; i++)
+	if(peer_net[i].s_addr != peer)
+	  defcom_sendpkt(buffer,
+			 (sizeof(char)+sizeof(unsigned int)),peer_net[i]);
+      return ioctl(stamp_fd, DIO_SETVICTIM, &d);
+    }
+  return 0;
 }
 
 /* Duplicate of one we have in kernel, setpeermark */
@@ -124,17 +149,35 @@ void handle_signal(int signal)
 void handle_stamp(const unsigned char* buffer, int buflen, 
 		  struct sockaddr_in *neigh_addr)
 {
+  int i;
+  int known=0;
+
   if (buffer[0] != STMPPKT)
     printf("Pkt rcvd from: %s type: %d\n", 
 	   inet_ntoa(neigh_addr->sin_addr), buffer[0]);
+
   /* Need to check to see if we received this packet from a source on
-     our peer list. */
-  if(buffer[0] == STMPPKT)
-    set_peer_stamp((unsigned int) neigh_addr->sin_addr.s_addr,
-		   (unsigned char *) (buffer+1));
-  else if(buffer[0] == ATCKPKT)
-    signal_attack((unsigned int) neigh_addr->sin_addr.s_addr,
-		  (unsigned char *) buffer);
+     our peer list.  Eventually this type of checking needs to be
+     enhanced to full strong cryptographic authentication. */
+  for (i=0; i < peer_size; i++)
+    {
+      if (peer_net[i].s_addr == neigh_addr->sin_addr.s_addr)
+	{
+	  known=1;
+	  break;
+	}
+    }
+  if (known)
+    {
+      if(buffer[0] == STMPPKT)
+	set_peer_stamp((unsigned int) neigh_addr->sin_addr.s_addr,
+		       (unsigned char *) (buffer+1));
+      else if(buffer[0] == ATCKPKT)
+	signal_attack((unsigned int) neigh_addr->sin_addr.s_addr,
+		      (unsigned char *) buffer);
+    }
+  else
+    printf("Packet not from known peer dropped!\n");
 }
 
 void stamp_client()
@@ -234,7 +277,9 @@ int main(int argc, char** argv)
   int attack=0;
   /*  unsigned long int netof, lnaof; */
 
+  /* Global variables initialization. */
   inet_aton(GUI_ADDR, &g_gui_addr);
+  g_victim.s_addr = 0;
 
   /* Initialize RNG */
   srand(time(0));
@@ -289,11 +334,11 @@ int main(int argc, char** argv)
     inet_aton(buffer, peer_net+i);
   }
 
-  printf("no seg inet_addr\n");
+  /* printf("no seg inet_addr\n"); */
 
   defcom_init(0);
 
-  printf("no seg init\n");
+  /* printf("no seg init\n"); */
 
   /* Start a listening and a sending thread for peer
      
