@@ -93,7 +93,10 @@ int set_peer_stamp(unsigned int peer, unsigned char * buffer)
   return ioctl(stamp_fd, DIO_SETPEERMARK, &d);
 }
 
-
+/**
+ * Called when you receive a control message from your parent that you
+ * need to reset your bandwidth
+ **/
 int rate_limit(unsigned int peer, unsigned char * buffer)
 {
   struct stampdev d;
@@ -112,7 +115,13 @@ int rate_limit(unsigned int peer, unsigned char * buffer)
   defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
 
   /* Send to all children a proportion of your available bandwidth */
-
+  for(i=0; i<peer_size; i++)
+    if(g_peers[g_cur_tab].peers[i].pppv.relation == CHILD)
+      defcom_sendpkt(buffer,
+		     (sizeof(char)+sizeof(unsigned int)+sizeof(int)),
+		     peer_net[i]);
+  
+  /* Tell kernel module that we have a new bandwidth limit */    
   return ioctl(stamp_fd, DIO_SETVICTIM, &d);
 }
 
@@ -180,6 +189,7 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
 	  defcom_sendpkt(buffer,
 			 (sizeof(char)+sizeof(unsigned int)+sizeof(int)),
 			 peer_net[i]);
+
       return ioctl(stamp_fd, DIO_SETVICTIM, &d);
     }
   return 0;
@@ -278,19 +288,20 @@ void log_peer_table()
 	  g_peers[g_cur_tab].victims.bw);
   if (g_peers[g_cur_tab].count > 0)
     fprintf(log_fs, 
-	    "         Address  LStamp  MStamp   Relat  LCount MCount\n");
+	    "         Address  LStamp  MStamp   Relat  LCount MCount   BW\n");
   for (i=0; i < g_peers[g_cur_tab].count; i++)
     {
       /* 131.131.132.132 */
       p.s_addr = g_peers[g_cur_tab].peers[i].peer;
-      fprintf(log_fs, "%16s %7d %7d %7x %7x %6d\n", 
+      fprintf(log_fs, "%16s %7d %7d %7x %7x %6d %4d\n", 
 	      inet_ntoa(p),
 	      g_peers[g_cur_tab].peers[i].legit,
 	      g_peers[g_cur_tab].peers[i].monitor,
 
 	      g_peers[g_cur_tab].peers[i].pppv.relation,
 	      g_peers[g_cur_tab].peers[i].pppv.leg_pkt,
-	      g_peers[g_cur_tab].peers[i].pppv.mon_pkt);
+	      g_peers[g_cur_tab].peers[i].pppv.mon_pkt,
+	      g_peers[g_cur_tab].peers[i].pppv.bw);
     }
   fflush(log_fs);
 }

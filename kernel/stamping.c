@@ -129,18 +129,25 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 
   iph = (*pskb)->nh.iph;
   incoming_stamp=iph->id;
+  /*
+  printk("Got packet stamp: %d", incoming_stamp);
+  */
   if (dward)
     {
       if (incoming_stamp == DWARD_LEGIT)
 	{
+	  /*
 	  printk("Packets stamped legit by dward detected\n");
+	  */
 	  iph->id = my_legit;
 	  known = 1;
 	}
       else
 	if (incoming_stamp == DWARD_MONITOR)
 	  {
+	    /*
 	    printk("Packets stamped monitor by dward detected\n");
+	    */
 	    iph->id = my_monitor;
 	    known = 1;
 	  }
@@ -212,7 +219,7 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
       g_peers.score.pkts_rcvd++;
       g_peers.score.bytes_rcvd += pkt_size;
     }
-  else if (returnval == NF_ACCEPT)
+  else if (returnval == NF_ACCEPT && iph->daddr == g_peers.victims.vaddr )
     {
       /* Jelena's traffic generation tool marks packets in their tos
 	 field as "good" or "bad" for accounting purposes.  */
@@ -239,6 +246,7 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	}
       else
 	{
+	  printk("Unstamped packet\n");
 	  g_peers.score.unstamp_pkts_sent++;
 	  g_peers.score.unstamp_bytes_sent += pkt_size;
 	}

@@ -17,12 +17,13 @@
 #define DWARD_MONITOR 2
 
 /* Used by the oracle, or perfect-knowledge */
-#define GOOD_PKT 1
-#define BAD_PKT  2
+#define BAD_PKT  255
 
 #define MAX_NEIGHBORS 4
-/* #define GUI_ADDR "131.179.32.219" */
+#define GUI_ADDR "131.179.32.219"
+/*
 #define GUI_ADDR "131.179.192.145"
+*/
 /* for demo hack */
 #define VICTIM_ADDR "131.179.189.110"
 #define LOOPBACK_ADDR "127.0.0.1"
