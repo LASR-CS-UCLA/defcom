@@ -27,6 +27,8 @@ struct childs
 };
 
 /* Major device number */
-#define STAMPDEV_MAJOR 148
-#define DEFCOMC_MAJOR  149
+/* Only thing that is confirmed to work is STAMPDEV_MAJOR=148, no DEFCOMC*/
+/* Also know that DEFCOMC_MAJOR 149 causes kernel panics */
+#define STAMPDEV_MAJOR 147
+#define DEFCOMC_MAJOR  146
 #endif
