@@ -2,24 +2,30 @@ Network Topology
 
 (This file: defcom/doc/net-topo.txt)
 
-[four 131.179.188.104]
+[four 131.179.188.104   ] 
+[attacker / legit client]
     |
     |
-    | crossover 10baseT cable
+    |crossover 10baseT cable
     |
     |
-[nine 131.179.187.109]  [one 131.179.187.101]
-    |			  |
-    |                     |
-    |                     |
-----+---+-----------------+----------+---- ... --> Internet
-        |    187 subnet hub          |
-        |                            |
-	|			     |
-[seven 131.179.187.107]            [two 131.179.187.102]
+[nine 131.179.187.109]
+[defense node /      ]    
+[alert generator     ]    [one 131.179.187.101]
+    |			    |
+    |                       |
+    |                       |
+----+---+-------------------+----------+---- ... --> Internet
+        |    187 subnet hub            |
+        |                              |
+	|			       |
+[seven 131.179.187.107]              [two 131.179.187.102]
+[defense node /       ]
+[classifier           ]
         |
         |
-        | crossover 10baseT cable
+        |crossover 10baseT cable
         |
         |
 [ten 131.179.189.110]
+[victim             ]
