@@ -1,0 +1,74 @@
+----------------------------------------------------------------------
+Peer-to-peer messages
+----------------------------------------------------------------------
+Will be replaced completely with FLAPPS.
+
+Attack
+Rate-limit
+Stamp
+
+----------------------------------------------------------------------
+Peer-to-GUI messages
+----------------------------------------------------------------------
+
+Messages are UDP packets, payload is ascii text (string)
+representation of numbers separated with spaces.  Payload is
+terminated with a comma, immediately following last number (no space
+after last number).
+
+Attack detected (line 190)
+  "1 my-id victim-id sequence-num,"
+Rate-limit applied (line 113)
+  "2 my-id victim-id bandwidth-limit sequence-num,"
+Statistics
+  "3 my-id victim-id good_bytes_sent bad_bytes_sent bytes_rcvd good_pkts_sent bad_pkts_sent pkts_rcvd legit_pkts_sent monitor_pkts_sent unstamp_pkts_sent legit_bytes_sent monitor_bytes_sent unstamp_bytes_sent sequence-num,"
+Child discovery (line 446)
+  "4 my-id child-id sequence-num,"
+
+GUI uses the following for "id"s:
+
+Converts an IP address, say for example 131.179.188.108 to 8, the
+name of the machine, and used as a unique ID for the GUI.  (Each
+machine has multiple IP addresses, one for each port.)
+
+----------------------------------------------------------------------
+Peer-to-D-WARD messages
+----------------------------------------------------------------------
+Only 1 message used.
+
+Messages are UDP packets, payload is ascii text (string) representation of 
+numbers separated with spaces.  Terminated with a newline, no space
+after last number.
+
+Attack detected
+  "1 my-ip-addr-string-in-dot-notation victim-ip-addr-string-in-dot-notation\n"
+
+----------------------------------------------------------------------
+Application-to-kernel messages
+----------------------------------------------------------------------
+Device: /dev/stampdev
+File: stampdev.h
+ioctl() calls in exchange_stamps.c
+
+Use stampdev structure
+
+DIO_CHILD_DISCOVERED
+DIO_SETMYMARK
+ sets current stamp used by kernel
+ stampdev.legit	    int
+ stampdev.monitor   int
+DIO_SETPEERMARK	set_peer_stamp()
+ sets current stamp used by neighbor
+ stampdev.peer		unsigned int ip address
+ stampdev.legit		int
+ stampdev.monitor	int
+DIO_SETVICTIM
+ sets the ip address of the victim of the DDoS attack
+ stampdev.victim     in_addr_t
+ stampdev.pppv.bw    int
+
+----------------------------------------------------------------------
+Kernel-to-application messages
+----------------------------------------------------------------------
+Device: /dev/defcomc
+DIO_READ
