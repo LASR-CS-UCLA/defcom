@@ -3,6 +3,12 @@ import java.util.*;
 
 import edu.ucla.cs.defcom.*;
 
+/*
+ * StampingThread extends the Thread class
+ * stop_running() will terminate the thread
+ * run() runs the thread once it is started
+ */
+
 public class StampingThread extends Thread
 {
   boolean		thread_terminate;

@@ -1,0 +1,105 @@
+<!--
+  Apache ANT build file. See http://ant.apache.org for documentation
+  ( A "Makefile" for Java )
+-->
+
+<project name="DefCOM_FLAPPS_jar" default="all" basedir=".">
+  <description>
+    DefCOM's FLAPPS application (sorta)
+  </description>
+
+  <!-- Allow overridden variables by user files -->
+  <property file=".ant.properties"/>
+  <property file="${user.home}/.ant.properties"/>
+
+  <property name="src" location="."/>
+  <property name="build.dir" location="generated_java"/>
+  <property name="package.name" value="edu/ucla/cs/defcom"/>
+
+  <!-- Jikes Java compiler flags (if used) -->
+  <property name="build.compiler.emacs" value="true"/>
+
+  <!-- DefCOM FLAPPS Java sources -->
+  <path id="java.sources">
+    <dirset dir="${src}/generated_java"/>
+  </path>
+
+  <target name="init">
+    <!-- Create the timestamp -->
+    <tstamp/>
+  </target>
+
+<!--   
+  specify dependencies and sourcepath for the .jar file for DefCOM_FLAPPS.jar
+  then uses javac to compile the generated_java java files and jars
+  them together
+-->
+  <target name="DefCOM_FLAPPS.jar" depends="init">
+    <property name="depend.sourcepath" refid="java.sources"/>
+    <depend srcDir="${depend.sourcepath}"
+	    destDir="${build.dir}"
+	    cache=".antdepend_files">
+    </depend>
+
+    <!-- Java compiler flags
+    java.debug		{on|off}, defaults to "on"
+    build.compiler	Anything that ANT support, defaults to jikes
+    -->
+
+    <condition property="java.debug" value="on">
+      <not>
+        <isset property="java.debug"/>
+      </not>
+    </condition>
+
+<!-- 
+  javac compiles the java programs in generated_java from swig 
+-->
+    <javac destdir="${build.dir}"
+	   deprecation="off"
+	   debug="${java.debug}">
+      <src path="generated_java"/>
+    </javac>
+
+<!-- 
+  jar the files of all the important files generated and puts them 
+together
+-->
+
+    <jar destfile="DefCOM_FLAPPS.jar">
+      <fileset dir="${build.dir}">
+        <include name="**/*.class"/>
+      </fileset>
+    </jar>
+  </target>
+
+<!-- 
+  javac compiles the DEFCOM_app by compiling all .java files within the current directory
+-->
+
+  <target name="DefCOM_app" depends="DefCOM_FLAPPS.jar">
+    <javac destdir="."
+	   classpath="DefCOM_FLAPPS.jar"
+	   deprecation="off"
+	   debug="${java.debug}">
+      <!-- Kinda sloppy: javac will pick up '*.java' files -->
+      <src path="."/>
+    </javac>
+  </target>
+
+<!-- 
+  initial dependency, like the Makefile's all 
+-->
+  <target name="all" depends="DefCOM_app"/>
+
+<!-- 
+  the equivalent of a make clean for ant 
+-->
+
+  <target name="clean">
+    <delete>
+      <fileset dir="${build.dir}/${package.name}" includes="**/*.class"/>
+    </delete>
+    <delete file="DefCOM_FLAPPS.jar"/>
+  </target>
+</project>

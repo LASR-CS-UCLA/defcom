@@ -36,43 +36,8 @@ public class main {
 
 	stamping_thread = new StampingThread(); 
 	stamping_thread.start();
-
 	// stamping_thread.stop_running() will stop the thread.
+
+
     }   
-
-
-    public static void stamping_thread_call(Thread stamping_thread)
-    {
-	 /*
-	 * a while loop that continually sleeps in a try-catch expression and 
-	 * then calls the two_rand_stamps_to_kernel() function
-	 * that generates 2 random variables and sends them to 
-	 * set the own stamp of the current node.
-	 */
-	while (true) {
-	    try {
-		stamping_thread.sleep(1000);
-	    }
-	    catch (InterruptedException interruptedException) {
-		System.err.println( interruptedException.toString() );
-	    }
-	    two_rand_stamps_to_kernel();
-	}
-    }
-
-    /*
-     * generates 2 random variables and sends them to set_my_stamp()
-     * which sets the current stamp of the current node
-     */
-    public static void two_rand_stamps_to_kernel()
-    {
-	Random r = new Random();
-	
-	int randval1, randval2;
-	
-	randval1 = Math.abs( r.nextInt() ) % 1000;
-	randval2 = Math.abs( r.nextInt()*34 ) % 1000;
-	
-	kernel_comm.set_my_stamp(randval1, randval2);
-    }
 }

@@ -13,9 +13,11 @@ INCLUDE = -I../include/ -I. -I/usr/local/java/include/ -I/usr/local/lib
 
 CFLAGS = -g -c -Wall $(INCLUDE) -D_GNU_SOURCE -fPIC -DPIC
 
+# the KERNEL_COMM_WRAP_C generated from swig
 KERNEL_COMM_WRAP_C=generated_code/kernel_comm_wrap.c
 KERNEL_COMM_WRAP_OBJ=$(KERNEL_COMM_WRAP_C:.c=.o)
 
+# macro to specify where the useful .java and .class files are
 DEFCOM_PKG_CLASSDIR=generated_java/edu/ucla/cs/defcom
 
 # calls gcc to compile it with appropriate flags and includes
@@ -27,7 +29,7 @@ OBJS = $(SRCS:.c=.o) $(KERNEL_COMM_WRAP_OBJ)
 
 # this is the main part of the program, if the target is changed, since
 # it's on the right and therefore a dependency, the make file goes to the
-# TARGET to make changes 
+# TARGET to make changes, ant is run if the target is changed
 ALL:	$(TARGET)
 	$(ANT)
 
@@ -37,7 +39,7 @@ ALL:	$(TARGET)
 
 #gets rid of all extraneous generated files
 clean: FORCE
-	$(RM) *.o *.so *.class *~
+	$(RM) *.o *.so *.class *~ core
 	$(RM) generated_java/*.java generated_java/*.class
 	$(RM) generated_code/*.c generated_code/*.o
 	$(ANT) clean
@@ -54,6 +56,9 @@ $(TARGET): $(OBJS)
 $(KERNEL_COMM_WRAP_C): kernel_comm.i kernel_comm.h
 	$(SWIG) -java -outdir $(DEFCOM_PKG_CLASSDIR) -package edu.ucla.cs.defcom -o $(KERNEL_COMM_WRAP_C) kernel_comm.i
 
+# KERNEL_COMM_WRAP_OBJ is dependent on KERNEL_COMM_WRAP_C if
+# this file is changed it compiles the file and outputs it to the same
+# name but with a .o suffix. it recompiles the KERNEL_COMM_WRAP_C
 $(KERNEL_COMM_WRAP_OBJ): $(KERNEL_COMM_WRAP_C)
 	$(COMPILE.c) -o $(KERNEL_COMM_WRAP_OBJ) $(KERNEL_COMM_WRAP_C)
 
