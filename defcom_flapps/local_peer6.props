@@ -1,0 +1,46 @@
+# Property files for a peer running on localhost, port 10542, with a
+# resource, static route
+
+TopoManager.enableStatic: yes
+TopoManager.enableBEEP: no
+TopoManager.enablePasvCluster: no
+
+DemoService.Name: 131.179.187.106
+
+#TopoManager.debug = 0x2
+#InetNetIntf.defaultDebug: 0x1
+#IncrHop.defaultDebug = 0x2
+
+TopoConfig: \
+  topology StaticTopoCon global {\n\
+    listen-port: 20543\n\
+    #debug: yes\n\
+  }\n\
+  topology StaticTopoCon\n\
+  {\n\
+    host: 131.179.187.109\n\
+    port: 20542\n\
+  } \n\
+    interface DemoInetNetIntf\n\
+    connect 131.179.187.106\n\
+    primary IncrHopRouteProto\n\
+      extfmt RawIncrHopExtFormat\n\
+  topology StaticTopoCon\n\
+  {\n\
+    host: 131.179.187.107\n\
+    port: 20544\n\
+  } \n\
+    interface DemoInetNetIntf\n\
+    connect 131.179.187.106\n\
+    primary IncrHopRouteProto\n\
+      extfmt RawIncrHopExtFormat
+
+# Local resources (vide supra, StaticTopoCon.interfaces)
+DemoService.resources: res_1
+DemoService.resource.res_1: 131.179.187.106
+
+# Local static routes (vide supra, StaticTopoCon.interfaces)
+DemoService.static_routes: static_1
+DemoService.static_route.static_1: 131.179.187.106
+
+# $Id: local_peer3.props,v 1.9 2003/09/29 22:41:05 scottm Exp $
