@@ -8,20 +8,15 @@
 #define MAX_NEIGHBORS 4
 
 struct stampdev {
-	unsigned int peer;
-	int legit;
-        int monitor;
-};
-
-struct peer_info
-{
   unsigned int peer;
+  int legit;
+  int monitor;
   int child; /* boolean */
 };
 
 struct childs
 {
-  struct peer_info peers[MAX_NEIGHBORS];
+  struct stampdev peers[MAX_NEIGHBORS];
 };
 
 /* Major device number */

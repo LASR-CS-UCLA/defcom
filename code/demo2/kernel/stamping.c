@@ -51,6 +51,10 @@ MODULE_PARM(LOCAL_MASK, "s");
 int my_legit=255;
 int my_monitor=128;
 
+/* Global table of peers and known stamps, known children */
+int g_num_peers=0;
+struct childs g_peers;
+
 extern struct file_operations stampdev_fops;
 extern struct file_operations defcomcdev_fops;
 
@@ -64,8 +68,13 @@ static unsigned int nf_packet_out(unsigned int hook, struct sk_buff **pskb,
   struct iphdr *iph;
 
   iph = (*pskb)->nh.iph;
-  iph->tos=my_legit;
+  /* We need to restamp with legit/monitored depending up */
   iph->check = 0;
+
+  /* if a packet originates from this host, stamp it legit */
+  if (iph->tos == 0)
+    iph->tos = my_legit;
+
   iph->check = ip_fast_csum((unsigned char *)iph, iph->ihl);
   return NF_ACCEPT;
 }
@@ -78,11 +87,41 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 { 
   struct iphdr *iph;
   int child_stamp;
+  unsigned int returnval;
+  int known=0; /* boolean for unstamped traffic */
+  int i;
 
   iph = (*pskb)->nh.iph;
   child_stamp=iph->tos;
-  if (child_stamp != 0)
-    printk("Stamp detected: %d\n", child_stamp);
+  for(i=0; i<g_num_peers; i++)
+    {
+      if (g_peers.peers[i].legit == child_stamp)
+	{
+	  printk("Legit stamp detected: %d\n", child_stamp);
+	  /* restamp with our own stamp */
+	  iph->tos=my_legit;
+	  g_peers.peers[i].child = 1;
+	  known = 1;
+	  break;
+	}
+      if (g_peers.peers[i].monitor == child_stamp)
+	{
+	  printk("Monitored stamp detected: %d\n", child_stamp);
+	  /* restamp with our own stamp */
+	  iph->tos=my_monitor;
+	  g_peers.peers[i].child = 1;
+	  known = 1;
+	  break;
+	}
+    } 
+  /* Unstamped packets are rate limited and stamped as monitored */
+  /* Eventually for this version we will *only* apply rate limits to 
+     unstamped traffic */
+  if (!known)
+    {
+      printk("Unstamped traffic detected: %d\n", child_stamp);
+      iph->tos=my_monitor;
+    }
 
   return NF_ACCEPT;
 }
@@ -92,7 +131,28 @@ int setpeerstamp(__u32 peer, int legit, int monitor)
 {
   /* Change entry in list of peers for peer to mark */
   /* Return index from the list */
-  return -1;
+  
+  int found=0;
+  int i;
+  for(i=0; (i<g_num_peers); i++)
+    {
+      if (g_peers.peers[i].peer == peer)
+	{
+	  g_peers.peers[i].legit = legit;
+	  g_peers.peers[i].monitor = monitor;
+	  found=1;
+	  break;
+	}
+    }
+  if (!found)
+    {
+      g_peers.peers[g_num_peers].peer = peer;
+      g_peers.peers[g_num_peers].monitor = monitor;
+      g_peers.peers[g_num_peers].legit = legit;
+      g_num_peers++;
+    }
+
+  return 1;
 }
 
 int setmystamp(int legit, int monitor)
