@@ -126,9 +126,11 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
   int i;
   int returnval = NF_ACCEPT;
   int pkt_size;
+  int ttbs; /* Total (bytes) to be sent if this packet goes through */
 
   iph = (*pskb)->nh.iph;
   incoming_stamp=iph->id;
+  pkt_size = ntohs(iph->tot_len);
   /*
   printk("Got packet stamp: %d", incoming_stamp);
   */
@@ -136,14 +138,18 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
     {
       if (incoming_stamp == DWARD_LEGIT)
 	{
+	  /*
 	  printk("Packets stamped legit by dward detected\n");
+	  */
 	  iph->id = my_legit;
 	  known = 1;
 	}
       else
 	if (incoming_stamp == DWARD_MONITOR)
 	  {
+	    /*
 	    printk("Packets stamped monitor by dward detected\n");
+	    */
 	    iph->id = my_monitor;
 	    known = 1;
 	  }
@@ -155,7 +161,9 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	  if (g_peers.peers[i].legit == incoming_stamp)
 	    {
 	      /* printk("Legit stamp detected: %d\n", incoming_stamp); */
-	      g_peers.peers[i].pppv.leg_pkt++;
+	      g_peers.peers[i].pppv.leg_pkt_rcvd++;
+	      g_peers.peers[i].pppv.leg_bytes_rcvd+=pkt_size;
+	      g_peers.score.legit_bytes_rcvd+=pkt_size;
 	      /* restamp with our own stamp */
 	      iph->id=my_legit;
 	      /* if the dest of this packet is a DDoS victim */
@@ -169,7 +177,9 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	  if (g_peers.peers[i].monitor == incoming_stamp)
 	    {
 	      /* printk("Monitored stamp detected: %d\n", incoming_stamp); */
-	      g_peers.peers[i].pppv.mon_pkt++;
+	      g_peers.peers[i].pppv.mon_pkt_rcvd++;
+	      g_peers.peers[i].pppv.mon_bytes_rcvd+=pkt_size;
+	      g_peers.score.monitor_bytes_rcvd+=pkt_size;
 	      /* restamp with our own stamp */
 	      iph->id=my_monitor;
 	      /* if the dest of this packet is a DDoS victim */
@@ -182,29 +192,42 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	    }
 	} 
     }
-  /* Unstamped packets are rate limited and stamped as monitored */
   if (!known)
     {
       /* printk("Unstamped traffic detected: %d\n", incoming_stamp); */
       g_peers.victims.unstamp_pkt++;
-      /* Only rate-limit/stamp traffic part of victim-rooted traffic tree */
-      /* Until alert generation propagates */
-      if (g_peers.victims.vaddr != 0 && iph->daddr == g_peers.victims.vaddr)
+    }
+
+  /* Make rate-limiting decisions */
+  if (DO_RL &&   /* Allow global turn off of rate-limiting through
+                    changing #define */
+      g_peers.victims.vaddr != 0 && /* Only rate-limit if attack is known */
+      iph->daddr == g_peers.victims.vaddr) /* Only rate-limit if dest=vict */
+    {
+      /* Calculate the total (bytes) to be sent this second if we send
+         this packet */
+      ttbs = pkt_size + g_peers.score.legit_bytes_sent + 
+	g_peers.score.monitor_bytes_sent;
+      /* Originally an unstamped packet */
+      if (!known && 
+	  ttbs + g_peers.victims.legit_alloc + g_peers.victims.monitor_alloc 
+	  < g_peers.victims.bw)
 	{
 	  iph->id=my_monitor;
-	  /* For this version we will *only* apply rate limits to
-	     unstamped traffic.  This is a simple 50% drop. */
-	  g_rate_limit = !g_rate_limit;
-	  if (g_rate_limit)
-	    {
-	      returnval = NF_ACCEPT;
-	    }
+	  returnval=NF_ACCEPT;
 	}
+      /* Legitimate stamped packet */
+      else if (iph->id == my_legit && ttbs < g_peers.victims.bw)
+	returnval=NF_ACCEPT;
+      /* Monitored stamped packet */
+      else if (iph->id == my_monitor && 
+	       ttbs + g_peers.victims.legit_alloc < g_peers.victims.bw)
+	returnval = NF_ACCEPT;
+      else
+	returnval = NF_DROP;
     }
 
   /* Gather statistics on the efficacy of DefCOM */
-  pkt_size = ntohs(iph->tot_len);
-
   /* Received packets are packets that originate from the victim */
   /*
   if (g_peers.victims.vaddr != 0 && iph->saddr == g_peers.victims.vaddr)
@@ -261,13 +284,30 @@ static unsigned int nf_packet_passing(unsigned int hook, struct sk_buff **pskb,
   return nf_packet_out(hook, pskb, indev, outdev, okfn);
 }
 
-
+/**
+ * Currently this is overloaded and also used for changing
+ * rate-limits.  It's pretty dumb and assumes that all victims are the
+ * same...
+ **/
 int setvictim(unsigned int victim, int bw)
 {
-  /*  printk("Setting victim IP to: %s\n", inet_ntoa (victim)); */
-  printk("Setting victim IP to: %d\n", victim);
+  int third;
+
+  /* If prior to this we did not know of an attack, and because of
+     that, we don't have prior statistics with which to establish
+     initial legitimate and monitored allocations. */
+  if (g_peers.victims.vaddr == 0)
+    {
+      third = bw / 3;
+      /* Not having a better idea at this time, I am going to allocate
+	 1/3 to legitimate, 1/3 to monitored, and 1/3 to unstamped */
+      g_peers.victims.legit_alloc = third;
+      g_peers.victims.monitor_alloc = third;
+      printk("Setting victim IP to: %d\n", victim);
+    }
   g_peers.victims.vaddr = victim;
   g_peers.victims.bw = bw;
+  
   return 0;
 }
 
@@ -351,6 +391,18 @@ int get_info(struct childs *app_g_peers)
 	       sizeof(struct childs));
 
   /* Reset packet statistics */
+  /* If we sent more legit packets this time than last time, increase
+     the allocation for legitimate packets. */
+  if (g_peers.score.legit_bytes_rcvd > g_peers.victims.legit_alloc)
+    g_peers.victims.legit_alloc = g_peers.score.legit_bytes_rcvd;
+  /* However, no matter what, gradually decay the legit allocation: */
+  g_peers.victims.legit_alloc *= LEGIT_ALLOC_DECAY;
+
+  /* As above, for monitored traffic */
+  if (g_peers.score.monitor_bytes_rcvd > g_peers.victims.monitor_alloc)
+    g_peers.victims.monitor_alloc = g_peers.score.monitor_bytes_rcvd;
+  g_peers.victims.monitor_alloc *= MONITOR_ALLOC_DECAY;
+
   g_peers.score.good_pkts_sent = 0;
   g_peers.score.bad_pkts_sent = 0;
   g_peers.score.pkts_rcvd = 0;
@@ -367,11 +419,16 @@ int get_info(struct childs *app_g_peers)
   g_peers.score.monitor_bytes_sent = 0;
   g_peers.score.unstamp_bytes_sent = 0;
 
+  g_peers.score.legit_bytes_rcvd = 0;
+  g_peers.score.monitor_bytes_rcvd = 0;
+
   g_peers.victims.unstamp_pkt = 0;
   for (i=0; i<g_peers.count; i++)
     {
-      g_peers.peers[i].pppv.mon_pkt = 0;
-      g_peers.peers[i].pppv.leg_pkt = 0;
+      g_peers.peers[i].pppv.mon_pkt_rcvd = 0;
+      g_peers.peers[i].pppv.leg_pkt_rcvd = 0;
+      g_peers.peers[i].pppv.mon_bytes_rcvd = 0;
+      g_peers.peers[i].pppv.leg_bytes_rcvd = 0;
     }
   return 0;
 }
@@ -395,6 +452,9 @@ int init_module()
 
   g_peers.victims.vaddr = 0;
   g_peers.victims.bw = 0;
+  g_peers.victims.child_count = 0;
+  g_peers.victims.legit_alloc = 0;
+  g_peers.victims.monitor_alloc = 0;
   g_peers.victims.unstamp_pkt = 0;
 
   g_peers.score.good_pkts_sent = 0;
@@ -413,6 +473,9 @@ int init_module()
   g_peers.score.monitor_bytes_sent = 0;
   g_peers.score.unstamp_bytes_sent = 0;
 
+  g_peers.score.legit_bytes_rcvd = 0;
+  g_peers.score.monitor_bytes_rcvd = 0;
+
   for (i=0; i<MAX_NEIGHBORS; i++)
     {
       g_peers.peers[i].peer = 0;
@@ -422,8 +485,10 @@ int init_module()
 
       g_peers.peers[i].pppv.bw = 0;
       g_peers.peers[i].pppv.relation = UNDEFINED;
-      g_peers.peers[i].pppv.leg_pkt = 0;
-      g_peers.peers[i].pppv.mon_pkt = 0;
+      g_peers.peers[i].pppv.leg_pkt_rcvd = 0;
+      g_peers.peers[i].pppv.mon_pkt_rcvd = 0;
+      g_peers.peers[i].pppv.leg_bytes_rcvd = 0;
+      g_peers.peers[i].pppv.mon_bytes_rcvd = 0;
     }
 
   /*

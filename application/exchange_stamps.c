@@ -336,23 +336,32 @@ void log_peer_table()
 	  g_peers[g_cur_tab].victims.unstamp_pkt);
   v.s_addr = g_peers[g_cur_tab].victims.vaddr;
   fprintf(log_fs, "Victim address        : %s\n", inet_ntoa(v));
-  fprintf(log_fs, "Victim bandwidth limit: %d\n", 
+  fprintf(log_fs, "Received / Bandwidth Limit: %d / %d\n", 
+	  g_peers[g_cur_tab].score.bytes_rcvd,
 	  g_peers[g_cur_tab].victims.bw);
+  fprintf(log_fs, "Legitimate: Rcvd / Allocated: %d / %d\n", 
+	  g_peers[g_cur_tab].score.legit_bytes_rcvd,
+	  g_peers[g_cur_tab].victims.legit_alloc);
+  fprintf(log_fs, "Monitored: Rcvd / Allocated: %d / %d\n", 
+	  g_peers[g_cur_tab].score.monitor_bytes_rcvd,
+	  g_peers[g_cur_tab].victims.monitor_alloc);
   if (g_peers[g_cur_tab].count > 0)
     fprintf(log_fs, 
-	    "         Address  LStamp  MStamp   Relat  LCount MCount   BW\n");
+	    "         Address  LStamp  MStamp   Relat  LCount LBytes MCount MBytes   BW\n");
   for (i=0; i < g_peers[g_cur_tab].count; i++)
     {
       /* 131.131.132.132 */
       p.s_addr = g_peers[g_cur_tab].peers[i].peer;
-      fprintf(log_fs, "%16s %7d %7d %7x %7x %6d %4d\n", 
+      fprintf(log_fs, "%16s %7d %7d %7x %7x %6d %6d %6d %4d\n", 
 	      inet_ntoa(p),
 	      g_peers[g_cur_tab].peers[i].legit,
 	      g_peers[g_cur_tab].peers[i].monitor,
 
 	      g_peers[g_cur_tab].peers[i].pppv.relation,
-	      g_peers[g_cur_tab].peers[i].pppv.leg_pkt,
-	      g_peers[g_cur_tab].peers[i].pppv.mon_pkt,
+	      g_peers[g_cur_tab].peers[i].pppv.leg_pkt_rcvd,
+	      g_peers[g_cur_tab].peers[i].pppv.leg_bytes_rcvd,
+	      g_peers[g_cur_tab].peers[i].pppv.mon_pkt_rcvd,
+	      g_peers[g_cur_tab].peers[i].pppv.mon_bytes_rcvd,
 	      g_peers[g_cur_tab].peers[i].pppv.bw);
     }
   fflush(log_fs);

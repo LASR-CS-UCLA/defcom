@@ -27,6 +27,14 @@
 #define VICTIM_ADDR "131.179.189.110"
 #define LOOPBACK_ADDR "127.0.0.1"
 
+/* Set this to 0 to disable all rate-limiting */
+#define DO_RL 1
+
+/* Multiplier, applied every second, to reduce the allocation for
+   legitimate traffic */
+#define LEGIT_ALLOC_DECAY 0.9
+#define MONITOR_ALLOC_DECAY 0.9
+
 enum relation_t
 {
   UNDEFINED,
@@ -42,6 +50,9 @@ struct per_victim
   unsigned int vaddr;       /* IP addr of victim */
   int bw;                   /* Bandwidth maximum for traffic to that victim */
   int child_count;          /* Count of the number of children */
+  int legit_alloc;          /* Allocation of bandwidth to set aside
+			       for legitimate traffic */
+  int monitor_alloc;        /* As above, for monitored traffic */
 
   /* This can't be per peer, but it is per victim.  So this should
      eventually become an array with one element per victim.  */
@@ -64,8 +75,10 @@ struct per_peer_per_victim
 
   int relation;             /* one of the enumerated relationships above */
 
-  unsigned int leg_pkt;     /* Count of legitimate packets dest. for victim */
-  unsigned int mon_pkt;     /* Count of monitored packets */
+  unsigned int leg_pkt_rcvd;   /* Count of legit packets dest. for victim */
+  unsigned int mon_pkt_rcvd;   /* Count of monitored packets */
+  unsigned int leg_bytes_rcvd; /* Count of legit bytes dest. for victim */
+  unsigned int mon_bytes_rcvd; /* Count of monitored bytes */
 };
 
 /**
@@ -110,6 +123,11 @@ struct score_t
   int legit_bytes_sent;
   int monitor_bytes_sent;
   int unstamp_bytes_sent;
+
+  /* These are totals for all peers, rather than individual counts for
+     each peer */
+  int legit_bytes_rcvd;
+  int monitor_bytes_rcvd;
 };
 
 struct childs
