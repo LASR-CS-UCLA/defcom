@@ -21,12 +21,12 @@ OBJS = application/pushback.o
 
 LIBS = -lcrypto -lpcap -lnsl -lpthread -lm
 
-ALL = kernel application acc_app
+ALL = kernel application pushback_app
 
 all: $(ALL)
 
-acc_app: FORCE
-	$(GCC) -o acc_app $(OBJS) $(LIBS) 
+pushback_app: FORCE
+	$(GCC) -o pushback_app $(OBJS) $(LIBS) 
 
 kernel: FORCE
 	cd kernel; make
@@ -35,7 +35,7 @@ application: FORCE
 	cd application; make
 
 clean: FORCE
-	$(RM) core acc_app 
+	$(RM) core pushback_app 
 	cd kernel; make clean
 	cd application; make clean
 
@@ -45,7 +45,7 @@ install:
 	$(INSTALL_PROGRAM) kernel/accmod.o $(MODDIR)/acc.o
 	[ -d $(PREFIX) ] || \
 	    (mkdir -p $(PREFIX); chmod 755 $(PREFIX))
-	$(INSTALL_PROGRAM) acc_app $(PREFIX)/acc_app
+	$(INSTALL_PROGRAM) pushback_app $(PREFIX)/pushback_app
 
 FORCE:
 
