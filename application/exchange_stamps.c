@@ -81,9 +81,15 @@ int getid(__u32 address)
  * Tells the kernel module to update it's table entry for the legit
  * and monitored stamps for a particular neighbor peer.  The stamps
  * are pulled out of the control packet payload, which is passed to
- * this function as buffer
+ * this function as a buffer.
  *
- * Corresponds to function we have in kernel, setpeermark 
+ * Corresponds to the function we have in the kernel, setpeermark.
+ *
+ * @param peer IP addrees of peer
+ *
+ * @param buffer payload of a "my new stamps" control message packet
+ * from a neighbor peer.  The payload contains the legitimate
+ * (e.g. "approved") stamp, followed by the monitored stamp.
  **/
 int set_peer_stamp(unsigned int peer, unsigned char * buffer)
 {
@@ -97,7 +103,7 @@ int set_peer_stamp(unsigned int peer, unsigned char * buffer)
 
 /**
  * Called when you receive a control message from your parent that you
- * need to reset your bandwidth
+ * need to reset your bandwidth.
  **/
 int set_my_rl(unsigned int peer, unsigned char * buffer)
 {
