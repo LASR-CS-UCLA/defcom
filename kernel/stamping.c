@@ -95,6 +95,7 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
   int known=0; /* boolean for unstamped traffic */
   int i;
   int returnval = NF_ACCEPT;
+  int pkt_size;
 
   iph = (*pskb)->nh.iph;
   incoming_stamp=iph->id;
@@ -169,15 +170,23 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
     }
 
   /* Gather statistics on the efficacy of DefCOM */
+  pkt_size = ntohs(iph->tot_len);
   g_peers.score.pkts_rcvd++;
+  g_peers.score.bytes_rcvd += pkt_size;
   if (returnval == NF_ACCEPT)
     {
       /* Jelena's traffic generation tool marks packets in their tos
 	 field as "good" or "bad" for accounting purposes.  */
       if (iph->tos == GOOD_PKT)
-	g_peers.score.good_pkts_sent++;
+	{
+	  g_peers.score.good_pkts_sent++;
+	  g_peers.score.good_bytes_sent += pkt_size;
+	}
       else if (iph->tos == BAD_PKT)
-	g_peers.score.bad_pkts_sent++;
+	{
+	  g_peers.score.bad_pkts_sent++;
+	  g_peers.score.bad_bytes_sent += pkt_size;
+	}
     }
   
   return returnval;
