@@ -60,6 +60,8 @@ int main(int argc, char** argv)
     }
     printf("server: got connection from %s\n",
 	   inet_ntoa(their_addr.sin_addr));
+    fflush(stdout);
+    break;
   }
 
   /*
