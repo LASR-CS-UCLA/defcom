@@ -205,7 +205,7 @@ thus making it unavailable to legitimate clients. Having a DDoS defense system p
 the accurate detection goal since it can closely observe the victim, accurately model
 its correct operation, and detect any anomalous behavior. However, it does
 not meet the effective response goal since
-the victim network is frequently underprovisioned and is not in a position to mitigate 
+the victim network is frequently underprovisioned and is not in a position to mitigate
 large-volume attacks. It also does not meet the minimal collateral damage
 goal: the differentiation of legitimate from the
 attack streams is difficult since they have been heavily aggregated by the time they reach the victim network.}
@@ -285,7 +285,7 @@ it will likely be in no better position to continue offering service
 to legitimate clients.
 
 A successful DDoS defense must identify, protect, and avoid applying
-countermeasures to legitimate traffic.  
+countermeasures to legitimate traffic.
 %
 %Otherwise it may only be adding another, additional kind of
 %denial-of-service on the victim.
@@ -351,12 +351,12 @@ such a system must be able to control and limit traffic flows within
 the network.  A global system that can rate limit or drop traffic is a
 very attractive target to attackers.  It is therefore imperative that
 any DDoS defense system be secured against both internal and external
-threats.  
+threats.
 
 Attackers have two incentives for attacking a DDoS defense system.
 The first is being able to control a system that can be directly used
 to suppress traffic flows.  The second is the ability to disable the
-protection afforded by a DDoS defense system.  
+protection afforded by a DDoS defense system.
 
 In order to secure the defense system against external threats, it
 is necessary to provide secure channels of communication between nodes
@@ -365,12 +365,12 @@ method of authenticating their peers within the system.  Also,
 messages between nodes must be checked for integrity to detect
 tampering.  Lastly, in order to conceal the inner workings of the
 system, it may be appropriate to ensure the confidentiality of
-messages between nodes.  
+messages between nodes.
 
 Internal threats also pose a serious security challenge to a DDoS
 defense system.  When designing such a system, one must address the
 case in which a node participating in the defense system is or becomes
-malicious.  
+malicious.
 
 Malicious participants within the defense system might manifest
 themselves in one of two ways: obvious and subtle.  Obviously
@@ -383,20 +383,20 @@ manipulations to which an inside attacker might subject it.  It is
 essential that the system be resilient in the face of malicious member
 nodes.  That is to say, the subset of nodes that are well-behaved
 should be able to continue to provide a functional services despite
-the presence of malicious nodes.  
+the presence of malicious nodes.
 
 In order to mitigate the danger presented by malicious nodes, a DDoS
 defense system must have the ability to detect the presence of
 misbehaving nodes.  It must be able to determine the identities of the
 malicious nodes, isolate them, and revoke their membership in the
-system.  
+system.
 
 Lastly, the system must be robust in the face of denial of service attacks
 against itself.  An attack must not be able to occupy the system with
 decrypting bogus messages or repeated peering attempts.  It must not be
 possible for an attacker to first DoS the defense system and then
 proceed to launch DDoS attacks while the defense system lies
-helpless.  
+helpless.
 
 \SubSection{Plausible Strategy for Adoption}
 
@@ -478,6 +478,147 @@ It is certainly not a complete list.
 \item Postmortem processing and reporting of the attack.
 \end{itemize}
 \end{itemize}
+
+\Section{Existing Approaches to DDoS defense}
+
+There are many research and commercial systems for DDoS defense.
+All non-cooperative victim-end and source-end systems are
+single-point solutions, and thus do not offer complete protection
+against DDoS attacks. However, they are frequently designed with
+completeness in mind. Victim-end systems can deliver attack
+detection signal to other defense entities, and source-end systems
+can receive information from others for better detection and more
+appropriate response. Thus all these single-point solutions can,
+with certain modifications, act as heterogeneous building blocks
+in a distributed cooperative defense system.
+
+Examples of victim-end systems are firewalls \cite{mcafee1},
+intrusion detection systems \cite{ids-taxonomy}, access lists for
+critical resources \cite{cisco-protect}, capability-based systems
+\cite{eros}, client-legitimacy-based systems \cite{netbouncer},
+resource accounting \cite{puzzles, leiwo97method, spatscheck99,
+garg-mitigating, lau00distributed} and protocol security
+mechanisms \cite{Leiwo, Mead-frame, aura01dosresistant,
+tcp-syn-analysis, scrub}. These systems provide excellent
+detection of a wide range of attacks. They also offer good
+protection from certain attack types, such as low-volume attacks,
+attacks with known signatures, non-spoofing attacks, etc. While
+victim-end systems can inflict large collateral damage with
+non-selective response they exercise caution in resorting to this
+response only under heavy load or when they can obtain clear
+attack signature. Thus they limit the range of attacks they can
+respond to in order to minimize damage to legitimate traffic. All
+these systems have plausible strategy for adoption, since the
+victim endures the cost of the system operation and enjoys its
+benefits.
+
+Examples of source-end defense systems include
+Multops\cite{multops}, Reverse Firewall\cite{mananet} and
+D-WARD\cite{dward}. These systems have effective response
+strategies that suppress attack streams, but cannot detect all
+attack types. D-WARD and Reverse Firewall attempt to separate
+legitimate from attack connections and offer good service to
+legitimate traffic, thus minimizing collateral damage. Source-end
+systems generally offer poor economic incentive for deployment as
+the deploying network endures all the cost but has very little
+benefit from system's operation.
+
+Recently there have emerged several distributed cooperative DDoS
+defense systems. Aggregate-Based Congestion Control
+\cite{pushback1} augments routers in the intermediate network, to
+detect and respond to congestion that may be a sign of DDoS and
+other traffic spikes like the Slashdot Effect\cite{slashdot}.
+Routers detect early signs of congestion in their queue using
+RED\cite{red}, identify high-bandwidth aggregates that are
+responsible for majority of packet drops and impose a rate limit
+on each aggregate. If the congested router cannot control the
+aggregate itself, it uses the pushback mechanism\cite{pushback2}
+to issue a rate limit request to its immediate upstream neighbors
+who carry the aggregate's traffic. Pushback messages can only be
+propagated in contiguous space of routers---a single legacy router
+on the attack tree blocks the request propagation, reducing
+pushback to local ACC. The requirement for contiguous deployment
+violates the principle of plausible adoption strategy. Pushback
+inflicts significant damage on legitimate traffic sharing the
+attack path \cite{pushback2}, the amount of damage grows with
+number of legacy routers on the attack tree since response points
+are thus moved further from the attack sources.
+
+Secure Overlay Service (SOS)\cite{sos1, sos2} protects victims by
+granting them "cover" from DDoS attacks, hiding their location in
+a large peer-to-peer overlay network. Service requests are routed
+from previously authenticated clients to protected servers via an
+overlay network. All other requests are filtered by the overlay.
+SOS offers excellent protection to the specified target at the
+cost of modifying client systems to make them aware of the overlay
+and use it to access the target. It is thus not suitable for
+protection of public services where clients are numerous and
+heterogeneous. SOS inflicts collateral damage to legacy legitimate
+clients, refusing to grant them the access to the server.
+
+Active Security System (ASSYST)\cite{assyst} consists of defense
+nodes deployed at edge networks. The nodes discover their peers
+using probe messages once the attack is detected, and organize
+themselves into peer-to-peer network. The blocking requests are
+then propagated to upstream peers and response is installed as
+close to the sources as possible. Lack of defense nodes in the
+core disables blocking of the attack traffic coming from legacy
+source networks. ASSYST does not provide priority service to
+legitimate flows, and is likely to inflict collateral damage.
+
+XenoService \cite{yan00xenoservice} solves the DDoS problem by
+rapidly replicating the services the victim provides onto many
+widely placed servers. Effectively by "cloning" the victim many
+times, the victim no longer is a single target. XenoService makes
+the Microsoft solution to DDoS (massive bandwidth and server farm)
+available to smaller Web sites as a shared resource among paying
+participants.
+
+IDIP\cite{idip} is an application level protocol that coordinates
+detection and responses of multiple intrusion detection systems.
+IDIP nodes are organized into neighborhoods and communities.
+Coordinated detection, attack tracing and response within a
+community are managed by a component called a Discovery
+Coordinator. Each IDIP node can autonomously detect intrusion and
+alert other nodes or issue tracing request. Upon detection nodes
+block the offending traffic and report to Discovery Coordinator
+who then coordinates reports from multiple network points and
+requests or suspends blocking at individual nodes. IDIP system
+assumes contiguous deployment of neighborhoods who share
+information, and thus its impact on attack suppression in partial
+deployment scenario would be limited.
+
+MANAnet\cite{mananet} system forms cooperative neighborhoods of
+defense nodes surrounding the victim. These nodes stamp packets
+they forward thus encoding the path to the victim in the packet
+header. The router at the victim then serves incoming packets
+offering a fair share of resources to each encoded path. Source
+networks can further deploy the Reverse Firewall to prevent
+outgoing attacks. MANAnet requires contiguous deployment of
+defense nodes near the victim and changes to IP protocol to
+facilitate packet stamping---both of these features are likely to
+hinder wide deployment.
+
+There are many traceback approaches \cite{traceback-icmp,
+traceback-savage, traceback-algeb, traceback-auth, traceback-hash}
+in which defense nodes cooperatively trace the path from the
+victim to sources of the attack. These approaches require
+significant processing for attack tree reconstruction if the
+attack is distributed, and are subject to stamp forging attacks.
+
+COSSACK\cite{cossack} forms a multicast group of defense nodes,
+which are deployed at source and victim networks. Each defense
+node can autonomously detect the attack and issue a signal to the
+group, inviting defense nodes from participating source networks
+to deploy defense measures. Multicast communication suggests poor
+scalability of the communication system---if number of
+participants is large, the flow of information and state stored at
+intermediate nodes for tree maintenance can be excessive.
+Multicast tree also offers many points of failure. If any of
+intermediate nodes is disabled, the whole subtree is cut off.
+Since intermediate networks do not participate in defense, COSSACK
+cannot control attack traffic from networks that are not part of
+the multicast tree.
 
 \Section{DefCOM}
 % Use input, not include, because include forces a new page.
