@@ -1,9 +1,9 @@
 nodes: 7
 victim:909,222,10
 client:289,442,4
-attacker:93,110,1
+client:93,110,1
 classifier:262,215,3
-classifier:499,391,9
+core:499,391,9
 core:583,246,6
 alertgen:817,245,7
 numlinks:6

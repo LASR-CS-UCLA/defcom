@@ -56,7 +56,7 @@ class Node {
     String flagvictim;
     boolean changed;
     boolean alerted;
-    //Popup popup;
+    Popup popup;
     int rate_limit;
     int bad_percent;
 
@@ -74,7 +74,7 @@ class Node {
     final static Color bad_color = new Color(204,0,0);
     final static Color rec_color = new Color(0,153,0);
 
-    final static Color legitimate_color = new Color(153,255,255);
+    final static Color legitimate_color = new Color(0,225,255);
     final static Color monitored_color = new Color(204,102,255);
     final static Color unstamped_color = new Color(255,153,0);
 
@@ -224,6 +224,8 @@ class Node {
 	FontMetrics fm = g.getFontMetrics();
 	int x = (int) ((double) this.x * scale);
 	int y = (int) ((double) this.y * scale);
+	Font old_fnt = new Font("Arial",Font.PLAIN,12);
+	g.setFont(old_fnt);
 	
 	if (type.startsWith("alertgen"))
 		g.setColor(agcolor);

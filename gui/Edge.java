@@ -14,9 +14,9 @@ class Edge {
     final static Color bad_color = new Color(204,0,0);
     final static Color rec_color = new Color(0,153,0);
 
-    final static Color legitimate_color = new Color(153,255,255);
+    final static Color unstamped_color = new Color(0,5,5);
     final static Color monitored_color = new Color(204,102,255);
-    final static Color unstamped_color = new Color(255,153,0);
+    final static Color legitimate_color = new Color(255,153,0);
 
     /* Packets for the victim on the edge at every second */
     Vector packets;

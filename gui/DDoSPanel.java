@@ -296,15 +296,15 @@ public class DDoSPanel extends JPanel implements Runnable
 
 	    if (pick != null && middle == true)
 	      {
-		/*
-		 PopupFactory factory = PopupFactory.getSharedInstance();
-		 JTextArea ta = new JTextArea(5,10);
-		 ta.setFont(new Font("Arial",Font.BOLD,14));
-		 ta.setBackground(new Color(200,200,200));
-		 ta.append(pick.type+" "+pick.lbl+": Rate limit is "+pick.rate_limit+"\n");
-		 ta.append("Good traffic "+(100-pick.bad_percent)+"%\nBad traffic "+pick.bad_percent+"%");
-		 pick.popup = factory.getPopup((Component)pick.panel, (Component)ta, x, y-70);
-		 pick.popup.show();*/
+		
+		  PopupFactory factory = PopupFactory.getSharedInstance();     
+		  JTextArea ta = new JTextArea(5,10);
+		  ta.setFont(new Font("Arial",Font.BOLD,14));
+		  ta.setBackground(new Color(200,200,200));
+		  ta.append(pick.type+" "+pick.lbl+": Rate limit is "+pick.rate_limit+"\n");
+		  ta.append("Good traffic "+(100-pick.bad_percent)+"%\nBad traffic "+pick.bad_percent+"%");
+		  pick.popup = factory.getPopup((Component)pick.panel, (Component)ta, x, y-70);
+		  pick.popup.show();
 	      }
 
 	    if (pick == null || right == true)
@@ -412,7 +412,7 @@ public class DDoSPanel extends JPanel implements Runnable
 		}
 	    if (middle)
 		{
-		    //pick.popup.hide();
+		    pick.popup.hide();
 		    middle = false;
 		}
 	    line = false;
@@ -555,7 +555,7 @@ public class DDoSPanel extends JPanel implements Runnable
 		Line2D.Double sentlineB = e.getParallelLine(-25);
 		Line2D.Double reclineB = e.getParallelLine(55);
 		
-		Font fnt = new Font("Arial",Font.BOLD,14);
+		Font fnt = new Font("Arial",Font.BOLD,10);
 		g.setFont(fnt);
 		
 		/* Erase packets to the victim */
@@ -621,8 +621,9 @@ public class DDoSPanel extends JPanel implements Runnable
 					g.drawString
 					    (""+abytes+" B",(int)mid_x+fm.stringWidth(sb),(int)mid_yB);
 				    }
-				if (parent_graph.DefCOM_View)
+				if (true)//parent_graph.DefCOM_View || parent_graph.defcom_changed)
 				    {
+					parent_graph.defcom_changed = false;
 					int lpackets = 0;
 					int lbytes = 0;
 					int mpackets = 0;
@@ -1207,7 +1208,8 @@ public class DDoSPanel extends JPanel implements Runnable
 		offgraphics.setColor(Color.black);
 		offgraphics.drawString("Reply packets",lx+15, ly+10);
 	    }
-	
+	Font old_fnt = new Font("Arial",Font.PLAIN,12);
+	offgraphics.setFont(old_fnt);
     }
 
     /* Start the thread */
@@ -1276,6 +1278,7 @@ public class DDoSPanel extends JPanel implements Runnable
 			InsertMessage(new String(nodes[index].label+" "+nodes[index].lbl+
 						 " rate-limited traffic to "+nodes[dindex].type+" "+
 						 nodes[dindex].lbl+" to "+rate_limit+" Bps"),curtime-1,1,"");
+			nodes[index].limited = true;
 		    }
 	    }
 	return;
@@ -1440,14 +1443,15 @@ public class DDoSPanel extends JPanel implements Runnable
 		    {
 			if (nodes[index].limited == false)
 			    {
-				InsertMessage(new String(nodes[index].label+" "+nodes[index].lbl+" rate limited flow to "+nodes[vindex].type+" "+nodes[vindex].lbl),curtime-1,5,"");
-				nodes[index].limited = true;
+				/*				InsertMessage(new String(nodes[index].label+" "+nodes[index].lbl+" rate limited flow to "+nodes[vindex].type+" "+nodes[vindex].lbl),curtime-1,5,"");
+								nodes[index].limited = true;*/
 			    }
 		    }
 		else if (nodes[index].limited == true)
 		    {
+			/*
 			InsertMessage(new String(nodes[index].label+" "+nodes[index].lbl+" removing rate limit on "+nodes[vindex].type+" "+nodes[vindex].lbl),curtime+1,5,"");
-			nodes[index].limited = false;
+			nodes[index].limited = false;*/
 		    }
 		
 		int edgeindex = findEdgeTo(source,node);

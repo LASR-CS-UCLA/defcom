@@ -1,0 +1,1 @@
+ssh -C root@131.179.187.109 "/root/defcom/script/start_demo_w_dward_on_3 >/dev/null &"

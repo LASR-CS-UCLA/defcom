@@ -42,7 +42,7 @@ class Animation {
 		if (dp == null || dp.getLength() <= 0)
 		    break;
 		String s = new String(dp.getData());
-		System.out.println("Received "+s+" "+System.currentTimeMillis()/1000);
+		System.out.println("Received "+s+" "+System.currentTimeMillis()/1000+" length "+dp.getLength()+" slen "+s.length());
 		UpdateColors(s);
 	    }while(true);
 	}  catch (java.io.IOException jio)
@@ -63,190 +63,191 @@ class Animation {
 				pos = rest.indexOf(" ");
 				if (pos < 0)
 				    break;
-				String temp = rest.substring(0,pos);
-				rest = rest.substring(pos+1);
-				int kind = (new Integer(temp)).intValue();
-				
-				if (kind == 1)
-				    {
-				        /* Attack alert message */
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					String sender = temp;
+
+					String temp = rest.substring(0,pos);
 					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					String victim = temp;
-				        /* Take out sequence number */
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(",");
-					temp = rest.substring(0,pos);
-					rest = rest.substring(pos+1);
-					panel.handleAlert(sender, victim);
-					System.out.println("Attack alert from "+sender+" victim "+victim);
-				    }
-				else if (kind == 2)
-				    {
-				       /* Rate limit message */
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					String sender = temp; 
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					String victim = temp;
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int rate_limit = (new Integer(temp)).intValue();
-				        /* Take out sequence number */
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(",");
-					temp = rest.substring(0,pos);
-					rest = rest.substring(pos+1);
-					panel.handleRateLimit(sender, victim, rate_limit);
-					System.out.println("Rate limit from "+sender+" victim "+victim+" value "+rate_limit);
-				    }
-				else if (kind == 3)
-				    {
-				        /* IP Flow message from defense node */
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					String sender = temp; 
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					String victim = temp;
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int good = (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int bad = (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int rec =  (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int goodp =  (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int badp = (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int recp = (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int legp = (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int monp = (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int unstp = (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int leg = (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int mon = (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int unst = (new Integer(temp)).intValue();
-				        /* Take out sequence number */
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(",");
-					temp = rest.substring(0,pos);
-					rest = rest.substring(pos+1);
-					panel.handleFlowMessagefromDefenseNode(sender, victim, goodp+badp, recp, good+bad, rec, badp, bad,
-								legp, monp, unstp, leg, mon, unst);
-					System.out.println(panel.curtime+ 
-							   "Received flow message from "+sender+" to "
-							   +victim+" good packets "+goodp+" Bytes "+good+" bad packets "+badp+
-							   " Bytes "+bad+" received packets "+recp+" Bytes "+rec);
-				
-				    }
-				else if (kind == 4)
-				    {
-				        /* Rate limit message */
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					String sender = temp; 
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					String child = temp;
-					/* Take out sequence number */
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(",");
-					temp = rest.substring(0,pos);
-					rest = rest.substring(pos+1);
-					panel.handleChild(sender, child);
-				    }
-				else if (kind == 5)
-				    {
-				        /* IP Flow message from host */
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					String sender = temp; 
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					String victim = temp;
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int good = (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int bad = (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int rec =  (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int goodp =  (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(" ");
-					temp = rest.substring(0,pos);
-					int badp = (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					pos = rest.indexOf(",");
-					temp = rest.substring(0,pos);
-					int recp = (new Integer(temp)).intValue();
-					rest = rest.substring(pos+1);
-					rest = rest.substring(pos+1);
-					panel.handleFlowMessagefromHost(sender, victim, goodp+badp, recp, good+bad, rec, badp, bad);
-					System.out.println(panel.curtime+ 
-							   "Received flow message from "+sender+" to "+victim+" good packets "+goodp+" Bytes "
-							   +good+" bad packets "+badp+
-							   " Bytes "+bad+" received packets "+recp+" Bytes "+rec);
-				
-				    }
+					int kind = (new Integer(temp)).intValue();
+					
+					if (kind == 1)
+					    {
+						/* Attack alert message */
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						String sender = temp;
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						String victim = temp;
+						/* Take out sequence number */
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(",");
+						temp = rest.substring(0,pos);
+						rest = rest.substring(pos+1);
+						panel.handleAlert(sender, victim);
+						System.out.println("Attack alert from "+sender+" victim "+victim);
+					    }
+					else if (kind == 2)
+					    {
+						/* Rate limit message */
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						String sender = temp; 
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						String victim = temp;
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int rate_limit = (new Integer(temp)).intValue();
+						/* Take out sequence number */
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(",");
+						temp = rest.substring(0,pos);
+						rest = rest.substring(pos+1);
+						panel.handleRateLimit(sender, victim, rate_limit);
+						System.out.println("Rate limit from "+sender+" victim "+victim+" value "+rate_limit);
+					    }
+					else if (kind == 3)
+					    {
+						/* IP Flow message from defense node */
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						String sender = temp; 
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						String victim = temp;
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int good = (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int bad = (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int rec =  (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int goodp =  (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int badp = (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int recp = (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int legp = (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int monp = (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int unstp = (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int leg = (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int mon = (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int unst = (new Integer(temp)).intValue();
+						/* Take out sequence number */
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(",");
+						temp = rest.substring(0,pos);
+						rest = rest.substring(pos+1);
+						panel.handleFlowMessagefromDefenseNode(sender, victim, goodp+badp, recp, good+bad, rec, badp, bad,
+										       legp, monp, unstp, leg, mon, unst);
+						System.out.println(panel.curtime+ 
+								   "Received flow message from "+sender+" to "
+								   +victim+" good packets "+goodp+" Bytes "+good+" bad packets "+badp+
+								   " Bytes "+bad+" received packets "+recp+" Bytes "+rec);
+						
+					    }
+					else if (kind == 4)
+					    {
+						/* Rate limit message */
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						String sender = temp; 
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						String child = temp;
+						/* Take out sequence number */
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(",");
+						temp = rest.substring(0,pos);
+						rest = rest.substring(pos+1);
+						panel.handleChild(sender, child);
+					    }
+					else if (kind == 5)
+					    {
+						/* IP Flow message from host */
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						String sender = temp; 
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						String victim = temp;
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int good = (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int bad = (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int rec =  (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int goodp =  (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(" ");
+						temp = rest.substring(0,pos);
+						int badp = (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						pos = rest.indexOf(",");
+						temp = rest.substring(0,pos);
+						int recp = (new Integer(temp)).intValue();
+						rest = rest.substring(pos+1);
+						rest = rest.substring(pos+1);
+						panel.handleFlowMessagefromHost(sender, victim, goodp+badp, recp, good+bad, rec, badp, bad);
+						System.out.println(panel.curtime+ 
+								   "Received flow message from "+sender+" to "+victim+" good packets "+goodp+" Bytes "
+								   +good+" bad packets "+badp+
+								   " Bytes "+bad+" received packets "+recp+" Bytes "+rec);
+						
+					    }
+				    
 			    }
 			catch(Exception e)
 			    {
 				break;
 			    }
-
 		    }
+			
 	    }
-	
     }
 }
 

@@ -36,6 +36,7 @@ WindowListener, ComponentListener
     String addresses;
     String scenfile;
     boolean DefCOM_View;
+    boolean defcom_changed;
 
     public Graph(int port, String debugArgs[]) {
     	super("DefCOM Demo");
@@ -80,8 +81,8 @@ WindowListener, ComponentListener
 	JLabel BlankLabel1 = new JLabel("         ");
 	Start = new JButton("Start");
 	JLabel BlankLabel2 = new JLabel("                                                                    ");
-	Demo1 = new JButton("Demo1");
-	Demo2 = new JButton("Demo2");
+	Demo1 = new JButton("Demo");
+	Demo2 = new JButton("Stop");
 	Restart = new JButton("Pause");
 	DefCOM = new JButton("DefCOM View");
 	my_menubar.add(BlankLabel1);
@@ -109,6 +110,7 @@ WindowListener, ComponentListener
         addWindowListener(this);
 
 	DefCOM_View = false;
+	defcom_changed = false;
 
         pack(); 	
     	setSize(1000,700); 
@@ -165,11 +167,11 @@ WindowListener, ComponentListener
 			System.out.println("Exception "+e.toString());
 		    }
 	    }
-	    else if(buttonName.equals("Demo1")) {
+	    else if(buttonName.equals("Demo")) {
 	        addresses=LoadTopology("./topologies/DEMO1.top");
 		ddos_panel.update();
 		this.repaint();
-		LoadScenario("./scenarios/DEMOred1.scen");
+		LoadScenario("./scenarios/DEMO1.scen");
 		ddos_panel.start();
 		ddos_panel.startServer(addresses);
 		try{
@@ -187,22 +189,12 @@ WindowListener, ComponentListener
 			System.out.println("Exception "+e.toString());
 		    }
 	    }	
-	    else if(buttonName.equals("Demo2")) {
-	        addresses=LoadTopology("./topologies/DEMOred.top");
-		ddos_panel.update();
-		this.repaint();
-		LoadScenario("./scenarios/DEMOred2.scen");
-		ddos_panel.start();
-		ddos_panel.startServer(addresses);
+	    else if(buttonName.equals("Stop")) {
 		try{
 		    Runtime r = Runtime.getRuntime();
-		    if (!scenfile.equals(""))
-			{
-			    String cmd = 
-				new String("sh "+scenfile+" > bashdummy &"); 
-			    System.out.println(cmd);
-			    r.exec(cmd);
-			}
+		    String cmd = new String("sh /home/max/lasr/defcom/script/killdemo > bashdummy &"); 
+		    System.out.println(cmd);
+		    r.exec(cmd);
 		}
 		catch(Exception e)
 		    {
@@ -216,9 +208,15 @@ WindowListener, ComponentListener
 	    }
 	    else if(buttonName.equals("DefCOM View")) {
 		if (DefCOM_View==true)
-		    DefCOM_View = false;
+		    {
+			DefCOM_View = false;
+			defcom_changed = true;
+		    }
 		else
-		    DefCOM_View = true;
+		    {
+			DefCOM_View = true;
+			defcom_changed = true;
+		    }
 		ddos_panel.drawLegend();
 	    }
 	}

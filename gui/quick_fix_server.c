@@ -61,8 +61,15 @@ int main(int argc, char** argv)
     }
     printf("server: got connection from %s\n",
 	   inet_ntoa(their_addr.sin_addr));
-    fflush(stdout);
-    break;
+    while(1)
+      {
+	numbytes=recv(new_fd,storebuf, STORELEN-1,0);
+	storebuf[numbytes]=0;
+	printf("Received buf : %s %d\n",storebuf, numbytes);
+	fflush(stdout);
+	sendto(gui_sock,storebuf, numbytes, 
+	       0, (struct sockaddr *)&gui, addr_len);
+      }
   }
 
   /*
@@ -72,8 +79,7 @@ int main(int argc, char** argv)
 
   while(1)
     {
-	  if ((numbytes=sendto(gui_sock,buf, strlen(buf), 
-		       0, (struct sockaddr *)&gui, addr_len)) == -1) {
+	  if ((numbytes=
             perror("sendto");
             exit(1);
 	  }
