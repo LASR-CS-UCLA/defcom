@@ -1,0 +1,29 @@
+Meeting 8/27/03:
+
+Matt tentatively agreed to work through Cole Smith's math model stuff
+with me a week from Thursday (tomorrow), e.g. September 4th.
+
+We thought that we should go with explaining the equal share algorithm
+as what should be modeled in the math model.  The whole excess
+redistribution is probably too much detail for now.  Unfortunately the
+strict proportional share approach will not work, because of the
+security problem.
+
+We also basically thought that we should assume a defense point in the
+last mile.
+
+Talking with Geoff, he said:
+1. He wants to be a referenced author in the paper.
+2. We discussed turn-off / scale back and scalability issues:
+a) Scalability is product of the number of peer neighbors in the overlay network times the number of concurrent DDoS attacks the node is tracking.
+This is quite reasonable.
+
+Use soft state to tear down response.
+
+Since routers rarely down, OK to have expensive / slow time to come
+back slowly.  Bring back basic routing functionality immediately, but
+DefCOM functionality can come back more slowly.
+
+In the future, we will want to quantitatively characterize who, how
+much, what conditions does someone suffer worse service because a
+response is still in place for a DDoS attack that has ended.

@@ -1,0 +1,13 @@
+First problem:
+
+The file asm/fixmap.h
+
+
+So use the functions
+getenv()
+and
+setenv()
+to get and set environment variables, respectively.
+
+#include <unistd.h>
+gethostname()

@@ -1,0 +1,38 @@
+Cole Smith math model stuff:
+
+Can we assume that all victims have last-mile rate limiters in front
+of them.  If not, then how will bandwidth allocation be done?  Because
+there will be an uncontrolled stream of traffic hitting the victim...
+
+My basic argument is that if someone goes to the trouble of setting up
+an alert generator, then they might as well set up a rate-limiter as
+well.  Wouldn't the functionality be bundled, anyway?
+
+What is the appropriate level of abstraction to treat the rate-limit
+deployment algorithm at for the purposes of the model?  Currently,
+Cole's materials assume a "proportional share" allocation of available
+bandwidth--which unfortunately as engineers we've decided is a bad
+idea.  Our algorithm is basically equal share, with excess unused
+bandwidth redivided equally among children that need it.
+
+In Cole Smith's language: Assume a "filter" is co-located with the
+victim d^k.
+
+
+------------------------------------------------------------
+Candidate work items, for the next paper:
+
+1. Emulab deployment
+2. Fixing the unsolved, show stopping problem (?) from the DISCEX
+demo.
+3. Securing control message communication channels?
+4. Supporting concurrent DDoS attacks.
+5. Designing interesting topologies and measurement criteria.
+     Compare with and without classification
+     or classification effectiveness metric
+     or collateral damage metric
+     ask deployment questions
+6. Designing the scale-back / turn-off of the defense.
+     Always aggregate and report the total *offered* traffic
+7. Implement concurrent DDoS attack response.
+8. Attack alarm message flood control with FLAPPS.

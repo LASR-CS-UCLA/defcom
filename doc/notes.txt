@@ -1,0 +1,7 @@
+The allocation decay will always cause pressure over time.
+
+A weighted average can be used to follow the value, going up and down
+with equal pressure.  Add a delta above the value to ensure that you
+follow with breathing room above the actual system.  Finally, I think
+I could tweak it so that a reduction of the ceiling is slowed down,
+while an increase of the ceiling is accelerated.

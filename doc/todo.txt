@@ -1,3 +1,11 @@
+Immediate ToDo:
+
+Get any kind of setup working with DefCOM, successful test run.  
+
+I propose to rewire and get everything working, but remove node #1
+from the experiment.  Make node 3 take over what is currently node 1's
+role.
+
 Major Milestones:
 
 Running DefCOM in Emulab with a larger experimental setup.
@@ -6,7 +14,7 @@ Designing and implementing a solution to the decay-to-zero problem.
 
 Small steps:
 1. Checking out DefCOM code on an Emulab machine
-   A. Create a one-machine Emulab experiment
+   A. DONE. Create a one-machine Emulab experiment
 2. Successfully compiling DefCOM code on an Emulab machine
 3. Enabling multiple versions of DefCOM to run out of one directory
    A. Reading code and design documents and thinking about what changes
