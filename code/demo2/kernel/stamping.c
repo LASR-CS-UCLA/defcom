@@ -50,9 +50,9 @@ MODULE_PARM(LOCAL_MASK, "s");
 /* stamps kernel module uses for this defense node, forwarding traffic */
 int my_legit=255;
 int my_monitor=128;
+int g_victim=0;
 
 /* Global table of peers and known stamps, known children */
-int g_num_peers=0;
 struct childs g_peers;
 
 extern struct file_operations stampdev_fops;
@@ -87,13 +87,12 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 { 
   struct iphdr *iph;
   int child_stamp;
-  unsigned int returnval;
   int known=0; /* boolean for unstamped traffic */
   int i;
 
   iph = (*pskb)->nh.iph;
   child_stamp=iph->tos;
-  for(i=0; i<g_num_peers; i++)
+  for(i=0; i<g_peers.count; i++)
     {
       if (g_peers.peers[i].legit == child_stamp)
 	{
@@ -120,12 +119,21 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
   if (!known)
     {
       printk("Unstamped traffic detected: %d\n", child_stamp);
-      iph->tos=my_monitor;
+      /* Only rate-limit/stamp traffic part of victim-rooted traffic tree */
+      if (g_victim != 0 && iph->daddr == g_victim)
+	iph->tos=my_monitor;
     }
 
   return NF_ACCEPT;
 }
 
+int setvictim(unsigned int victim)
+{
+  /*  printk("Setting victim IP to: %s\n", inet_ntoa (victim)); */
+  printk("Setting victim IP to: %d\n", victim);
+  g_victim = victim;
+  return 0;
+}
 
 int setpeerstamp(__u32 peer, int legit, int monitor)
 {
@@ -134,7 +142,7 @@ int setpeerstamp(__u32 peer, int legit, int monitor)
   
   int found=0;
   int i;
-  for(i=0; (i<g_num_peers); i++)
+  for(i=0; (i<g_peers.count); i++)
     {
       if (g_peers.peers[i].peer == peer)
 	{
@@ -146,10 +154,10 @@ int setpeerstamp(__u32 peer, int legit, int monitor)
     }
   if (!found)
     {
-      g_peers.peers[g_num_peers].peer = peer;
-      g_peers.peers[g_num_peers].monitor = monitor;
-      g_peers.peers[g_num_peers].legit = legit;
-      g_num_peers++;
+      g_peers.peers[g_peers.count].peer = peer;
+      g_peers.peers[g_peers.count].monitor = monitor;
+      g_peers.peers[g_peers.count].legit = legit;
+      g_peers.count++;
     }
 
   return 1;
@@ -168,7 +176,12 @@ int setmystamp(int legit, int monitor)
 
 int get_info()
 {
-  return -1;
+  printk("Handling app call to get_info()\n");
+  /*
+  if (copy_to_user(&g_peers, (struct childs *)arg, 
+		   sizeof(struct childs)))
+  */
+  return 0;
 }
 
 /*

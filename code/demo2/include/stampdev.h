@@ -21,6 +21,7 @@ struct stampdev {
 
 struct childs
 {
+  int count;
   struct stampdev peers[MAX_NEIGHBORS];
 };
 

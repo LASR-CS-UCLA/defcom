@@ -1,2 +1,2 @@
 #!/bin/sh -
-rsync -avz -e ssh --exclude '.peer' /home/max/lasr/defcom/code/demo2 four:/home/max/mirror
+rsync -avz -e ssh --exclude '.peer' /home/max/lasr/defcom/code/demo2 seven:/home/max/mirror
