@@ -1,19 +1,5 @@
-1.  Command-line parameter to DefCOM kernel module, to assume
-co-located with DWARD system.  If active, two magic stamps set by
-DWARD are accepted as gospel and used to stamp packets as either legit
-or monitored.
-
 2.  Distributed rate-limit algorithm.  First step: send msg declaring
 parent status to child.
-
-3.  [DONE - untested] Statistics gathering.  Count number of monitored
-& legitimate (for each peer), and unstamped packets processed since
-the application last read the kernel peer table.  This data needs to
-be reported up to the app level, and
-
-[TODO] delivered in UDP packets to the GUI.  Need to talk to Jelena
-and ask her if I can just deliver the table itself as the payload of
-the UDP packet.
 
 4.  Test >1 peers and DNs arranged in a triangle topology for the
 attack alert forwarding behavior.
@@ -24,3 +10,21 @@ DefCOM system.  What if the attack packets bear the secret DWARD
 stamps?
 
 5. Clean up all the warning compilation messages.
+
+6. Write code for ending a DDoS attack.
+
+------------------------------------------------------------
+
+1.  [DONE - untested] Command-line parameter to DefCOM kernel module,
+to assume co-located with DWARD system.  If active, two magic stamps
+set by DWARD are accepted as gospel and used to stamp packets as
+either legit or monitored.
+
+3.  [DONE - untested] Statistics gathering.  Count number of monitored
+& legitimate (for each peer), and unstamped packets processed since
+the application last read the kernel peer table.  This data needs to
+be reported up to the app level, and
+
+[DONE - untested] delivered in UDP packets to the GUI.  Need to talk
+to Jelena and ask her if I can just deliver the table itself as the
+payload of the UDP packet.

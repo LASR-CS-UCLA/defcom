@@ -1,6 +1,0 @@
-ssh -C root@131.179.187.103 "/root/demo/cleo/cleo M STOP -F /root/demo/cleo/slaves.txt -T 131.179.189.110 > /root/dummy &"
-ssh -C root@131.179.187.103 "/root/demo/sshclean &"
-ssh -C root@131.179.187.106 "/root/demo/sshclean &"
-pkill -9 dward > /root/dummy &
-rmmod rl > /root/dummy &
-
