@@ -20,9 +20,9 @@
 #define BAD_PKT  255
 
 #define MAX_NEIGHBORS 4
-#define GUI_ADDR "216.86.210.153"
-
-/* 
+#define GUI_ADDR "206.117.27.176"
+/*
+#define GUI_ADDR "131.179.187.109"
 #define GUI_ADDR "131.179.32.219"
 #define GUI_ADDR "131.179.192.145"
 */
@@ -32,14 +32,15 @@
 #define LOOPBACK_ADDR "127.0.0.1"
 
 /* Set this to 0 to disable all rate-limiting */
-#define DO_RL 0
+#define DO_RL 1
 /* In bytes per second.  Current demo creates about 1500 legitimate bytes at root */
-#define INIT_RL 3000
+#define INIT_RL 6000
 
 /* Multiplier, applied every second, to reduce the allocation for
    legitimate traffic */
-#define LEGIT_ALLOC_DECAY 1
-#define MONITOR_ALLOC_DECAY 1
+#define LEGIT_ALLOC_DECAY 0.9
+#define MONITOR_ALLOC_DECAY 0.9
+#define ALLOC_GROWTH 1
 
 enum relation_t
 {

@@ -394,13 +394,15 @@ int get_info(struct childs *app_g_peers)
   /* If we sent more legit packets this time than last time, increase
      the allocation for legitimate packets. */
   if (g_peers.score.legit_bytes_rcvd > g_peers.victims.legit_alloc)
-    g_peers.victims.legit_alloc = g_peers.score.legit_bytes_rcvd;
+    g_peers.victims.legit_alloc = g_peers.score.legit_bytes_rcvd * 
+      ALLOC_GROWTH;
   /* However, no matter what, gradually decay the legit allocation: */
   g_peers.victims.legit_alloc *= LEGIT_ALLOC_DECAY;
 
   /* As above, for monitored traffic */
   if (g_peers.score.monitor_bytes_rcvd > g_peers.victims.monitor_alloc)
-    g_peers.victims.monitor_alloc = g_peers.score.monitor_bytes_rcvd;
+    g_peers.victims.monitor_alloc = g_peers.score.monitor_bytes_rcvd *
+      ALLOC_GROWTH;
   g_peers.victims.monitor_alloc *= MONITOR_ALLOC_DECAY;
 
   g_peers.score.good_pkts_sent = 0;

@@ -10,7 +10,7 @@
 
 #define PORT 4444
 #define MYPORT 1111
-#define MAXBUFLEN 100
+#define MAXBUFLEN 1000
 #define STORELEN 10000
 
 int main(int argc, char** argv)
@@ -72,6 +72,7 @@ int main(int argc, char** argv)
 	    exit(1);
 	  }
 	  buf[numbytes]=0;
+	  printf("%s\n",buf);
 	  send(rec_sock, buf, numbytes, 0);
 
 	  FD_ZERO(&readfds);
