@@ -45,7 +45,13 @@ int set_peer_stamp(unsigned int peer, char* buffer)
 int signal_attack(unsigned int peer, char* buffer)
 {
   struct stampdev d;
-  d.victim = (unsigned int) *buffer;
+  int i;
+  d.victim = (unsigned int) *(buffer+1);
+
+  for(i=0; i<peersize; i++)
+    if(peer_net[i] != peer)
+      defcom_sendpkt(buffer,(sizeof(char)+sizeof(unsigned int)),peer_net[i]);
+
   return ioctl(stamp_fd, DIO_SETVICTIM, &d);
 }
 
@@ -85,7 +91,7 @@ void handle_stamp(const unsigned char* buffer, int buflen, struct sockaddr_in *n
   if(buffer[0] == STMPPKT)
     set_peer_stamp((unsigned int) neigh_addr->sin_addr.s_addr, buffer+1);
   else if(buffer[0] == ATCKPKT)
-    signal_attack((unsigned int) neigh_addr->sin_addr.s_addr, buffer+1);
+    signal_attack((unsigned int) neigh_addr->sin_addr.s_addr, buffer);
 }
 
 void stamp_client()
