@@ -18,7 +18,7 @@ ALL:	$(TARGET)
 	$(COMPILE.c) $<
 
 clean: FORCE
-	$(RM) *.o *.so *.class 
+	$(RM) *.o *.so *.class kernel_comm.java kernel_commJNI.java kernel_comm_wrap.c Makefile~
 
 $(TARGET): $(OBJS)
 	gcc -shared $(OBJS) -o $(TARGET)
