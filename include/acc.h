@@ -16,15 +16,15 @@ enum relation_t
  * and rate-limiting an aggregate.
  **/
 struct Aggregate{      //structure defines important components of aggregates
-  unsigned int prefix; //holds prefix of aggregate
-  int prefix_size;     //valid range 0 - 32
-  double agg_arr;      //holds arrival rate estimate of aggregate
-  int count;           //holds number of dropped packets for each aggregate
-  double limit = 0;    //holds the rate limit (if any) of aggregate
+  unsigned int prefix = 0; //holds prefix of aggregate
+  int prefix_size = 0;     //valid range 0 - 32
+  double agg_arr = 0 ;     //holds arrival rate estimate of aggregate
+  int count = 0;           //holds number of dropped packets for each aggregate
+  double limit = 0;        //holds the rate limit (if any) of aggregate
 };
 
 struct AggList{
-  int size;
+  int size = 0;
   struct Aggregate agg[MAXAGGLISTSIZE];
 };
 
