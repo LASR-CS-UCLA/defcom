@@ -1320,7 +1320,7 @@ public class DDoSPanel extends JPanel implements Runnable
 
 
     /* Handle message that delives info about flow on a certain edge */
-    void handleFlowMessage
+    void handleFlowMessagefromDefenseNode
 	(String source, String dest, int sentp, 
 	 int recp, int sent, int rec, int attp, int att,
 	 int legp, int monp, int unstp, int leg, int mon, int unst)
@@ -1358,6 +1358,43 @@ public class DDoSPanel extends JPanel implements Runnable
 	return;
     } /* handleFlowMessage */
 
+
+    /* Handle message that delives info about flow on a certain edge */
+    void handleFlowMessagefromHost
+	(String source, String dest, int sentp, 
+	 int recp, int sent, int rec, int attp, int att)
+    {
+	if (active)
+	    {
+		int index = FindLabel(source);
+		int dindex = FindLabel(dest);
+		
+		/* Find the edge in question */
+		int edgeindex = findEdgeTo(source,dest);
+		if (edgeindex != -1)
+		    {
+			/* shoud be time-start-time for synchronized clocks */
+			edges[edgeindex].InsertPacket(sentp, curtime, sent);
+			edges[edgeindex].InsertReply(recp, curtime, rec); 
+			edges[edgeindex].InsertAttackPacket(attp, curtime, att);  
+		    }
+		else
+		    System.out.println("Did not find edge between "+source+" and "+dest);
+		if (index == -1 || dindex==-1)
+		    return;
+		else
+		    {
+			int iindex = nodes[index].findNeighbor(nodes[dindex]);
+			/* Update number above the node */
+			nodes[index].total_goodpass += sent;
+			nodes[index].total_badpass += att;
+			nodes[index].panel.handleFlowMessage
+			    ((curtime), source, iindex, sent, rec);  
+			/* shoud be time-start-time for synchronized clocks */
+		    }
+	    }
+	return;
+    } /* handleFlowMessage */
 
     
     /* Just add data to associated node, do not update the edge */
