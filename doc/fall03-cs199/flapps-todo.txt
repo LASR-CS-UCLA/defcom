@@ -1,0 +1,67 @@
+This file is under CVS control as
+defcom/doc/fall03-cs199/flapps-todo.txt
+
+Here are the goals for the CS199 FLAPPS + DefCOM project:
+
+1. Wrap C function device driver calls defined in kernel_comm.c in
+java using and learning the SWIG tool.
+
+STATUS: Waiting on final test code/confirmation of the
+get_kernel_info() function tests.
+
+2. Set up a FLAPPS overlay network on 3 machines in testbed -
+sysadmin, manual configuration
+
+STATUS: Working on machine nine, but not six or seven.
+
+3. Create skeleton (basic) demo application using FLAPPS.
+
+4. Update the basic FLAPPS application from goal 3 to perform stamp
+generation & exchange with neighbors
+
+   Use the SWIG-wrapped set_peer_stamp() and set_my_stamp() functions
+   to update kernel's stamp table.
+
+5. DDoS attack alarm propagation
+   
+   Generate an initial attack alarm message from a DefCOM-FLAPPS node
+   by timer or by button-press.
+
+   Upon receiving an attack alarm message from one of its neighbors,
+   and if the alarm message is new (has not been seen before) a DefCOM
+   node needs to 1) tell the kernel with the set_victim_and_rl()
+   function and 2) re-forward the alarm message to all its other
+   neighbors from which it did not receive the alarm message.  FLAPPS
+   has a broadcast mode which should automate the majority of this
+   process.
+
+6. Rate-limit propagation
+
+   Upon receiving a rate-limit request of bandwidth X from a parent,
+   the kernel needs to be told using the set_victim_and_rl() function.
+   Also the node should send a rate-limit request to all of its N
+   children.  The request it sends to each child is to limit its
+   traffic to X/N.  Use FLAPPS to deliver these messages.  Use the
+   kernel data structure to determine which neighbors are children in
+   the victim-rooted traffic tree.
+
+7. Reporting to GUI server
+
+   All DefCOM application processes running on all machines should
+   send regular update messages to a Java server process which runs a
+   GUI displaying all nodes, events, and traffic types and levels.
+   Unlike the other communication between FLAPPS-enabled DefCOM nodes,
+   the messages sent to the GUI should not use FLAPPS, since the GUI
+   is not a FLAPPS application, and we're not going to bother
+   converting the GUI to FLAPPS.  Send the messages to the GUI as UDP
+   packets with ASCII text payloads.  The message types and protocol
+   is defined in the file defcom/doc/gui-protocol.txt
+
+8. Completion of project: working demo with GUI.
+
+   Set up a demo script analogous to the current C application that
+   generates legitimate and attack traffic from clients running
+   through three DefCOM-FLAPPS nodes.  The demo starts with legitimate
+   traffic, then launches attack traffic, then an attack alarm message
+   is sent and the responses (rate limits) are installed and the
+   effects on the legitimate and attack traffic are visibly evident.
