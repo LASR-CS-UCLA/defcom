@@ -52,11 +52,16 @@ struct AggList RateLimit;  //this list contains the limited aggregates
 
 
 double R_estimate = 20;    //this arrival rate estimate must be specified
-double R_target = Link_BW/(1 - P_target); //target drop rate
+double R_target = LINK_BW/(1 - P_target); //target drop rate
 int total_drops;           //this value contains total # of drops in session
 double Lower_bound;        //hold arrival rate of largest non rate limited agg
 
-
+/**
+ * This function will be called every T_REFRESH seconds by the application
+ * and will proceed to reevaluate the rate limited aggregates and determine
+ * if they should be removed from the RateLimit list or not.  If they are not
+ * removed, then the L is updated and time_in_list is incremented by
+ */
 void refresh(){
   double Limit_total = 0, Arrival_total = 0, R_in, R_excess;
   double L;
@@ -72,12 +77,48 @@ void refresh(){
   
   R_in = R_estimate - Limit_total + Arrival_total;
   R_excess = R_in - R_target;
+  printk("R_in: %f\nR_excess: %f\n", R_in, R_excess);
 
   L = (Arrival_total - R_excess)/RateLimit.size;
   if(L < LowerBound) L = LowerBound;
+  printk("New L value: %f\n", L);
 
-  //********** pick up here
-}
+  for(i = 0; i < RateLimit.size; i++){
+    
+    if(RateLimit.agg[i].agg_arr < L && RateLimit.agg[i].time_in_list > 10){
+      
+      RateLimit.size--; //decrement size of RateLimit
+      printk("Removing prefix %u from list\n", RateLimit.agg[i].prefix);
+
+      //remove entry i in RateLimit and replace it with last element
+      RateLimit.agg[i].prefix = RateLimit.agg[RateLimit.size].prefix;
+      RateLimit.agg[i].prefix_size = 
+	RateLimit.agg[RateLimit.size].prefix_size;
+      RateLimit.agg[i].agg_arr = RateLimit[RateLimit.size].agg_arr;
+      RateLimit.agg[i].count = RateLimit[RateLimit.size].count;
+      RateLimit.agg[i].limit = RateLimit[RateLimit.size].limit;
+      RateLimit.agg[i].time_in_list = 
+	RateLimit.agg[RateLimit.size].time_in_list;
+      
+      i--; //decrement i to have for loop check new ith element
+      L += (L - RateLimit.agg[i].agg_arr)/RateLimit.size; //recalculate L
+      
+    }//end if
+    
+    else{
+      
+      //not sure what this does
+      RateLimit.agg[i].limit = (L << RateLimit.agg[i].limit)?
+	L: (L + RateLimit.agg[i].limit)/2; 
+      RateLimit.agg[i].time_in_list += T_REFRESH;
+      printk("Aggregate %u still in list with new limit %f\n", 
+	     RateLimit.agg[i].prefix, RateLimit.agg[i].limit);
+      
+    }//end else
+
+  }//end for
+
+}//end refresh function
 
 /**
  * Filtering function, called whenever a packet is sent out
@@ -157,24 +198,32 @@ void addaggregate(struct AggList *agg){
 
   /*
    * First check that the sum of agg.size and current RateLimit size is not 
-   * greater than MaxRateLimit size. If so, print an error.
+   * greater than MAXRATELIMIT size. If so, print an error.
    * Then check that j is less than agg list size and RateLimitSize is less
-   * than MaxRateLimit. While these hold, copy the jth element of agg to the
+   * than MAXRATELIMIT. While these hold, copy the jth element of agg to the
    * RateLimitSizeth element of RateLimit.
    */
   printk("add aggregate called.\n");
-  if( agg->size + RateLimit.size > MaxRateLimit )
-    printk("Unable to add agg list to RateLimit. Too large.\n");
+  if( agg->size + RateLimit.size > MAXRATELIMIT )
+
+    printk("Unable to add of agg list to RateLimit. Too large.\n");   
+  /*
+   * if desired, some of the list can be added by removing the if and else
+   * and setting agg->size = agg->size-(agg->size+RateLimit.size-MAXRATELIMIT)
+   * but for the highest rate limits to be added, the list must be in order
+   * from largest to smallest aggregates
+   */
 
   else{
 
-    while( (j < agg->size ) && (RateLimit.size < MaxRateLimit) ){
+    while( (j < agg->size ) && (RateLimit.size < MAXRATELIMIT) ){
       
       RateLimit.agg[RateLimit.size].prefix = agg->agg[j].prefix;
       RateLimit.agg[RateLimit.size].prefix_size = agg->agg[j].prefix_size;
       RateLimit.agg[RateLimit.size].agg_arr = agg->agg[j].agg_arr;
       RateLimit.agg[RateLimit.size].count = agg->agg[j].count;
       RateLimit.agg[RateLimit.size].limit = agg->agg[j].limit;
+      RateLimit.agg[RateLimit.size].time_in_list = 0;
       printk("prefix %d %u\n", j, RateLimit.agg[RateLimit.size].prefix);
       RateLimit.size++;
       j++;
@@ -228,7 +277,7 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
       //if an entry in List_new matches an entry in RateLimit
       if(List_new[i].prefix == RateLimit.agg[j].prefix){
 	
-	//printk("Match %d %d\n", List_new[i].prefix, RateLimit.agg[j].prefix);
+	printk("Match %d %d\n", List_new[i].prefix, RateLimit.agg[j].prefix);
 	
 	List_new_size--; //decrement size of List_new
 	
@@ -241,6 +290,7 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
 	//evaluate and reset limit
 	RateLimit.agg[j].limit = minimum(RateLimit.agg[j].limit, L);
 	                                  //set List_old limit to min
+	printk("New rate limit %f\n", RateLimit.agg[j].limit);
 	match = 1;
 	i--; //decrement i to have for loop check new ith element
 	
@@ -263,6 +313,7 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
       temp[i].agg_arr = RateLimit.agg[i].agg_arr;
       temp[i].count = RateLimit.agg[i].count;
       temp[i].limit = RateLimit.agg[i].limit;
+      temp[i].time_in_list = RateLimit.agg[i].time_in_list;
       
     }//end if
     else { //then copy List_new into temp
@@ -272,6 +323,7 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
       temp[i].agg_arr = List_new[i-RateLimit.size].agg_arr;
       temp[i].count = List_new[i-RateLimit.size].count;
       temp[i].limit = List_new[i-RateLimit.size].limit;
+      temp[i].time_in_list = 0;
       
     }//end else
     
@@ -291,16 +343,19 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
       t.agg_arr = temp[i-1].agg_arr;
       t.count = temp[i-1].count;
       t.limit = temp[i-1].limit;
+      t.time_in_list = temp[i-1].time_in_list;
       temp[i-1].prefix = temp[i].prefix;
       temp[i-1].prefix_size = temp[i].prefix_size;
       temp[i-1].agg_arr = temp[i].agg_arr;
       temp[i-1].count = temp[i].count;
       temp[i-1].limit = temp[i].limit;
+      temp[i-1].time_in_list = temp[i].time_in_list;
       temp[i].prefix = t.prefix;
       temp[i].prefix_size = t.prefix_size;
       temp[i].agg_arr = t.agg_arr;
       temp[i].count = t.count;
       temp[i].limit = t.limit; 
+      temp[i].time_in_list = t.time_in_list;
       
     }//end if
 
@@ -314,6 +369,8 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
     t.agg_arr = temp[i].agg_arr;
     t.count = temp[i].count;
     t.limit = temp[i].limit;
+    t.time_in_list = temp[i].time_in_list;
+
     while(t.agg_arr < temp[j-1].agg_arr){
       
       temp[j].prefix = temp[j-1].prefix;
@@ -321,6 +378,7 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
       temp[j].agg_arr = temp[j-1].agg_arr;
       temp[j].count = temp[j-1].count;
       temp[j].limit = temp[j-1].limit;
+      temp[j].time_in_list = temp[j-1].time_in_list;
       j--;
       
     }//end while
@@ -328,44 +386,56 @@ void limit(struct Aggregate *List_new, int List_new_size, double L){
     temp[j].prefix_size = t.prefix_size;
     temp[j].agg_arr = t.agg_arr;
     temp[j].count = t.count;
-    temp[j].limit = t.limit; 
+    temp[j].limit = t.limit;
+    temp[j].time_in_list = t.time_in_list;
 
   }//end for
 
   /*
-   * Choose the top MaxSessions or temp_size aggregates
+   * Choose the top MAXSESSIONS or temp_size aggregates
    * from temp and store them in RateLimit. RateLimit will 
    * then have all aggregates to rate limit for the next
    * session.
    */
   i = 0;
-  j = (int) min((double) MaxSessions, (double) temp_size);
+  j = (int) min((double) MAXSESSIONS, (double) temp_size);
+  
   while(i < j){
-    //go till i equals min of MaxSessions and temp_size
+    //go till i equals min of MAXSESSIONS and temp_size
     
     RateLimit.agg[i].prefix = temp[temp_size-1-i].prefix;
     RateLimit.agg[i].prefix_size = temp[temp_size-1-i].prefix_size;
     RateLimit.agg[i].agg_arr = temp[temp_size-1-i].agg_arr;
     RateLimit.agg[i].count = temp[temp_size-1-i].count;
     RateLimit.agg[i].limit = temp[temp_size-1-i].limit;
+    RateLimit.agg[i].time_in_list = temp[temp_size-1-i].time_in_list;
+	   
     i++;
 	
   }//end while
   
   //set Lower_bound
   if((temp_size-1-i) >= 0) Lower_bound = temp[temp_size-1-i].agg_arr;
+  printk("Lower_bound = %f\n", Lower_bound);
 
-  //set RateLimit's size to min of MaxSessions and temp_size
-  if(MaxSessions < temp_size) RateLimit.size = MaxSessions;
+  //set RateLimit's size to min of MAXSESSIONS and temp_size
+  if(MAXSESSIONS < temp_size) RateLimit.size = MAXSESSIONS;
   else RateLimit.size = temp_size;
 
+  printk("RateLimit has size %d\n", RateLimit.size);
+
+  printk("New List of rate limited aggregates:\n");
   //Set up new aggregate filters/virtual queues with new limit.
-  for(i = 0; i < RateLimit.size; i++)
+  for(i = 0; i < RateLimit.size; i++){
+
     //if ith element's limit is 0, then reset it to L.
     if(RateLimit.agg[i].limit == 0) RateLimit.agg[i].limit = L;
+    printk("prefix: %u  limit: %f\n", RateLimit.agg[i].prefix, 
+	     RateLimit.agg[i].limit);
+  }//end for
 
   //release old aggregates that were not picked after some time
-  
+  //ADD THIS CODE IF DESIRED
 
 }//end limit function
 
@@ -409,7 +479,7 @@ void identify_aggregate(struct AggList *Clusters){
     }//end if
     else{
 
-      if(i >= MaxSessions - 1) break; //if we hit the max
+      if(i >= MAXSESSIONS - 1) break; //if we hit the max
       //constraint 2 verified
       else i++;
 
@@ -431,17 +501,19 @@ int init_module()
 {
   int i;
 
+  LowerBound = 0;
   /****Initialize RateLimit AggList****/
   printk("initialize module.\n");
   RateLimit.size = 0;
 
-  for(i = 0; i < MaxRateLimit; i++){
+  for(i = 0; i < MAXRATELIMIT; i++){
 
     RateLimit.agg[i].prefix = 0;
     RateLimit.agg[i].prefix_size = 0;
     RateLimit.agg[i].agg_arr = 0;  
     RateLimit.agg[i].count = 0;
     RateLimit.agg[i].limit = 0;
+    RateLimit.agg[i].time_in_list = 0;
 
   }//end for
 
@@ -481,4 +553,3 @@ void cleanup_module()
   nf_unregister_hook(&input_chain); 
   */
 }
-

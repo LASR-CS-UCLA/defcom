@@ -70,10 +70,9 @@ static int accdev_ioctl(struct inode *inode, struct file *file,
     return(-EFAULT);
   printk("Got from app aggregates\n");
   switch (cmd) {
-  case DIO_PUSHBACKADD:
-    // return addaggregate(&parms);
+  case DIO_PUSHBACKADD: //add the cluster list to the kernel's rate limit list
     identify_aggregate(&parms);
- case DIO_PUSHBACKTIMER:
+  case DIO_PUSHBACKTIMER://review rate limits
     refresh();
   default:
     return -2;

@@ -82,7 +82,9 @@ int simple_net_sendpkt(char* buffer, int buflen, struct in_addr to_addr)
   return 1;
 }
 
-  
+/**
+ * Receive a message
+ **/  
 void simple_net_client()
 {
   unsigned char buffer[MAX_STAMP_PACKET];

@@ -10,14 +10,15 @@
 #define MAXAGGLISTSIZE       20
 
 /* System Parameters */
-#define P_target .05  //target ambient drop rate at output queue
+#define P_TARGET .05  //target ambient drop rate at output queue
 #define K 2	      //time period for checking high drop rate
-#define T_refresh 5   //time preiod for reviewing the limit imposed on aggrs
-#define MaxSessions 3 //max # of aggrs that can be limited in one refresh
-#define Link_BW 10    //the set link bandwidth
+#define T_REFRESH DIO_PUSHBACKTIMER
+                      //time period for reviewing the limit imposed on aggrs
+#define MAXSESSIONS 3 //max # of aggrs that can be limited in one refresh
+#define LINK_BW 10    //the set link bandwidth
 //the previous parameters have values defined in appendix C of paper 1
 
-#define MaxRateLimit MAXAGGLISTSIZE
+#define MAXRATELIMIT MAXAGGLISTSIZE
 //must be greater than or equal to MaxSessions
 
 /**
@@ -29,9 +30,10 @@
 struct Aggregate{      //structure defines important components of aggregates
   unsigned int prefix; //holds prefix of aggregate
   int prefix_size;     //valid range 0 - 32
-  double agg_arr;     //holds arrival rate estimate of aggregate
+  double agg_arr;      //holds arrival rate estimate of aggregate
   int count;           //holds number of dropped packets for each aggregate
   double limit;        //holds the rate limit (if any) of aggregate
+  int time_in_list;    //holds time that aggregate has been rate limited
 };
 
 
