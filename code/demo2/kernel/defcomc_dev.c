@@ -63,14 +63,14 @@ static int defcomcdev_release(struct inode * inode, struct file * file)
 static int defcomcdev_ioctl(struct inode *inode, struct file *file,
 			    unsigned int cmd, unsigned long arg)
 {
-  struct childs change_this;
-  if (copy_to_user(&change_this, (struct childs *)arg, 
-		     sizeof(struct childs)))
+  struct childs parms;
+
+  if (copy_from_user(&parms, (struct childs *)arg, sizeof(struct childs)))
     return(-EFAULT);
-  printk("App queried kernal for children\n");
+  printk("App queried kernal for table info\n");
   switch (cmd) {
-  case DIO_CHILD_DISCOVERED:
-    return 0;
+  case DIO_READ:
+    return get_info(parms);
   default:
     return -2;
   }

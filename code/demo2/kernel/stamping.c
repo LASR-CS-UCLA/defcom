@@ -174,13 +174,11 @@ int setmystamp(int legit, int monitor)
   return 0;
 }
 
-int get_info()
+int get_info(struct childs *app_g_peers)
 {
   printk("Handling app call to get_info()\n");
-  /*
-  if (copy_to_user(&g_peers, (struct childs *)arg, 
-		   sizeof(struct childs)))
-  */
+  memcpy(app_g_peers, &g_peers, sizeof(g_peers));
+
   return 0;
 }
 
@@ -195,6 +193,18 @@ static struct nf_hook_ops output_chain = { { NULL, NULL }, nf_packet_out, PF_INE
 /* Initialization function, called when a module is loaded */
 int init_module()
 {
+  int i;
+  /* Initialize data structures */
+  g_peers.count = 0;
+  for (i=0; i<MAX_NEIGHBORS; i++)
+    {
+      g_peers.peers[i].peer = 0;
+      g_peers.peers[i].legit = 0;
+      g_peers.peers[i].monitor = 0;
+      g_peers.peers[i].child = 0;
+      g_peers.peers[i].victim = 0;
+    }
+
   nf_register_hook(&output_chain);  
   nf_register_hook(&input_chain);  
 

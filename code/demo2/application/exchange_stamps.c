@@ -28,6 +28,8 @@ int stamp_fd, defcomc_fd;
 FILE* peer_fs;
 struct in_addr peer_net[MAX_NEIGHBORS];
 int peer_size;
+/* Global table of peers and known stamps, known children */
+struct childs g_peers;
 
 /* Duplicate of one we have in kernel, setpeermark */
 int set_peer_stamp(unsigned int peer, unsigned char * buffer)
@@ -66,18 +68,18 @@ int set_my_stamp(int legit, int monitor)
   return ioctl(stamp_fd, DIO_SETMYMARK, &d);
 }
 
-/*
-int get_info(__u32 *peer)
+
+int get_info()
 {
-  struct stampdev d;
-  ioctl(stamp_fd, DIO_CHILD_DISCOVERED, &d);
+  /* This actually will populate the entire table */
+  ioctl(defcomc_fd, DIO_READ, &g_peers);
+  /* But for debugging purposes only print out size of table */
+  printf("Read num peers value from kernel: %d\n", g_peers.count);
   /* error check? */
 /*
-  *peer = d.peer;
+ *peer = d.peer; */
   return 0; /* no error */
-/*
 }
-*/
 
 void handle_signal(int signal)
 {
@@ -112,7 +114,7 @@ void get_kernel_info()
 {
   while (TRUE)
     {
-      __u32 peer; /* IP address */
+      __u32 peer; */ /* IP address */
 /*
       getinfo(&peer);
       sleep(1);
@@ -124,7 +126,7 @@ void get_kernel_info()
 int main(int argc, char** argv)
 {
   int i, legit, monitor;
-  pthread_t threadp, threadgt, threadrt, threadc;
+  pthread_t threadp /*, threadgt, threadrt, threadc */;
   char buffer[80];
 
   /* Initialize RNG */
@@ -180,7 +182,7 @@ int main(int argc, char** argv)
   //  pthread_create(&threadrt, NULL, (void*)get_kernel_info, NULL); 	
   // pthread_join(threadp,NULL);
 
-  while(TRUE)
+  while(FALSE)
     {
       printf("Enter Legit Stamp: ");
       scanf("%d",&legit);
@@ -197,6 +199,7 @@ int main(int argc, char** argv)
 
       /* Is there an delay or waiting for an acknowledgement here? */
       set_my_stamp(legit,monitor);
+      get_info();
       sleep(1);
     }
   return 0;
