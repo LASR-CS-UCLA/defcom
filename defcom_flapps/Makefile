@@ -26,7 +26,6 @@ KERNEL_COMM_I=$(STAMP_PKG_DIR)/kernel_comm.i
 # macro to specify where the useful .java and .class files are
 DEFCOM_PKG_CLASSDIR=generated_java/edu/ucla/cs/defcom/defcom
 
-
 # calls gcc to compile it with appropriate flags and includes
 COMPILE.c=$(GCC) $(CFLAGS) $(INCLUDE)
 
@@ -39,10 +38,6 @@ OBJS = $(SRCS:.c=.o) $(KERNEL_COMM_WRAP_OBJ)
 # TARGET to make changes, ant is run if the target is changed
 ALL:	$(TARGET)
 	$(ANT)
-
-# here it calls the compiler
-.c.o:
-	$(COMPILE.c) $<
 
 #gets rid of all extraneous generated files
 clean: FORCE

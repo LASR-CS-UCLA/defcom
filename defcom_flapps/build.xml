@@ -61,13 +61,16 @@
       <src path="edu/ucla/cs/defcom/defcom"/>
     </javac>
 <!--
-  javac compiles the java files from FLAPPS
+  javac compiles the java files from FLAPPS and stamping_thread
 -->
     <javac destdir="${build.dir}"
            deprecation="off"
            debug="${java.debug}">
       <src path="${src}"/>
       <src path="edu/ucla/cs/defcom/stamping_thread"/>    
+      <classpath>
+	<pathelement location="${flapps_jar}"/>
+      </classpath>
 </javac>
 
 <!-- 
