@@ -39,6 +39,7 @@ int g_cur_tab=0;
 
 struct in_addr g_my_ip;
 struct in_addr g_gui_addr;
+struct in_addr g_loopback;
 
 /* This should eventually be an array or dynamic data structure.  Yes,
  * this information should be stored in
@@ -85,16 +86,9 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
   int pkt_size;
   int seen_before=0;
 
-  /* Populate a gui packet payload */
-  pkt_size = sprintf(gui_pld, "1 %s", ntoa(g_my_ip.s_addr));
-  pkt_size+=sprintf(gui_pld+pkt_size, " %s,\n", ntoa(d.victim));
-
-  printf("Sending attack detected packet to GUI:\n%s", gui_pld);
-  defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
-
-  /* The next simple step to add is to check if we already know about
-     this attack.  If we do, don't forward.  Note this code currently
-     only works for one attack at a time. */
+  /* The next simple step is to check if we already know about this
+     attack.  If we do, don't forward.  Note this code currently only
+     works for one attack at a time. */
   if (g_victim.s_addr == 0)
     g_victim.s_addr = d.victim;
   else
@@ -106,6 +100,19 @@ int signal_attack(unsigned int peer, unsigned char * buffer)
 
   if (!seen_before)
     {
+      /* Populate a gui packet payload */
+      pkt_size = sprintf(gui_pld, "1 %s", ntoa(g_my_ip.s_addr));
+      pkt_size+=sprintf(gui_pld+pkt_size, " %s,\n", ntoa(d.victim));
+
+      printf("Sending attack detected packet to GUI:\n%s", gui_pld);
+      defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
+      /* If co-located with D-WARD */
+      if (g_peers[g_cur_tab].classifier)
+	{
+	  printf("Sending attack detected packet to D-WARD:\n%s", gui_pld);
+	  defcom_sendpkt(gui_pld, pkt_size, g_loopback);
+	}
+
       /* send all peers, except the peer who sent you the message, an
        * attack signal with victim IP address */
       for(i=0; i<peer_size; i++)
@@ -279,6 +286,7 @@ int main(int argc, char** argv)
 
   /* Global variables initialization. */
   inet_aton(GUI_ADDR, &g_gui_addr);
+  inet_aton(LOOPBACK_ADDR, &g_loopback);
   g_victim.s_addr = 0;
 
   /* Initialize RNG */

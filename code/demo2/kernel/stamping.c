@@ -278,9 +278,11 @@ int init_module()
 {
   int i;
   /* Initialize data structures */
+  g_peers.count = 0;
+  g_peers.classifier = dward; /* Module load command-line parameter */
+
   g_peers.victims.vaddr = 0;
   g_peers.victims.unstamp_pkt = 0;
-  g_peers.count = 0;
 
   g_peers.score.good_pkts_sent = 0;
   g_peers.score.bad_pkts_sent = 0;
