@@ -152,6 +152,7 @@ int main(int argc, char** argv)
   char buffer[100];
   struct in_addr to_addr;
   int attack=0;
+  unsigned long int netof, lnaof;
 
   /* Initialize RNG */
   srand(time(0));
@@ -165,6 +166,7 @@ int main(int argc, char** argv)
   if(atoi(argv[1])==1)
     {
       inet_aton(argv[2], &to_addr);
+      printf("Victim: %s\n",inet_ntoa(to_addr));
       attack=1;
     }
 
@@ -214,6 +216,8 @@ int main(int argc, char** argv)
   pthread_create(&threadrt, NULL, (void*)get_kernel_info, NULL); 	
   // pthread_join(threadp,NULL);
 
+
+
   while(TRUE)
     {
       printf("Enter Legit Stamp: ");
@@ -236,7 +240,9 @@ int main(int argc, char** argv)
       if(attack==1)
 	{
 	  buffer[0]=ATCKPKT;
-	  strncpy(buffer+1, &(to_addr.s_addr), sizeof(to_addr.s_addr));
+	  strncpy(buffer+1, &(to_addr.s_addr), sizeof(in_addr_t));
+	  to_addr.s_addr = *((in_addr_t *) (buffer+1));
+	  printf("Victim Message Sent: %s\n",inet_ntoa(to_addr));
 	  signal_attack(0, buffer);
 	  attack = 0;
 	}
