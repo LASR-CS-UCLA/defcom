@@ -1,0 +1,9 @@
+RUNNING STATISTICS GATHERING TO MONITOR PACKETS TO VICTIM AND SEND REPORTS TO GUI
+
+To load module
+	insmod gst.o victim=victimIP
+only packets to victimIP will be monitored
+
+To run monitoring application	
+	gpi [-g guiIP] [-i my_id]
+monitors and prints per second packet counts for legitimate and attack packets sent to victimIP and for replies from victimIP. If gui flag is ON, sends these in messages to guiIP
