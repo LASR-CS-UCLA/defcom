@@ -341,9 +341,9 @@ void send_to_gui()
 		      g_peers[g_cur_tab].score.unstamp_bytes_sent,
 
 		      g_gui_seqno++);
-  /*
+  
   printf("Sending statistics packet to GUI:\n%s\n", gui_pld);
-  */
+  
   defcom_sendpkt(gui_pld, pkt_size, g_gui_addr);
 
   prev = (g_cur_tab+1)%2;
