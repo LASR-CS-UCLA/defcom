@@ -49,53 +49,20 @@ int main(int argc, char** argv)
     exit(1);
   }
   else printf("Connected!");
-  send(rec_sock,"hi",2,0);
 
-  /*  if ((numbytes=recv(sockfd, buf, MAXDATASIZE-1, 0)) == -1) {
-    perror("recv");
-    exit(1);
-  }
-  if (bind(rec_sock, (struct sockaddr *)&my_addr,
-	   sizeof(struct sockaddr)) == -1) {
-    perror("bind");
-    exit(1);
-  }
+  FD_ZERO(&readfds);
+  FD_SET(gui_sock, &readfds);
+  storelen = 0;
+
   addr_len = sizeof(struct sockaddr);
 
   tv.tv_sec = 0;
 
-  FD_ZERO(&readfds);
-  FD_SET(gui_sock, &readfds);
-  FD_SET(rec_sock, &readfds);
-  storelen = 0;
 
   while(1)
     {
       // don't care about writefds and exceptfds:
-      select(rec_sock+1, &readfds, NULL, NULL, &tv);
-
-
-      if (FD_ISSET(rec_sock,&readfds))
-	{
-	  if ((numbytes=recvfrom(rec_sock,buf, MAXBUFLEN-1, 0,
-			 (struct sockaddr *)&their_addr, &addr_len)) == -1) {
-	    perror("recvfrom");
-	    exit(1);
-	  }
-	  buf[numbytes]=0;
-	  printf("Received request %s\n",buf);
-	  
-	  if ((numbytes=sendto(rec_sock, storebuf, storelen, 
-		       0, (struct sockaddr *)&their_addr, addr_len)) == -1) {
-            perror("sendto");
-            exit(1);
-	  }
-	  printf("Sent %d bytes\n",numbytes);
-	  storelen = 0;
-	  FD_ZERO(&readfds);
-	  FD_SET(gui_sock, &readfds);
-	  FD_SET(rec_sock, &readfds);
-	}
+      select(gui_sock+1, &readfds, NULL, NULL, &tv);
 
       if (FD_ISSET(gui_sock,&readfds))
 	{
@@ -105,15 +72,13 @@ int main(int argc, char** argv)
 	    exit(1);
 	  }
 	  buf[numbytes]=0;
-	  strcat(storebuf+storelen,buf);
-	  storelen+=numbytes;
-	  printf("Buf now : %s storelen %d\n",storebuf, storelen);
-	  fflush(stdout);
+	  send(rec_sock, buf, numbytes, 0);
+
 	  FD_ZERO(&readfds);
 	  FD_SET(gui_sock, &readfds);
-	  FD_SET(rec_sock, &readfds);
+
 	}
-	}*/
+    }
 
   close(gui_sock);
   close(rec_sock);
