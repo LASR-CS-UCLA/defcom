@@ -220,8 +220,8 @@ int main(int argc, char** argv)
 
   while(TRUE)
     {
-      legit = rand()%100;
-      monitor = rand()%200+100;
+      legit = rand()%100+1;
+      monitor = rand()%200+101;
       printf("Legit is %d      Monitor is %d\n",legit,monitor);
       buffer[0] = STMPPKT;
       strncpy(buffer+1, &legit, sizeof(legit));
@@ -234,13 +234,13 @@ int main(int argc, char** argv)
       /* Is there an delay or waiting for an acknowledgement here? */
       set_my_stamp(legit,monitor);
       //      get_info();
-      sleep(1);
+      sleep(4);
       if(attack==1)
 	{
 	  buffer[0]=ATCKPKT;
 	  strncpy(buffer+1, &(to_addr.s_addr), sizeof(in_addr_t));
 	  to_addr.s_addr = *((in_addr_t *) (buffer+1));
-	  printf("Victim Message Sent: %s\n",inet_ntoa(to_addr));
+	  printf("****VICTIM MESSAGE SENT!!!!: %s\n",inet_ntoa(to_addr));
 	  signal_attack(0, buffer);
 	  attack = 0;
 	}

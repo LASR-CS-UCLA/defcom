@@ -51,6 +51,7 @@ MODULE_PARM(LOCAL_MASK, "s");
 int my_legit=255;
 int my_monitor=128;
 int g_victim=0;
+int g_rate_limit=0;
 
 /* "131.179.186.106" */
 unsigned int g_legit_src=1790620547;
@@ -141,7 +142,11 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
 	  else
 	    {
 	      iph->tos=my_monitor;
-	      return NF_DROP;
+	      g_rate_limit = !g_rate_limit;
+	      if (g_rate_limit)
+		{
+		  return NF_DROP;
+		}
 	    }
 	}
     }
@@ -186,7 +191,7 @@ int setpeerstamp(__u32 peer, int legit, int monitor)
 	  break;
 	}
     }
-  if (!found)
+  if (!found && peer != 0)
     {
       g_peers.peers[g_peers.count].peer = peer;
       g_peers.peers[g_peers.count].monitor = monitor;
