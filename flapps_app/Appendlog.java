@@ -29,18 +29,24 @@ public class Appendlog {
      */
     public void write (RandomAccessFile file) throws IOException 
        {
+	/*
+	* This declares a child structure
+	*/
 	childs child_info;
+	
 	String IPaddr;
 	
 	IPaddr = new String ("131.153.453.347");
 	int approved = -1, monitored = -1, relation = -1;
 	
+	/*
+	* This gets the kernel information
+	*/
 	child_info = new childs();
 	kernel_comm.get_kernel_info(child_info);
 	per_peer_per_victim the_victim;
 	stampdev the_stampdev;
 	per_victim the_per_victim;
-
 
 	the_victim = new per_peer_per_victim();
 	the_stampdev = new stampdev();
@@ -49,6 +55,9 @@ public class Appendlog {
 	//the_stampdev.setLegit(133);
 	//the_stampdev.setMonitor(563);
 
+	/*
+	* This sets the Peers to test it out
+	*/
 	child_info.setPeers(the_stampdev);
 	child_info.getPeers().setPppv(the_victim);
 	//child_info.getPeers().setLegit(4);
@@ -63,6 +72,10 @@ public class Appendlog {
 	//child_info.getPeers().getPppv().setRelation(2);
 
 	relation = child_info.getPeers().getPppv().getRelation();
+
+	/*
+	* This prints to a file the data
+	*/
 
 	writeString(file, IPaddr);
 	file.writeChars("\t");

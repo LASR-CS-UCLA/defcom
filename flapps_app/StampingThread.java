@@ -46,9 +46,29 @@ public class StampingThread extends Thread
 		System.err.println( interruptedException.toString() );
 	    }
 	    two_rand_stamps_to_kernel();
-	
+/*
+	Appendlog TheAppendlog;
+	TheAppendlog = new Appendlog();
 
+	File A_file;
+	A_file = new File("log");
+
+	RandomAccessFile RandFile;
+	try {
+		RandFile = new RandomAccessFile(A_file,"rw");	
 	
+		try {
+			TheAppendlog.write(RandFile);
+		}
+		catch (IOException iOException) {
+			System.err.println(iOException.toString());
+		}
+	}
+	catch (FileNotFoundException fileNotFoundException) {
+		System.err.println(fileNotFoundException.toString() );
+	}
+
+*/	
 
 	}
     }

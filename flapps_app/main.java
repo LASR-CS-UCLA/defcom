@@ -44,13 +44,26 @@ public class main {
 	stamping_thread.start();
 	// stamping_thread.stop_running() will stop the thread.
 
+	/*
+	* This makes a new class for Appendlog 
+	*/
 	Appendlog TheAppendlog;
 
 	TheAppendlog = new Appendlog();
 	
+	/*
+	* This makes a new file called log
+	*/ 
 	File A_file;
 	A_file = new File("log");
 	
+	/*
+	* This makes a RandomAccessFile called RandFile and opens it
+	* for reading and writing, catching any exceptions
+	* it also calls the write function that tests writing 
+	* the IP, approved stamp, monitored stamp, and relation
+	* to the log file.
+	*/
 	RandomAccessFile RandFile;
 	try {
 	    RandFile = new RandomAccessFile(A_file,"rw");
