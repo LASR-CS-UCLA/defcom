@@ -128,6 +128,16 @@ static unsigned int nf_packet_in(unsigned int hook, struct sk_buff **pskb,
   return NF_ACCEPT;
 }
 
+static unsigned int nf_packet_passing(unsigned int hook, struct sk_buff **pskb,
+				      const struct net_device *indev, 
+				      const struct net_device *outdev, 
+				      int (*okfn)(struct sk_buff *)) 
+{ 
+  nf_packet_in(hook, pskb, indev, outdev, okfn);
+  return nf_packet_in(hook, pskb, indev, outdev, okfn);
+}
+
+
 int setvictim(unsigned int victim)
 {
   /*  printk("Setting victim IP to: %s\n", inet_ntoa (victim)); */
@@ -183,13 +193,14 @@ int get_info(struct childs *app_g_peers)
   return 0;
 }
 
-/*
-static struct nf_hook_ops forward_chain = { { NULL, NULL }, nf_packet_passing, PF_INET, NF_IP_FORWARD, 0 }; 
-*/
 
+static struct nf_hook_ops forward_chain = { { NULL, NULL }, nf_packet_passing, PF_INET, NF_IP_FORWARD, 0 }; 
+
+/*
 static struct nf_hook_ops input_chain = { { NULL, NULL }, nf_packet_in, PF_INET, NF_IP_LOCAL_IN, 0 }; 
 
 static struct nf_hook_ops output_chain = { { NULL, NULL }, nf_packet_out, PF_INET, NF_IP_LOCAL_OUT, 0 }; 
+*/
 
 /* Initialization function, called when a module is loaded */
 int init_module()
@@ -206,8 +217,11 @@ int init_module()
       g_peers.peers[i].victim = 0;
     }
 
+  /*
   nf_register_hook(&output_chain);  
   nf_register_hook(&input_chain);  
+  */
+  nf_register_hook(&forward_chain);  
 
   /* Open /dev/stamp device
    * This device is for the app to tell kernel current stamps for neighbors */
@@ -230,6 +244,9 @@ int init_module()
 void cleanup_module()
 {
   devfs_unregister_chrdev(STAMPDEV_MAJOR, "stamp");
+  nf_unregister_hook(&forward_chain); 
+  /*
   nf_unregister_hook(&output_chain); 
   nf_unregister_hook(&input_chain); 
+  */
 }
