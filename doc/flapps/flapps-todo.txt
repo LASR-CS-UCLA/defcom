@@ -1,5 +1,47 @@
-Large hopeless task needs to be broken down into a more doable task.
+FLAPPS integration TO DO:
 
-Goal: write class to handle sending messages to DefCOM Java GUI.
-Subtask: write class to take a line of input, and then send it to the GUI.
-Subtask: write a class that reads a line and echos it.
+Option: at least try a simple JAVAC once.
+Option: just edit the code yourself, inside example...
+  Deal with CVS and commits, my own sandbox later.
+Make new code sandbox based on demo.
+Run a DefCOM experiment with fewer nodes.
+Find emails with DefCOM status report from before canoe trip.
+Maybe make a smaller DefCOM deployment for testing our development.
+Make option to disable DefCOM alarm forwarding.
+Set up and test and run DefCOM talking to the Java code we generated.
+
+
+----------------------------------------------------------------------
+
+DONE!!! Locate source files of demo.
+DONE!!! Run the demo successfully myself.
+DONE!!! (Matt is gone this week, said I can reboot) Check the testbed lock file for status info, email Matt requesting that he keep it updated.
+DONE!!! Email Jelena with travelling schedule--and DefCOM setup notes.
+DONE!!! Setup ssh keys from mordred to lever.
+DONE!!! Test run/debug Java code Martin and I made on Mordred.
+DONE!!! Compile Java code Martin and I made on Mordred.
+DONE!!! Do DefCOM CVS checkout on Mordred.
+DONE!!! Get X11 forwarding working on Astrolith.
+DONE!!! I also need to request access to Mordred's FLAPPS documents.
+DROPPED!!! Setup logical link so I can view FLAPPS documentation.
+DROPPED!!! Get access to doxygen documentation.
+  First, try looking for the apache.conf file.
+/usr/local/etc/apache2/httpd.conf
+/usr/local/etc/apache.flapps.pw
+don't have read access, don't have root password, SOL.
+So now -- need to try and generate the Doxygen docs on lever.
+Or maybe on Astrolith...
+
+I'm going to try to compile FLAPPS on astrolith.  Or not... It
+requires compiling SWIG, and I don't know what version to use, and
+Java is iffy.
+
+Well, maybe I'll at least give it a modest try without doing tho SWIG
+stuff.
+
+It's looking like Doxygen is not installed on Astrolith.
+Doxygen is installed on Lever.
+Let's run it on Lever.
+
+I seem to be building the doxygen docs OK on Lever.
+Now I need to make them available via the web server.

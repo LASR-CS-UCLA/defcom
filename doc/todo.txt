@@ -1,3 +1,18 @@
+Major Milestones:
+
+Running DefCOM in Emulab with a larger experimental setup.
+Sending an email to Cole Smith replying to his emails.
+Designing and implementing a solution to the decay-to-zero problem.
+
+Small steps:
+1. Checking out DefCOM code on an Emulab machine
+   A. Create a one-machine Emulab experiment
+2. Successfully compiling DefCOM code on an Emulab machine
+3. Enabling multiple versions of DefCOM to run out of one directory
+   A. Reading code and design documents and thinking about what changes
+      have to be made to make this possible.
+
+
 2.  Distributed rate-limit algorithm.  First step: send msg declaring
 parent status to child.
 
