@@ -497,7 +497,8 @@ int main(int argc, char** argv)
   int i, legit, monitor;
   pthread_t threadp, threadrt;
   /*  pthread_t threadgt, threadc; */
-  char buffer[100];
+  char buffer[300];
+  char hostname[255];
   struct in_addr to_addr;
   int attack=0;
   int init_bw=INIT_RL; /* Initial Bandwidth for victim */
@@ -508,6 +509,7 @@ int main(int argc, char** argv)
   /* Global variables initialization. */
   /* Read and set the IP address of the GUI "server" from the .gui
    * from the .gui configuration file */
+  gethostname(hostname, 255);
   gui_fs = fopen(".gui","r");
   if (gui_fs == 0) {
     fprintf(stderr,"Could not open .gui config file\n");
@@ -554,14 +556,16 @@ int main(int argc, char** argv)
   }
 
   /* Open the log file for debugging purposes */
-  log_fs = fopen("log","w");
+  sprintf(buffer, "%s.log", hostname);
+  log_fs = fopen(buffer,"w");
   if (log_fs == 0) {
     fprintf(stderr,"Could not open log file\n");
     exit(1);
   }
 
   /* Read in static topology */
-  peer_fs = fopen(".peer","r");
+  sprintf(buffer, "%s.peer", hostname);
+  peer_fs = fopen(buffer,"r");
   if (peer_fs == 0) {
     fprintf(stderr,"Could not open .peer config file\n");
     exit(1);
