@@ -45,6 +45,15 @@ int setmystamp(int mark)
   return ioctl(stamp_fd, DIO_SETMYMARK, &d);
 }
 
+int get_info(__u32 *peer)
+{
+  struct stampdev d;
+  ioctl(stamp_fd, DIO_CHILD_DISCOVERED, &d);
+  /* error check? */
+  *peer = d.peer;
+  return 0; /* no error */
+}
+
 void handle_signal(int signal)
 {
   exit(0);
@@ -66,6 +75,18 @@ void stampclient()
   while(TRUE){
     sleep(0xff);
   }
+}
+
+/* Tell application that a peer neighbor is a child for a
+  victim-rooted traffic tree*/
+void get_kernal_info()
+{
+  while (TRUE)
+    {
+      __u32 peer; /* IP address */
+      getinfo(&peer);
+      sleep(1);
+    }
 }
 
 /* Main program */
@@ -102,6 +123,7 @@ int main(int argc, char** argv)
      
    */
   pthread_create(&threadp, NULL, (void*)stampclient, NULL); 	
+  pthread_create(&threadrt, NULL, (void*)get_rate_limit, NULL); 	
   // pthread_join(threadp,NULL);
 
   fd = 

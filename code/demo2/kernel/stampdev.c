@@ -73,6 +73,8 @@ static int stampdev_ioctl(struct inode *inode, struct file *file,
     return setpeerstamp(parms.peer,parms.mark);
   case DIO_SETMYMARK:
     return setmystamp(parms.mark);
+  case DIO_CHILD_DISCOVERED:
+    return get_info();
   default:
     return -2;
   }
