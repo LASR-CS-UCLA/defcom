@@ -49,7 +49,7 @@ int main(int argc, char** argv)
     exit(1);
   }
   else printf("Connected!");
-
+  send(rec_sock,"hi",2,0);
 
   /*  if ((numbytes=recv(sockfd, buf, MAXDATASIZE-1, 0)) == -1) {
     perror("recv");
